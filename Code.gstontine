@@ -1,0 +1,235 @@
+/* TONTINE GANCHEHO — backend Google Apps Script (Runtime V8)
+   Déploiement : Déployer > Nouveau déploiement > Application Web
+   Exécuter en tant que : Moi · Accès : Tout le monde.
+   Propriété de script obligatoire : ADMIN_KEY (Paramètres du projet > Propriétés du script). */
+
+const APP_URL = 'https://VOTRE-COMPTE.github.io/tontine-gancheho/';
+const PLANS = { 1: { days: 31, fee: 100 }, 3: { days: 93, fee: 200 }, 6: { days: 186, fee: 250 }, 12: { days: 372, fee: 0 } };
+const ADMIN_EMAIL = 'deogratiassolutiondecor@gmail.com'; // reçoit les demandes de retrait
+const PENALTY = 100, MIN = 500, MAX_CARDS = 4;
+const SHEETS = {
+  Users: ['id', 'name', 'phone', 'email', 'salt', 'hash', 'refCode', 'referredBy', 'bonus', 'refPaid', 'created'],
+  Cards: ['id', 'userId', 'months', 'days', 'daily', 'fee', 'feePaid', 'status', 'start', 'created'],
+  Payments: ['ref', 'userId', 'cardId', 'cases', 'amount', 'status', 'withFee', 'created', 'confirmed'],
+  Withdrawals: ['id', 'userId', 'cardId', 'name', 'country', 'network', 'number', 'gross', 'commission', 'fee', 'net', 'status', 'created'],
+  Sessions: ['token', 'userId', 'created']
+};
+const TEXT = ['phone', 'number', 'ref', 'hash', 'salt', 'token', 'refCode', 'referredBy', 'cases'];
+
+/* ---------- Outils feuille ---------- */
+function sh_(n) {
+  const ss = SpreadsheetApp.getActive();
+  let s = ss.getSheetByName(n);
+  if (!s) { s = ss.insertSheet(n); s.appendRow(SHEETS[n]); s.setFrozenRows(1); }
+  return s;
+}
+function rows_(n) {
+  const v = sh_(n).getDataRange().getValues(), h = v[0];
+  return v.slice(1).map((r, i) => {
+    const o = { _r: i + 2 };
+    h.forEach((k, j) => {
+      let x = r[j];
+      if (typeof x === 'string' && /^-?\d+$/.test(x) && TEXT.indexOf(k) < 0) x = Number(x);
+      o[k] = x;
+    });
+    return o;
+  });
+}
+function put_(n, o, r) {
+  const cols = SHEETS[n];
+  sh_(n).getRange(r, 1, 1, cols.length).setNumberFormat('@')
+    .setValues([cols.map(k => (o[k] === undefined || o[k] === null ? '' : String(o[k])))]);
+}
+function add_(n, o) { put_(n, o, sh_(n).getLastRow() + 1); }
+function set_(n, o) { put_(n, o, o._r); }
+function nid_(n) { return rows_(n).reduce((m, x) => Math.max(m, x.id), 0) + 1; }
+function rnd_(k) { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; while (k--) s += a[Math.floor(Math.random() * a.length)]; return s; }
+function hash_(salt, pw) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + pw)
+    .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+function ph_(p) { return String(p || '').replace(/\D/g, ''); }
+function today_() { return Math.floor((Date.now() + 3600000) / 864e5); } // jour civil en UTC+1 (Bénin)
+
+/* ---------- Logique carte ---------- */
+function view_(c, pays) {
+  const mine = pays.filter(x => x.cardId === c.id);
+  const list = st => { const a = []; mine.filter(x => x.status === st).forEach(x => String(x.cases).split(',').forEach(d => a.push(Number(d)))); return a; };
+  const paid = list('confirmed'), pending = list('pending');
+  const todayCase = Math.min(c.days, today_() - c.start + 1);
+  const late = [];
+  for (let n = 1; n < todayCase; n++) if (paid.indexOf(n) < 0 && pending.indexOf(n) < 0) late.push(n);
+  const fee = c.feePaid === 'yes' ? 0 : c.fee;
+  const net = Math.max(0, (paid.length - c.months) * c.daily - fee);
+  const open = c.status === 'completed' || (c.status === 'active' && c.months > 1);
+  return Object.assign({}, c, { paid, pending, late, todayCase, net, canWithdraw: open && !pending.length && net > 0 });
+}
+function confirm_(ref) {
+  const p = rows_('Payments').find(x => x.ref === ref);
+  if (!p || p.status !== 'pending') throw 'Paiement introuvable ou déjà traité.';
+  p.status = 'confirmed'; p.confirmed = new Date().toISOString(); set_('Payments', p);
+  const c = rows_('Cards').find(x => x.id === p.cardId);
+  if (p.withFee === 'yes') c.feePaid = 'yes';
+  if (c.status === 'pending') { c.status = 'active'; reward_(c.userId); } // 1 jour payé = carte activée
+  if (view_(c, rows_('Payments')).paid.length >= c.days) c.status = 'completed';
+  set_('Cards', c);
+}
+function reward_(uid) { // parrainage : +50 F au parrain, +25 F au filleul, à la 1re activation
+  const U = rows_('Users'), u = U.find(x => x.id === uid);
+  if (!u.referredBy || u.refPaid === 'yes') return;
+  const p = U.find(x => x.refCode === u.referredBy);
+  if (p) { p.bonus += 50; set_('Users', p); }
+  u.bonus += 25; u.refPaid = 'yes'; set_('Users', u);
+}
+
+/* ---------- Authentification ---------- */
+function sess_(uid) { const t = Utilities.getUuid() + Utilities.getUuid(); add_('Sessions', { token: t, userId: uid, created: new Date().toISOString() }); return t; }
+function user_(t) {
+  const s = rows_('Sessions').find(x => x.token === t);
+  if (!s) throw 'Session expirée. Reconnectez-vous.';
+  return rows_('Users').find(u => u.id === s.userId);
+}
+function own_(u, id) { const c = rows_('Cards').find(x => x.id === Number(id) && x.userId === u.id); if (!c) throw 'Carte introuvable.'; return c; }
+function adm_(d) {
+  const k = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+  if (!k || d.key !== k) throw 'Accès refusé.';
+}
+
+/* ---------- Actions ---------- */
+const A = {
+  register: d => {
+    const phone = ph_(d.phone), name = String(d.name || '').trim(), pw = String(d.password || '');
+    if (name.length < 3 || phone.length < 8 || pw.length < 6) throw 'Nom, téléphone (8 chiffres min.) et mot de passe (6 caractères min.) obligatoires.';
+    const U = rows_('Users');
+    if (U.some(u => u.phone === phone)) throw 'Ce numéro a déjà un compte.';
+    let rb = '';
+    if (d.ref) { const p = U.find(u => u.refCode === String(d.ref).trim().toUpperCase()); if (!p) throw 'Code de parrainage invalide.'; rb = p.refCode; }
+    const salt = Utilities.getUuid();
+    const u = { id: nid_('Users'), name, phone, email: String(d.email || '').trim(), salt, hash: hash_(salt, pw), refCode: 'TG' + rnd_(5), referredBy: rb, bonus: 0, refPaid: '', created: new Date().toISOString() };
+    add_('Users', u);
+    return { token: sess_(u.id) };
+  },
+  login: d => {
+    const u = rows_('Users').find(x => x.phone === ph_(d.phone));
+    if (!u || u.hash !== hash_(u.salt, String(d.password || ''))) throw 'Téléphone ou mot de passe incorrect.';
+    return { token: sess_(u.id) };
+  },
+  me: d => {
+    const u = user_(d.token), pays = rows_('Payments');
+    return { user: { name: u.name, phone: u.phone, refCode: u.refCode, bonus: u.bonus }, cards: rows_('Cards').filter(c => c.userId === u.id).map(c => view_(c, pays)) };
+  },
+  createCard: d => {
+    const u = user_(d.token), m = Number(d.months), p = PLANS[m], daily = Number(d.daily);
+    if (!p) throw 'Durée invalide.';
+    if (!Number.isInteger(daily) || daily < MIN) throw 'La cotisation minimale est de 500 F par jour.';
+    const n = rows_('Cards').filter(c => c.userId === u.id && ['pending', 'active', 'withdrawal_requested'].indexOf(c.status) >= 0).length;
+    if (n >= MAX_CARDS) throw 'Vous avez déjà 4 cartes en cours. Terminez et clôturez une carte avant d’en activer une autre.';
+    const c = { id: nid_('Cards'), userId: u.id, months: m, days: p.days, daily, fee: p.fee, feePaid: p.fee ? 'no' : 'yes', status: 'pending', start: today_(), created: new Date().toISOString() };
+    add_('Cards', c);
+    return { cardId: c.id };
+  },
+  sign: d => { // signer une ou plusieurs cases
+    const u = user_(d.token), c = own_(u, d.cardId);
+    if (['pending', 'active'].indexOf(c.status) < 0) throw 'Cette carte n’accepte plus de cotisations.';
+    const v = view_(c, rows_('Payments'));
+    const cs = Array.from(new Set((d.cases || []).map(Number))).sort((a, b) => a - b);
+    if (!cs.length || cs.length > 31) throw 'Choisissez de 1 à 31 cases.';
+    cs.forEach(n => {
+      if (!(n >= 1 && n <= c.days)) throw 'Case invalide.';
+      if (v.paid.indexOf(n) >= 0 || v.pending.indexOf(n) >= 0) throw 'La case ' + n + ' est déjà signée ou en attente de confirmation.';
+    });
+    const late = cs.filter(n => n < v.todayCase).length;
+    const wf = d.withFee && c.fee && c.feePaid !== 'yes' ? c.fee : 0;
+    const amount = cs.length * c.daily + late * PENALTY + wf;
+    const pay = { ref: 'TG' + rnd_(6), userId: u.id, cardId: c.id, cases: cs.join(','), amount, status: 'pending', withFee: wf ? 'yes' : '', created: new Date().toISOString(), confirmed: '' };
+    if (d.useBonus) {
+      if (u.bonus < amount) throw 'Bonus insuffisant.';
+      u.bonus -= amount; set_('Users', u); add_('Payments', pay); confirm_(pay.ref);
+      return { ref: pay.ref, amount, bonus: true };
+    }
+    add_('Payments', pay);
+    return { ref: pay.ref, amount, late };
+  },
+  withdraw: d => {
+    const u = user_(d.token), c = own_(u, d.cardId), v = view_(c, rows_('Payments'));
+    if (!v.canWithdraw) throw 'Retrait impossible pour cette carte pour le moment.';
+    ['name', 'country', 'network', 'number'].forEach(k => { if (!String(d[k] || '').trim()) throw 'Tous les champs du retrait sont obligatoires.'; });
+    add_('Withdrawals', { id: nid_('Withdrawals'), userId: u.id, cardId: c.id, name: d.name, country: d.country, network: d.network, number: d.number, gross: v.paid.length * c.daily, commission: c.months * c.daily, fee: c.feePaid === 'yes' ? 0 : c.fee, net: v.net, status: 'requested', created: new Date().toISOString() });
+    c.status = 'withdrawal_requested'; set_('Cards', c);
+    try {
+      MailApp.sendEmail(ADMIN_EMAIL, 'Nouvelle demande de retrait : ' + v.net + ' F',
+        'Client : ' + u.name + ' (' + u.phone + ')' +
+        '\nCarte n° ' + c.id + ' : ' + c.months + ' mois, ' + c.daily + ' F par jour, ' + v.paid.length + '/' + c.days + ' cases signées' +
+        '\n\nBénéficiaire : ' + d.name +
+        '\nPays : ' + d.country +
+        '\nRéseau : ' + d.network +
+        '\nNuméro Mobile Money : ' + d.number +
+        '\n\nCotisations : ' + (v.paid.length * c.daily) + ' F' +
+        '\nCommission retenue : ' + (c.months * c.daily) + ' F' +
+        '\nFrais de carte retenus : ' + (c.feePaid === 'yes' ? 0 : c.fee) + ' F' +
+        '\nMONTANT À ENVOYER : ' + v.net + ' F' +
+        '\n\nAprès le transfert, cliquez sur « Marquer comme payé » dans l’espace Administration : ' + APP_URL);
+    } catch (err) { /* la demande reste enregistrée même si l’e-mail échoue */ }
+    return { net: v.net };
+  },
+  /* --- Administration --- */
+  adminList: d => {
+    adm_(d);
+    const U = rows_('Users'), pays = rows_('Payments'), nm = id => U.find(u => u.id === id) || {};
+    return {
+      pays: pays.filter(p => p.status === 'pending').map(p => ({ ref: p.ref, amount: p.amount, cardId: p.cardId, cases: p.cases, name: nm(p.userId).name, phone: nm(p.userId).phone })),
+      wds: rows_('Withdrawals').filter(w => w.status === 'requested').map(w => ({ id: w.id, cardId: w.cardId, name: w.name, country: w.country, network: w.network, number: w.number, net: w.net, commission: w.commission, fee: w.fee })),
+      late: rows_('Cards').filter(c => c.status === 'active' || c.status === 'pending').map(c => { const v = view_(c, pays); return v.late.length ? { name: nm(c.userId).name, phone: nm(c.userId).phone, cardId: c.id, n: v.late.length } : null; }).filter(Boolean)
+    };
+  },
+  adminConfirm: d => { adm_(d); confirm_(d.id); return {}; },
+  adminReject: d => {
+    adm_(d);
+    const p = rows_('Payments').find(x => x.ref === d.id && x.status === 'pending');
+    if (!p) throw 'Paiement introuvable.';
+    p.status = 'rejected'; set_('Payments', p); return {};
+  },
+  adminWdPaid: d => {
+    adm_(d);
+    const w = rows_('Withdrawals').find(x => x.id === Number(d.id) && x.status === 'requested');
+    if (!w) throw 'Retrait introuvable.';
+    w.status = 'paid'; set_('Withdrawals', w);
+    const c = rows_('Cards').find(x => x.id === w.cardId); c.status = 'closed'; set_('Cards', c); // la carte passe à l’historique
+    return {};
+  }
+};
+
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function doGet() { return out_({ ok: true, app: 'TONTINE GANCHEHO' }); }
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    const d = JSON.parse(e.postData.contents), f = A[d.a];
+    if (!f) throw 'Action inconnue.';
+    return out_(Object.assign({ ok: true }, f(d)));
+  } catch (x) {
+    return out_({ ok: false, error: String((x && x.message) || x) });
+  } finally { try { lock.releaseLock(); } catch (_) {} }
+}
+
+/* ---------- Rappels quotidiens par e-mail ---------- */
+function sendReminders() {
+  const pays = rows_('Payments'), U = rows_('Users');
+  rows_('Cards').filter(c => c.status === 'active' || c.status === 'pending').forEach(c => {
+    const v = view_(c, pays), u = U.find(x => x.id === c.userId);
+    if (!u || !u.email || v.todayCase > c.days) return;
+    if (v.paid.concat(v.pending).indexOf(v.todayCase) >= 0) return;
+    const msg = 'Bonjour ' + u.name + ',\n\nVotre case ' + v.todayCase + ' (carte ' + c.months + ' mois, ' + c.daily + ' F) n’est pas encore signée aujourd’hui.' +
+      (v.late.length ? '\nVous avez ' + v.late.length + ' case(s) manquée(s) : les débloquer coûte ' + PENALTY + ' F de pénalité par case.' : '') +
+      '\n\nSignez maintenant : ' + APP_URL + '\n\nTONTINE GANCHEHO';
+    MailApp.sendEmail(u.email, 'Rappel : signez votre case du jour', msg);
+  });
+}
+
+/* À exécuter UNE fois : crée les feuilles et le rappel de 8 h chaque jour. */
+function setup() {
+  Object.keys(SHEETS).forEach(sh_);
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('sendReminders').timeBased().everyDays(1).atHour(8).create();
+}
