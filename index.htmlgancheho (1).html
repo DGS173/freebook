@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a4f4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tontine"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>TONTINE GANCHEHO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f0;--card:#fff;--ink:#14261e;--mut:#5d7068;--pri:#0a5a52;--on:#fff;--gold:#f0b52f;--bad:#c4361f;--ok:#17874f;--line:#d3ddd7;--shadow:0 2px 10px rgba(10,60,50,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1815;--card:#18251f;--ink:#edf4ef;--mut:#9ab0a5;--pri:#4fd1b3;--on:#08140f;--bad:#ff7b66;--ok:#4fd19a;--line:#2a3b33;--shadow:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 0}
+#app{max-width:560px;margin:0 auto;padding:14px 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:1.45rem;font-weight:800;margin:.2em 0;letter-spacing:-.02em}h2{font-size:1.05rem;margin:1.4em 0 .5em}
+.mut{color:var(--mut);font-size:.9rem}a{color:var(--pri);font-weight:600}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;box-shadow:var(--shadow)}
+.tap{cursor:pointer}.tap:active{transform:scale(.99)}
+.tap:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{width:100%;padding:13px;margin:5px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+.b,.g{display:block;width:100%;padding:14px;margin:10px 0;border-radius:12px;border:2px solid var(--pri);font:inherit;font-weight:600;cursor:pointer}
+.b{background:var(--pri);color:var(--on)}.g{background:none;color:var(--pri)}.b:disabled{opacity:.4}
+a.b,a.g{text-decoration:none;text-align:center}
+.b.sm{display:inline-block;width:auto;margin:0;padding:9px 16px}
+.row{display:flex;gap:8px}.row>*{flex:1}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.flex{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar{height:8px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--mut);margin:8px 0}
+.err{color:var(--bad)}.key{font-family:monospace;letter-spacing:.08em;word-break:break-all;font-size:1.05rem}
+label.l{display:block;margin-top:8px;font-size:.9rem;color:var(--mut)}
+.chip{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--bg);color:var(--pri);border:1px solid var(--line);white-space:nowrap}
+.big{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px;margin-bottom:6px}
+.seg button{flex:1;border:0;border-radius:9px;padding:10px;font:600 .95rem 'Bricolage Grotesque',sans-serif;background:none;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--pri);box-shadow:var(--shadow)}
+.phone{display:flex;gap:8px}.phone input{flex:1;min-width:0}
+.cob{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:0 12px;margin:5px 0;font:600 1rem 'Bricolage Grotesque',sans-serif;cursor:pointer;white-space:nowrap}
+.fl{font-size:1.35rem;vertical-align:middle}
+.coi{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:11px 4px;cursor:pointer}
+.pwl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--mut);margin:4px 0 2px}
+.pwl span::before{content:'○ '}.pwl span.ok{color:var(--ok);font-weight:600}.pwl span.ok::before{content:'✓ '}
+.form label.l{font-weight:600;color:var(--ink);font-size:.88rem}
+.fest{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#06322f,#0d6a5f);color:#fff;border:1px solid var(--gold);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:.9rem;line-height:1.35;box-shadow:var(--shadow)}
+.fest b{color:var(--gold);letter-spacing:.04em}.spark{color:var(--gold);font-size:1.4rem;animation:tw 2.4s ease-in-out infinite}.spark.s2{animation-delay:1.2s}
+@keyframes tw{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.spark{animation:none}}
+.sec .st{align-items:flex-start;margin:10px 0}.sec .chip.n,.sec .st .chip{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;padding:0;background:var(--pri);color:var(--on);border:0;flex:none}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.faq summary{cursor:pointer;font-weight:600}.faq p{margin:8px 0 0}
+.instb{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--pri);border-radius:99px;padding:8px 14px;font:600 .85rem 'Bricolage Grotesque',sans-serif;cursor:pointer;box-shadow:var(--shadow)}
+.instb svg{width:18px;height:18px}
+.steps .flex{align-items:flex-start;margin:8px 0}.steps .chip{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;padding:0;background:var(--pri);color:var(--on);border:0}
+.hero{text-align:center;padding:6px 0 4px}.hero p{margin:.2em 0}
+.logo{width:64px;height:64px;border-radius:20px;background:#0a4f4a;color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:1.5rem;margin:0 auto 8px;box-shadow:var(--shadow)}
+/* barre du haut */
+.bar2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.brand{font-weight:800;letter-spacing:.04em;font-size:.85rem;color:var(--mut)}
+.av{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:#0a4f4a;color:#fff;font:700 1rem 'Bricolage Grotesque',sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.av.lg{width:72px;height:72px;font-size:1.6rem;margin:0 auto 8px;cursor:default}
+.bell{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.bell i{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font:700 .7rem/18px sans-serif;text-align:center;padding:0 4px;font-style:normal}
+svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* solde */
+.bal{background:linear-gradient(135deg,#0a4f4a,#12806f);color:#fff;border-radius:20px;padding:18px;margin:8px 0;box-shadow:0 6px 18px rgba(10,79,74,.28)}
+.bal>span{font-size:.85rem;opacity:.85}.bal>b{display:block;font-size:2.2rem;letter-spacing:-.02em;line-height:1.2}
+.balrow{display:flex;gap:10px;margin-top:12px;border-top:1px solid rgba(255,255,255,.2);padding-top:10px}.balrow>div{flex:1;font-weight:700}
+.balrow i{display:block;font-style:normal;font-weight:400;font-size:.75rem;opacity:.8}
+/* menu du bas */
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.nav>div{display:flex;width:100%;max-width:560px}
+.nav button{flex:1;border:0;background:none;color:var(--mut);font:600 .66rem 'Bricolage Grotesque',sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;cursor:pointer;position:relative}
+.nav button.on{color:var(--pri)}.nav button.on::before{content:'';position:absolute;top:-7px;width:26px;height:3px;border-radius:3px;background:var(--gold)}
+/* événements */
+.ev{display:flex;align-items:center;gap:12px}.ev>div{flex:1;min-width:0}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--gold);flex:none}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+/* messages dans l'application */
+#tw{position:fixed;top:calc(10px + env(safe-area-inset-top));left:0;right:0;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
+.toast{max-width:520px;width:100%;background:#14261e;color:#fff;padding:13px 16px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-weight:600;animation:in .25s ease-out;border-left:5px solid var(--gold)}
+.toast.ok{border-left-color:#4fd19a}.toast.bad{border-left-color:#ff7b66}
+@keyframes in{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px;z-index:70}
+.mdl{background:var(--card);border-radius:20px;padding:18px;max-width:420px;width:100%}.mdl h2{margin-top:0}
+@keyframes rot{to{transform:rotate(360deg)}}
+.spin{position:relative;color:transparent!important;pointer-events:none}
+.spin::after{content:'';position:absolute;inset:0;margin:auto;width:22px;height:22px;border:3px solid var(--on);border-right-color:transparent;border-radius:50%;animation:rot .7s linear infinite}
+.g.spin::after{border-color:var(--pri);border-right-color:transparent}
+/* ---- Carte TONTINE GANCHEHO ---- */
+.tcw{container-type:inline-size;margin:12px 0}
+.tc{position:relative;background:#fff repeating-linear-gradient(135deg,rgba(10,79,74,.04) 0 .25cqw,transparent .25cqw 1.4cqw);color:#111;border-radius:2.4cqw;overflow:hidden;box-shadow:0 8px 24px rgba(10,60,50,.22),0 0 0 .3cqw #0a4f4a;padding:1.6cqw 0 0;font-family:'Times New Roman',Times,serif}
+.tc::before{content:'';position:absolute;inset:.9cqw;border:.25cqw solid rgba(240,181,47,.75);border-radius:1.8cqw;pointer-events:none}
+.tc-h{margin:1cqw 3.4cqw 0;background:linear-gradient(135deg,#06322f,#0d6a5f 60%,#0a4f4a);color:#fff;border-radius:3cqw;text-align:center;padding:1.3cqw 0 1.1cqw;box-shadow:0 .5cqw 1.2cqw rgba(6,50,47,.35),inset 0 0 0 .3cqw rgba(240,181,47,.55)}
+.tc-h b{display:block;font:800 7.2cqw/8cqw Arial,Helvetica,sans-serif;letter-spacing:.06em}
+.tc-h small{display:block;font:700 2.2cqw/3cqw Arial,Helvetica,sans-serif;letter-spacing:.3em;color:#f0b52f;margin-top:.2cqw}
+.tc-g{display:grid;grid-template-columns:repeat(9,1fr);gap:.9cqw;background:linear-gradient(135deg,#06322f,#0a4f4a 55%,#0d6a5f);padding:1.2cqw;border-radius:3.4cqw;margin:2.2cqw 2.4cqw 0;overflow:hidden;box-shadow:0 .6cqw 1.6cqw rgba(10,79,74,.35),inset 0 0 0 .3cqw rgba(240,181,47,.5)}
+.tc-g>*{background:linear-gradient(#fff,#edf5f2);height:9.4cqw;display:flex;align-items:center;justify-content:center;border-radius:1.7cqw;box-shadow:inset 0 -.4cqw 0 rgba(10,79,74,.1)}
+.tc-g button{position:relative;border:0;padding:0;margin:0;color:#10211d;font:700 5.5cqw 'Times New Roman',Times,serif;cursor:pointer;transition:transform .12s}
+.tc-g button:active:not(:disabled){transform:scale(.93)}
+.tc-g>:nth-child(1){border-top-left-radius:2.4cqw}.tc-g>:nth-child(9){border-top-right-radius:2.4cqw}
+.tc-g>:nth-child(28){border-bottom-left-radius:2.4cqw}.tc-g>:nth-child(36){border-bottom-right-radius:2.4cqw}
+.tc-g>div:empty{background:rgba(255,255,255,.08);box-shadow:none}
+.tc-g button.paid{background:linear-gradient(#d4f9e7,#a2ead0);color:#085c4d;font-size:5.7cqw}
+.tc-g button.paid::after{content:'✓';position:absolute;top:.5cqw;right:1cqw;font:700 2.6cqw Arial,sans-serif;color:#0a7a5c}
+.tc-g button.pend{background:linear-gradient(#fff3c8,#fbe08a);color:#6b4e00}
+.tc-g button.pend::after{content:'…';position:absolute;top:0;right:1cqw;font:700 3cqw Arial,sans-serif;color:#8a6500}
+.tc-g button.late{color:#c4361f;background:linear-gradient(#fff,#fdeeea)}
+.tc-g button.sel{background:linear-gradient(#12806f,#0a4f4a);color:#fff;transform:scale(1.04)}
+.tc-g button.today{box-shadow:inset 0 0 0 .65cqw #f0b52f;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:inset 0 0 0 .65cqw #f0b52f,0 0 0 0 rgba(240,181,47,.55)}50%{box-shadow:inset 0 0 0 .65cqw #f0b52f,0 0 0 .9cqw rgba(240,181,47,0)}}
+@media(prefers-reduced-motion:reduce){.tc-g button.today{animation:none}}
+.tc-g button:disabled{cursor:default}
+.tc-g button:focus-visible{outline:3px solid #f0b52f;outline-offset:-3px}
+.tc-i{text-align:center;font-weight:700;font-style:italic;font-size:3.5cqw;line-height:4.1cqw;margin-top:1.4cqw;color:#0a2e2a}
+.tc-div{display:flex;justify-content:center;align-items:center;gap:.9cqw;margin:1.2cqw 0 1.5cqw}
+.tc-div i{width:7cqw;height:.55cqw;border-radius:1cqw;background:#f0b52f}
+.tc-div b{width:2.6cqw;height:2.6cqw;background:#0a4f4a;transform:rotate(45deg);box-shadow:0 0 0 .4cqw #f0b52f}
+.tc-f{display:flex;align-items:baseline;gap:1.4cqw;margin:0 3.2cqw;font-weight:700;font-style:italic;font-size:3.2cqw;line-height:4.5cqw}
+.tc-f span{white-space:nowrap}
+.tc-f em{flex:1;min-width:0;border-bottom:.3cqw dotted #333;text-align:center;font-style:normal;color:#0a5a52;font-size:3.6cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-b{display:flex;justify-content:space-between;align-items:baseline;margin:2.2cqw 3.2cqw 0;font-weight:700;font-style:italic;font-size:3.3cqw;line-height:4.4cqw}
+.tc-b span{display:inline-flex;align-items:baseline;gap:.6cqw}
+.tc-b u{display:inline-block;min-width:13cqw;text-align:center;text-decoration:none;border-bottom:.3cqw dotted #333;font-style:normal;color:#0a5a52}
+.tc svg{display:block;width:100%;height:auto;margin-top:1.6cqw}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="tw" aria-live="polite"></div><div id="md"></div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbyPPqR0IArnBGhx6Ctq5d2uwyyOJhSHhxJM8onqZx8WRZn0_nJX96sDbc9tnN6qdgCb/exec';
+const PAY='https://soncopay.com/pay/l/6WhaBDG6Pq';
+const WA='2290190637844';
+const WORKER='https://soncopaytontine.lapatience195.workers.dev/'; // worker Cloudflare de la tontine
+const CC={'Bénin':'BJ','Côte d’Ivoire':'CI','Sénégal':'SN','Burkina Faso':'BF','Cameroun':'CM'};
+const TEL='(+229) 01 90 63 78 44';
+const S={token:localStorage.getItem('tg'),v:'auth',tab:'wallet',sel:[],fee:false,reg:false};
+const REF=new URLSearchParams(location.search).get('ref');if(REF){S.reg=true;S.refPre=REF.toUpperCase()}
+const $=s=>document.querySelector(s),F=n=>Number(n).toLocaleString('fr-FR')+' F';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PLAN={1:{f:100},3:{f:200},6:{f:250},12:{f:0}};
+const ST={pending:'En attente d’activation',active:'Active',completed:'Terminée',withdrawal_requested:'Retrait demandé',closed:'Clôturée'};
+const dd=d=>new Date(d*864e5).toLocaleDateString('fr-FR',{timeZone:'UTC'});
+const dt=s=>new Date(s).toLocaleDateString('fr-FR',{timeZone:'Africa/Lagos'});
+const dtm=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleString('fr-FR',{timeZone:'Africa/Lagos',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const CO=[['Bénin','229','BJ'],['Togo','228','TG'],['Côte d’Ivoire','225','CI'],['Burkina Faso','226','BF'],['Niger','227','NE'],['Mali','223','ML'],['Sénégal','221','SN'],['Guinée','224','GN'],['Nigeria','234','NG'],['Ghana','233','GH'],['Cameroun','237','CM'],['Gabon','241','GA'],['Congo','242','CG'],['RD Congo','243','CD'],['Tchad','235','TD'],['Mauritanie','222','MR'],['Maroc','212','MA'],['Algérie','213','DZ'],['Tunisie','216','TN'],['France','33','FR'],['Belgique','32','BE'],['Suisse','41','CH'],['Allemagne','49','DE'],['Italie','39','IT'],['Espagne','34','ES'],['Royaume-Uni','44','GB'],['Canada','1','CA'],['États-Unis','1','US'],['Chine','86','CN']];
+const flag=iso=>String.fromCodePoint(...[...iso].map(c=>127397+c.charCodeAt(0)));
+const coBy=n=>CO.find(c=>c[0]===n)||CO[0];
+const coSel=sel=>{const c=coBy(sel);return `<button type="button" class="cob" id="cob" onclick="openCo()" aria-label="Choisir le pays"><span class="fl">${flag(c[2])}</span> +${c[1]} ▾</button><input type="hidden" id="co" value="${esc(c[0])}">`};
+function coList(q){q=q.toLowerCase();return CO.map((c,i)=>[c,i]).filter(x=>x[0][0].toLowerCase().includes(q)||x[0][1].includes(q)).map(x=>`<button type="button" class="coi" onclick="setCo(${x[1]})"><span class="fl">${flag(x[0][2])}</span><span style="flex:1;text-align:left">${esc(x[0][0])}</span><b>+${x[0][1]}</b></button>`).join('')||'<p class="mut">Aucun pays trouvé.</p>'}
+function openCo(){$('#md').innerHTML=`<div class="ov"><div class="mdl" role="dialog" aria-modal="true" style="max-height:80vh;display:flex;flex-direction:column"><h2>Choisissez votre pays</h2><input id="cs" placeholder="Rechercher un pays" oninput="$('#cl').innerHTML=coList(this.value)" autocomplete="off"><div id="cl" style="overflow:auto;margin:6px 0">${coList('')}</div><button class="g" onclick="$('#md').innerHTML=''">Fermer</button></div></div>`}
+function setCo(i){const c=CO[i];S.co=c[0];$('#co').value=c[0];$('#cob').innerHTML=`<span class="fl">${flag(c[2])}</span> +${c[1]} ▾`;$('#md').innerHTML=''}
+const pwChecks=p=>[p.length>=6&&p.length<=8,/[A-Z]/.test(p),/\d/.test(p),/[^A-Za-z0-9]/.test(p)];
+const pwList=()=>`<div class="pwl" id="pwl"><span>6 à 8 caractères</span><span>1 majuscule</span><span>1 chiffre</span><span>1 symbole (@ # * € &)</span></div>`;
+function pwLive(v){const ok=pwChecks(v||'');[...$('#pwl').children].forEach((e,i)=>e.className=ok[i]?'ok':'')}
+const fld=(id,l,ph,type,x)=>`<label class="l" for="${id}">${l}</label><input id="${id}" type="${type||'text'}" placeholder="${ph}" ${x||''}>`;
+const setReg=v=>{S.reg=v;render()};
+const dial=n=>(CO.find(c=>c[0]===n)||['','229'])[1];
+const digits=s=>String(s||'').replace(/\D/g,'');
+const pwOk=p=>p.length>=6&&p.length<=8&&/[A-Z]/.test(p)&&/\d/.test(p)&&/[^A-Za-z0-9]/.test(p);
+const PWMSG='Mot de passe : 6 à 8 caractères avec une majuscule, un chiffre et un symbole (@ # * € &).';
+const ic=p=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const IC={
+wallet:ic('<path d="M3 7a2 2 0 0 1 2-2h12v3"/><path d="M3 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-1z"/><circle cx="16" cy="13.5" r="1.2"/>'),
+cards:ic('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>'),
+wd:ic('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/>'),
+hist:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+gift:ic('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M8 8a2.5 2.5 0 1 1 4-2 2.5 2.5 0 1 1 4 2"/>'),
+dl:ic('<path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M4 20h16"/>'),
+bell:ic('<path d="M6 9a6 6 0 0 1 12 0c0 6 3 7 3 7H3s3-1 3-7"/><path d="M10 20a2 2 0 0 0 4 0"/>')};
+
+/* ---- Messages dans l'application (plus de fenêtres du navigateur) ---- */
+const LIVE=new Set();
+function toast(t,k){if(LIVE.has(t))return;LIVE.add(t);const e=document.createElement('div');e.className='toast '+(k||'');e.textContent=t;$('#tw').appendChild(e);setTimeout(()=>{e.remove();LIVE.delete(t)},4600)}
+function dlg(title,text,yes,no){return new Promise(r=>{const m=$('#md');
+  m.innerHTML=`<div class="ov"><div class="mdl" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row">${no?`<button class="g" id="dn">${esc(no)}</button>`:''}<button class="b" id="dy">${esc(yes||'OK')}</button></div></div></div>`;
+  const done=v=>{m.innerHTML='';r(v)};$('#dy').onclick=()=>done(true);if(no)$('#dn').onclick=()=>done(false)})}
+
+async function api(a,d={},quiet){
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({a,token:S.token,...d})});
+    const j=await r.json();if(!j.ok)throw new Error(j.error);return j;
+  }catch(e){if(!quiet)toast(e.message==='Failed to fetch'?'Connexion impossible. Vérifiez votre réseau.':e.message,'bad');throw e}
+}
+const val=i=>($('#'+i)||{}).value;
+/* Bouton qui tourne en rond pendant l'envoi */
+async function B(btn,fn){if(btn.dataset.busy)return;btn.dataset.busy=1;btn.classList.add('spin');btn.disabled=true;
+  try{await fn()}catch(e){}finally{if(btn.isConnected){delete btn.dataset.busy;btn.classList.remove('spin');btn.disabled=false}}}
+const cp=t=>{navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('Copié : '+t,'ok')):toast(t)};
+
+/* ---- Compte ---- */
+async function auth(){
+  const co=val('co'),loc=digits(val('p'));
+  if(S.reg){
+    const f={country:co,name:val('n'),email:val('e'),phone:dial(co)+loc,password:val('w'),password2:val('w2'),ref:val('r')};
+    if(!pwOk(f.password)){toast(PWMSG,'bad');return}
+    if(f.password!==f.password2){toast('Les deux mots de passe ne sont pas identiques.','bad');return}
+    const j=await api('register',f);S.form=f;S.sentTo=j.sentTo;go('verify');return}
+  const j=await api('login',{phone:dial(co)+loc,raw:loc,password:val('w')});
+  S.token=j.token;localStorage.setItem('tg',j.token);S.v='main';S.tab='wallet';await load()}
+async function verify(){const j=await api('registerVerify',{phone:S.form.phone,code:val('cd')});
+  S.token=j.token;localStorage.setItem('tg',j.token);S.form=null;S.v='main';S.tab='wallet';await load();toast('Compte créé. Bienvenue !','ok')}
+async function resend(){const j=await api('register',S.form);S.sentTo=j.sentTo;toast('Nouveau code envoyé à '+j.sentTo,'ok')}
+async function load(){try{S.me=await api('me');afterLoad()}catch{S.token=null;S.v='auth'}render()}
+
+/* ---- Notifications (étape 1 : alertes de l'application) ---- */
+const APP_VERSION='1.4 · 16/12/2026';
+const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
+function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted')return;
+  navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:'icon-192.png',badge:'icon-192.png',tag:tag||'tg'})).catch(()=>{})}
+async function enableNotif(){if(!canNotify()){toast('Les notifications ne sont pas disponibles sur cet appareil.','bad');return}
+  const p=await Notification.requestPermission();localStorage.setItem('tgnp','1');
+  if(p==='granted'){toast('Notifications activées.','ok');notify('Notifications activées','Vous serez prévenu de vos paiements et de vos retraits.','welcome')}
+  else toast('Notifications refusées. Vous pouvez les réactiver dans les réglages du navigateur.');
+  if(S.v==='profile')render(true)}
+function afterLoad(){const m=S.me;if(!m)return;
+  const k='tgnlast',last=localStorage.getItem(k),ev=m.events||[],max=ev.reduce((a,e)=>e.t>a?e.t:a,'');
+  if(last===null){localStorage.setItem(k,max||'0')}
+  else{ev.slice().reverse().forEach(e=>{if(e.t>last){
+      if(e.k==='pay'&&e.s==='confirmed')notify('Paiement confirmé',`${e.n} case${e.n>1?'s':''} signée${e.n>1?'s':''} · ${F(e.amount)}`,'p'+e.t);
+      if(e.k==='wd'&&e.s==='paid')notify('Retrait envoyé',F(e.amount)+' ont été envoyés sur votre Mobile Money.','w'+e.t)}});
+    if(max>last)localStorage.setItem(k,max)}
+  const day='tgrem'+new Date().toISOString().slice(0,10),td=todo();
+  if(td.length&&!localStorage.getItem(day)&&canNotify()&&Notification.permission==='granted'){localStorage.setItem(day,'1');notify('Pensez à signer votre case du jour',td.map(c=>`${cname(c)} : case ${c.todayCase}`).join(' · '),'rem')}
+  if(standalone()&&canNotify()&&Notification.permission==='default'&&!localStorage.getItem('tgnp')&&!S.askedNotif){S.askedNotif=true;
+    dlg('Activer les notifications ?','Soyez prévenu dès qu’un paiement est confirmé ou qu’un retrait est envoyé.','Activer','Plus tard').then(y=>{localStorage.setItem('tgnp','1');if(y)enableNotif()})}}
+setInterval(async()=>{ // vérifie en douceur un paiement en cours pendant que l'application est ouverte
+  if(!S.token||!S.me||document.visibilityState!=='visible'||!S.me.cards.some(c=>(c.pendPays||[]).length))return;
+  try{S.me=await api('me',{},true);afterLoad();if(S.v==='main'||S.v==='card')render(true)}catch(e){}},45000);
+function out(){localStorage.removeItem('tg');S.token=null;S.me=null;S.v='auth';render()}
+const go=(v,x={})=>{if(v!=='totp')S.tk=null;Object.assign(S,{v,sel:[],fee:false},x);render()};
+const tab=t=>{S.tab=t;S.v='main';S.sel=[];render()};
+const card=()=>S.me.cards.find(c=>c.id===S.cid);
+const shown=()=>S.me.cards.filter(c=>c.shown);
+const solde=m=>m.cards.filter(c=>c.shown&&c.status!=='closed').reduce((t,c)=>t+c.versements,0);
+const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const head=(t,b)=>`<div class="top"><h1>${t}</h1><a href="#" onclick="${b};return false">Retour</a></div>`;
+const cname=c=>(c.label||(c.planMonths>1?'Carte '+c.planMonths+' mois':'Carte 1 mois'))+(c.planMonths>1?' · mois '+c.monthNo+'/'+c.planMonths:'');
+
+function authH(){const r=S.reg;return `<div class="bar2" style="justify-content:flex-end">${instBtn()}</div>
+<div class="hero"><div class="logo">TG</div><h1>TONTINE GANCHEHO</h1><p class="mut">Épargnez un peu chaque jour, retirez votre épargne à la fin de votre carte.</p></div>
+${festH()}
+<div class="box form">
+<div class="seg"><button class="${r?'':'on'}" onclick="setReg(false)">Connexion</button><button class="${r?'on':''}" onclick="setReg(true)">Inscription</button></div>
+${r?fld('n','Nom complet','Ex. : Jean Dupont','text','autocomplete="name"'):''}
+<label class="l" for="p">Numéro de téléphone</label>
+<div class="phone">${coSel(S.co||'Bénin')}<input id="p" type="tel" inputmode="tel" placeholder="Ex. : 01 97 00 00 00" autocomplete="tel-national"></div>
+${r?fld('e','E-mail','Ex. : jean@gmail.com','email','autocomplete="email"')+'<div class="mut" style="font-size:.8rem">Un code de vérification sera envoyé à cette adresse.</div>':''}
+<label class="l" for="w">Mot de passe</label><input id="w" type="password" placeholder="Votre mot de passe" autocomplete="${r?'new-password':'current-password'}" ${r?'oninput="pwLive(this.value)"':''}>
+${r?pwList()+fld('w2','Confirmer le mot de passe','Répétez le mot de passe','password','autocomplete="new-password"')+fld('r','Code de parrainage (facultatif)','Ex. : TGAB12','text',`value="${esc(S.refPre||'')}" autocapitalize="characters"`):'<div style="text-align:right"><a href="#" onclick="go(\'forgot\');return false">Mot de passe oublié ?</a></div>'}
+<button class="b" onclick="B(this,auth)">${r?'Créer mon compte':'Se connecter'}</button></div>
+<p style="text-align:center"><a href="#" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'});return false">Découvrir comment ça marche ↓</a></p>
+${aboutH()}`}
+
+/* ---- Page d'accueil : fin d'année + description détaillée ---- */
+const festH=()=>`<div class="fest"><span class="spark">✦</span><div><b>Fêtes de fin d’année</b><div>Commencez 2027 du bon pied : ouvrez votre carte dès aujourd’hui. Bonne et heureuse année !</div></div><span class="spark s2">✦</span></div>`;
+const faq=[
+['Que se passe-t-il si je rate un jour ?','Votre case reste libre : vous pouvez la régulariser plus tard en la choisissant sur votre carte. Une petite pénalité de retard est indiquée avant le paiement.'],
+['Puis-je payer plusieurs cases en une fois ?','Oui. Touchez plusieurs cases : le total est calculé automatiquement et vous faites un seul paiement. Vous pouvez aussi payer des jours à l’avance.'],
+['Quand puis-je retirer mon argent ?','Dès que les 31 cases d’une carte sont signées. Vous demandez le retrait, confirmez avec un code reçu par e-mail, puis l’argent est envoyé sur votre Mobile Money après vérification.'],
+['Combien de tontines puis-je avoir ?','Jusqu’à 4 tontines en même temps. Une tontine de 3, 6 ou 12 mois compte pour une seule.'],
+['Mon paiement n’est pas confirmé, que faire ?','Revenez sur votre carte : touchez la case jaune pour reprendre ou annuler le paiement. En cas de doute, écrivez à l’assistance sur WhatsApp.'],
+['Comment installer l’application ?','Ouvrez ce site dans Chrome et touchez le bouton « Installer » en haut de la page. Elle apparaît ensuite sur votre écran d’accueil.']];
+function aboutH(){
+  const demo={id:1,paid:[1,2,3,4,5,6],pending:[],todayCase:7,avance:0,reste:12500,days:31};
+  const st=(n,t,d)=>`<div class="flex st"><span class="chip">${n}</span><div style="flex:1"><b>${t}</b><div class="mut">${d}</div></div></div>`;
+  return `<div id="about" class="sec">
+<h2>Comment ça marche</h2><div class="box">
+${st(1,'Créez votre compte','Choisissez votre pays, saisissez votre téléphone et votre e-mail. Un code de vérification vous est envoyé par e-mail.')}
+${st(2,'Ouvrez votre carte','Donnez-lui un nom et un projet si vous le souhaitez, choisissez votre montant par jour (500 F minimum) et la durée : 1, 3, 6 ou 12 mois. Une carte de 31 cases correspond à un mois.')}
+${st(3,'Signez vos cases','Touchez une ou plusieurs cases et payez par Mobile Money avec Soncopay. La case passe au vert dès que le paiement est confirmé.')}
+${st(4,'Retirez votre épargne','Quand les 31 cases d’une carte sont signées, demandez le retrait. Il est confirmé par un code reçu par e-mail.')}</div>
+<h2>Votre carte</h2>${sheet(demo,'Votre nom',false)}
+<p class="mut" style="text-align:center">Exemple de carte : les cases signées passent au vert, la case du jour est entourée d’or.</p>
+<h2>Nos formules</h2><div class="plans">${Object.keys(PLAN).map(k=>`<div class="box"><b>${k} mois</b><div class="mut">${k>1?k+' cartes de 31 cases, une par mois':'1 carte de 31 cases'}</div><div class="chip" style="margin-top:6px;display:inline-block">${PLAN[k].f?'Frais de carte '+F(PLAN[k].f):'Frais de carte offerts'}</div></div>`).join('')}</div>
+<div class="box"><b>Exemple chiffré</b><div class="mut">Carte de 1 mois à 500 F par jour : vous cotisez 31 × 500 = 15 500 F. Commission : 1 jour de cotisation (500 F). Frais de carte : 100 F, une seule fois. Vous retirez <b>14 900 F</b>. Exemple indicatif.</div></div>
+<h2>Votre sécurité</h2><div class="box">
+<div class="mut">• Votre e-mail est vérifié par un code à l’inscription.<br>• Les paiements passent par Soncopay, avec Mobile Money.<br>• Protégez votre compte avec un code PIN, Google Authenticator ou l’empreinte digitale.<br>• Chaque retrait demande un code envoyé à votre e-mail.</div></div>
+<h2>Parrainage</h2><div class="box"><div class="mut">Invitez vos proches avec votre code : vous gagnez <b>50 F</b> quand un ami active sa première carte, et lui reçoit <b>25 F</b>. Ce bonus sert à payer vos cases.</div></div>
+<h2>Questions fréquentes</h2>${faq.map(q=>`<details class="box faq"><summary>${q[0]}</summary><p class="mut">${q[1]}</p></details>`).join('')}
+<div class="box" style="text-align:center"><b>Besoin d’aide ?</b><div class="mut">Notre assistance répond sur WhatsApp.</div>
+<a class="b" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai une question sur TONTINE GANCHEHO.')}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div>
+<p class="mut" style="text-align:center;font-size:.8rem">TONTINE GANCHEHO · Siège : zinvie FANDJI · N° IFU 0202333944884 · Tél. ${TEL}<br>Bonne et heureuse année 2027 à tous nos membres.</p></div>`}
+
+function forgotH(){return `${head('Mot de passe oublié',"go('auth')")}<div class="box">
+<p class="mut" style="margin-top:0">Entrez l’e-mail de votre compte : nous vous envoyons un code pour choisir un nouveau mot de passe.</p>
+${fld('fe','E-mail du compte','Ex. : jean@gmail.com','email','autocomplete="email"')}
+<button class="b" onclick="B(this,forgotSend)">Envoyer le code</button>
+<p class="mut">Pas d’e-mail enregistré sur votre compte ? Contactez l’assistance sur WhatsApp.</p></div>`}
+async function forgotSend(){const e=(val('fe')||'').trim();await api('forgotStart',{email:e});S.fe=e;go('forgot2');toast('Si cette adresse correspond à un compte, un code vient d’être envoyé.','ok')}
+function forgot2H(){return `${head('Nouveau mot de passe',"go('forgot')")}<div class="box">
+<p class="mut" style="margin-top:0">Saisissez le code reçu à <b>${esc(S.fe)}</b> (valable 10 minutes), puis votre nouveau mot de passe.</p>
+${fld('fc','Code reçu par e-mail','Ex. : 123456','text','inputmode="numeric" maxlength="6" autocomplete="one-time-code"')}
+<label class="l" for="fw">Nouveau mot de passe</label><input id="fw" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password" oninput="pwLive(this.value)">${pwList()}
+${fld('fw2','Confirmer le mot de passe','Répétez le mot de passe','password','autocomplete="new-password"')}
+<button class="b" onclick="B(this,forgotDone)">Changer mon mot de passe</button>
+<button class="g" onclick="B(this,forgotSend)">Renvoyer le code</button></div>`}
+async function forgotDone(){const p=val('fw')||'';if(!pwChecks(p).every(Boolean)){toast(PWMSG,'bad');return}
+  if(p!==val('fw2')){toast('Les deux mots de passe ne sont pas identiques.','bad');return}
+  await api('forgotConfirm',{email:S.fe,code:val('fc'),password:p,password2:val('fw2')});S.reg=false;go('auth');toast('Mot de passe modifié. Connectez-vous avec le nouveau.','ok')}
+
+function verifyH(){return `${head('Vérifiez votre e-mail',"go('auth')")}<div class="box">
+<p>Un code à 6 chiffres a été envoyé à <b>${esc(S.sentTo||S.form.email)}</b>. Saisissez-le pour confirmer votre compte (valable 10 minutes).</p>
+<input id="cd" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="one-time-code">
+<button class="b" onclick="B(this,verify)">Confirmer mon compte</button>
+<button class="g" onclick="B(this,resend)">Renvoyer le code</button></div>`}
+
+/* ---- Carte identique à la carte papier ---- */
+function sheet(c,name,open){
+  let g='';for(let n=1;n<=36;n++){
+    if(n>31){g+='<div></div>';continue}
+    const k=c.paid.includes(n)?'paid':c.pending.includes(n)?'pend':n<c.todayCase?'late':'';
+    const dis=!open||k==='paid';
+    g+=`<button class="${k}${S.sel.includes(n)?' sel':''}${n===c.todayCase?' today':''}" ${dis?'disabled':''} onclick="${k==='pend'?'resume('+n+')':'pick('+n+')'}" aria-label="Case ${n}">${n}</button>`}
+  const nb=c.paid.length;
+  return `<div class="tcw"><div class="tc">
+<div class="tc-h"><b>TONTINE GANCHEHO</b><small>CARTE DE COTISATION · N° ${String(c.id).padStart(4,'0')}</small></div><div class="tc-gold"></div>
+<div class="tc-i">Siège : zinvie FANDJI<br>N° IFU : 0202333944884<br>Tél. ${TEL}</div>
+<div class="tc-div"><i></i><b></b><i></i></div>
+<div class="tc-f"><span>Nom &amp; Prénoms :</span><em>${esc(name)}</em></div>
+<div class="tc-f"><span>Versements :</span><em>${nb||''}</em></div>
+<div class="tc-g">${g}</div>
+<div class="tc-b"><span>Avance : <u>${c.avance?Number(c.avance).toLocaleString('fr-FR'):''}</u> Francs</span><span>Reste : <u>${Number(c.reste).toLocaleString('fr-FR')}</u> Frs</span></div>
+<svg viewBox="0 0 1437 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 Q720 135 1437 0 L1437 24 Q720 150 0 50Z" fill="#f0b52f"/><path d="M0 52 Q720 150 1437 26 L1437 104 Q1437 120 1415 120 L22 120 Q0 120 0 104Z" fill="#0a4f4a"/></svg>
+</div></div>`}
+
+/* ---- Écran principal : 5 onglets ---- */
+const stale=e=>e.s==='pending'&&Date.now()-new Date(e.t)>30*60000;
+const evTxt=e=>e.k==='pay'?(stale(e)?'Paiement non terminé':({confirmed:'Paiement confirmé',pending:'Paiement en attente de confirmation',cancelled:'Paiement annulé',duplicate:'Paiement en double (à rembourser)',rejected:'Paiement refusé'}[e.s]||'Paiement non abouti'))+` · ${e.n} case${e.n>1?'s':''}`:(e.s==='paid'?'Retrait envoyé':'Retrait demandé');
+const evCls=e=>e.s==='confirmed'||e.s==='paid'?'ok':e.s==='rejected'?'bad':'';
+const evList=a=>a.length?a.map(e=>`<div class="box ev"><span class="dot ${evCls(e)}"></span><div><b>${evTxt(e)}</b><div class="mut">${dtm(e.t)}</div></div><b>${F(e.amount)}</b></div>`).join(''):'<p class="mut">Aucune activité pour le moment.</p>';
+const grp=cs=>{const m={};cs.forEach(c=>{const k=c.planId||'c'+c.id;(m[k]=m[k]||[]).push(c)});return Object.values(m).map(a=>a.sort((x,y)=>(x.monthNo||0)-(y.monthNo||0)))};
+const row=c=>`<div class="box tap" tabindex="0" onclick="go('card',{cid:${c.id}})"><div class="top"><b>${esc(cname(c))}</b><span class="chip">${ST[c.status]||c.status}</span></div>
+${c.project?`<div class="mut">Projet : ${esc(c.project)}</div>`:''}<div class="mut">${F(c.daily)} par jour · du ${dd(c.start)} au ${dd(c.start+c.days-1)}</div>
+<div class="mut">${c.paid.length}/${c.days} cases signées</div><div class="bar"><i style="width:${c.paid.length*100/c.days}%"></i></div></div>`;
+const todo=()=>shown().filter(c=>c.status==='active'&&c.todayCase>=1&&c.todayCase<=c.days&&!c.paid.includes(c.todayCase)&&!c.pending.includes(c.todayCase));
+const seen=()=>localStorage.getItem('tgseen')||'';
+const unread=()=>S.me.events.filter(e=>e.t>seen()).length;
+
+function mainH(){const m=S.me,u=m.user,n=unread();
+const T={wallet:walletH,cards:cardsH,wds:wdsH,hist:histH,ref:refH};
+const items=[['wallet','Portefeuille','wallet'],['cards','Cartes','cards'],['wds','Retraits','wd'],['hist','Historique','hist'],['ref','Parrainage','gift']];
+return `<div class="bar2"><button class="av" onclick="go('profile')" aria-label="Mon profil">${esc(ini(u.name))}</button><div class="brand">TONTINE GANCHEHO</div>
+<button class="bell" onclick="openNotif()" aria-label="Notifications">${IC.bell}${n?`<i>${n>9?'9+':n}</i>`:''}</button></div>
+${T[S.tab]()}
+<nav class="nav"><div>${items.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="tab('${t[0]}')">${IC[t[2]]}<span>${t[1]}</span></button>`).join('')}</div></nav>`}
+
+function walletH(){const m=S.me,ready=shown().filter(c=>c.canWithdraw),net=ready.reduce((t,c)=>t+c.net,0),td=todo();
+return `<h1>Mon portefeuille</h1><div class="bal"><span>Mon solde</span><b>${F(solde(m))}</b><div class="balrow"><div><i>Bonus</i>${F(m.user.bonus)}</div><div><i>Prêt au retrait</i>${F(net)}</div></div></div>
+<div class="row"><button class="b" onclick="go('new')">Nouvelle carte</button><button class="g" onclick="tab('wds')">Retrait</button></div>
+${td.length?'<h2>À signer aujourd’hui</h2>'+td.map(c=>`<div class="box tap flex" onclick="go('card',{cid:${c.id}})"><div><b>${esc(cname(c))}</b><div class="mut">Case ${c.todayCase} · ${F(c.daily)}</div></div><span class="chip">Signer</span></div>`).join(''):''}
+<h2>Activité récente</h2>${evList(m.events.slice(0,4))}`}
+
+function cardsH(){const act=shown().filter(c=>c.status!=='closed'),G=grp(act);
+return `<h1>Mes cartes <span class="mut">(${G.length}/4)</span></h1>${G.flat().map(row).join('')||'<p class="mut">Vous n’avez pas encore de carte active. Une carte apparaît ici après son premier paiement.</p>'}
+<button class="b" onclick="go('new')">Nouvelle carte</button>`}
+
+function wdsH(){const ready=shown().filter(c=>c.canWithdraw),w=S.me.events.filter(e=>e.k==='wd');
+return `<h1>Mes retraits</h1>${ready.length?'<h2>Prêtes au retrait</h2>'+ready.map(c=>`<div class="box flex"><div><b>${esc(cname(c))}</b><div class="mut">${F(c.net)} à recevoir</div></div><button class="b sm" onclick="startWd(${c.id})">Retirer</button></div>`).join(''):'<p class="mut">Vous pourrez demander un retrait quand les 31 cases d’une carte seront signées.</p>'}
+<h2>Mes demandes</h2>${evList(w)}`}
+function startWd(id){S.wdSent=false;S.wf=null;go('wd',{cid:id})}
+
+function histH(){const cl=S.me.cards.filter(c=>c.status==='closed');
+return `<h1>Historique</h1>${evList(S.me.events)}${cl.length?'<h2>Cartes terminées</h2>'+cl.map(row).join(''):''}`}
+
+function refH(){const u=S.me.user,r=S.me.refs,link=location.origin+location.pathname+'?ref='+u.refCode,msg='Rejoins TONTINE GANCHEHO avec mon code '+u.refCode+' : '+link;
+return `<h1>Parrainage</h1><div class="bal"><span>Mon code de parrainage</span><b>${esc(u.refCode)}</b><div class="balrow"><div><i>Amis inscrits</i>${r.total}</div><div><i>Amis actifs</i>${r.active}</div></div></div>
+<a class="b" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Inviter sur WhatsApp</a>
+<button class="g" onclick="cp('${esc(u.refCode)}')">Copier mon code</button>
+<div class="box"><b>Comment ça marche</b><div class="mut">Vous gagnez 50 F quand un ami active sa première carte, et lui gagne 25 F. Votre bonus actuel : ${F(u.bonus)}. Vous pouvez l’utiliser pour payer vos cases.</div></div>`}
+
+/* ---- Notifications ---- */
+function openNotif(){localStorage.setItem('tgseen',new Date().toISOString());go('notif')}
+function notifH(){const td=todo();
+return `${head('Notifications',"tab('wallet')")}${td.map(c=>`<div class="box tap ev" onclick="go('card',{cid:${c.id}})"><span class="dot"></span><div><b>Pensez à signer la case ${c.todayCase}</b><div class="mut">${esc(cname(c))} · ${F(c.daily)}</div></div></div>`).join('')}
+${evList(S.me.events.slice(0,30))}`}
+
+/* ---- Installation de l'application sur le téléphone ---- */
+let DP=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;if(S.v==='profile')render(true)});
+window.addEventListener('appinstalled',()=>{DP=null;toast('Application installée sur votre téléphone.','ok');if(S.v==='profile'||S.v==='auth')render(true)});
+if('serviceWorker' in navigator){
+  let hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)dlg('Mise à jour disponible','Une nouvelle version de TONTINE GANCHEHO est prête. Actualisez pour en profiter.','Actualiser','Plus tard').then(y=>{if(y)location.reload()});hadCtl=true});
+  navigator.serviceWorker.register('sw.js').then(reg=>{setInterval(()=>reg.update().catch(()=>{}),3600000)}).catch(()=>{})}
+const standalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent||'');
+const instHelp=()=>isIOS()?'Sur iPhone, ouvrez cette page dans Safari, touchez le bouton Partager, puis « Sur l’écran d’accueil ».':'Ouvrez d’abord ce site dans Chrome (et non dans WhatsApp ou une autre application), puis touchez le menu ⋮ et « Installer l’application » ou « Ajouter à l’écran d’accueil ».';
+function notifBox(){if(!canNotify())return '';const p=Notification.permission;
+  return `<div class="box flex"><div><b>Notifications</b><div class="mut">${p==='granted'?'Activées : paiements confirmés, retraits et rappels du jour.':p==='denied'?'Bloquées dans les réglages du navigateur.':'Soyez prévenu des paiements, des retraits et des rappels.'}</div></div>${p==='default'?'<button class="b sm" onclick="enableNotif()">Activer</button>':`<span class="chip">${p==='granted'?'Activées':'Bloquées'}</span>`}</div>`}
+function installBox(){
+  if(standalone())return '<div class="box"><b>Application installée</b><div class="mut">Vous utilisez TONTINE GANCHEHO comme une application.</div></div>';
+  return `<div class="box" style="border-color:var(--gold)"><div class="flex"><div><b>Installer l’application</b><div class="mut">Accès rapide depuis votre écran d’accueil, en plein écran.</div></div><button class="b sm" onclick="doInstall()">Installer</button></div></div>`}
+const instBtn=()=>standalone()?'':`<button class="instb" onclick="doInstall()" aria-label="Installer l’application">${IC.dl}<span>Installer</span></button>`;
+async function doInstall(){
+  if(DP){DP.prompt();const c=await DP.userChoice;DP=null;if(c.outcome!=='accepted')toast('Installation annulée. Vous pouvez la relancer quand vous voulez.');return}
+  dlg('Installer l’application',instHelp(),'OK')}
+
+/* ---- Profil ---- */
+function profH(){const u=S.me.user;return `${head('Mon profil',"tab('wallet')")}
+${installBox()}
+${notifBox()}
+<div class="box" style="text-align:center"><div class="av lg">${esc(ini(u.name))}</div><b style="font-size:1.15rem">${esc(u.name)}</b></div>
+<div class="box"><div class="mut">Nom complet</div><b>${esc(u.name)}</b><div class="mut" style="margin-top:8px">Numéro de téléphone</div><b>+${esc(u.phone)}</b>
+<div class="mut" style="margin-top:8px">E-mail</div><b>${u.email?esc(u.email):'Aucun e-mail enregistré'}</b></div>
+<button class="g" onclick="go('ephone')">Modifier mon numéro</button>
+<button class="g" onclick="go('eemail')">${u.email?'Modifier mon e-mail':'Ajouter mon e-mail'}</button>
+<a class="g" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai besoin d’aide avec TONTINE GANCHEHO.')}" target="_blank" rel="noopener">Assistance WhatsApp</a>
+<button class="g" onclick="go('sec')">Paramètres · Sécurité</button>
+<button class="g" onclick="out()">Se déconnecter</button>
+<p class="mut" style="text-align:center;font-size:.8rem">TONTINE GANCHEHO · version ${APP_VERSION}</p>`}
+
+/* ---- Sécurité ---- */
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const bioOn=()=>!!localStorage.getItem('bio'+S.me.user.id);
+function secH(){const u=S.me.user;return `${head('Sécurité',"go('profile')")}
+<div class="box tap flex" onclick="go('pin')"><div><b>Code PIN</b><div class="mut">${u.hasPin?'Activé · demandé pour chaque retrait':'Non défini'}</div></div><span class="chip">${u.hasPin?'Modifier':'Définir'}</span></div>
+<div class="box tap flex" onclick="bioToggle()"><div><b>Empreinte digitale</b><div class="mut">${bioOn()?'Activée sur cet appareil · demandée avant un retrait':'Désactivée · à activer sur cet appareil'}</div></div><span class="chip">${bioOn()?'Désactiver':'Activer'}</span></div>
+<div class="box tap flex" onclick="go('totp')"><div><b>Google Authenticator</b><div class="mut">${u.totpOn?'Activé · demandé pour chaque retrait':'Non activé'}</div></div><span class="chip">${u.totpOn?'Gérer':'Activer'}</span></div>
+<div class="box tap flex" onclick="go('pwd')"><div><b>Mot de passe</b><div class="mut">Modifier mon mot de passe</div></div><span class="chip">Modifier</span></div>
+<div class="box"><b>Confirmation par e-mail</b><div class="mut">Pour chaque retrait, un code est envoyé à votre e-mail pour confirmer la demande.</div></div>`}
+async function bioToggle(){const k='bio'+S.me.user.id;
+  if(localStorage.getItem(k)){localStorage.removeItem(k);toast('Empreinte digitale désactivée.');render(true);return}
+  if(!window.PublicKeyCredential||!navigator.credentials){toast('Cet appareil ne permet pas l’empreinte digitale ici.','bad');return}
+  try{const cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'TONTINE GANCHEHO'},
+    user:{id:new TextEncoder().encode('u'+S.me.user.id),name:S.me.user.phone,displayName:S.me.user.name},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+    localStorage.setItem(k,b64(cr.rawId));toast('Empreinte digitale activée sur cet appareil.','ok');render(true)}
+  catch(e){toast('Activation annulée ou impossible sur cet appareil.','bad')}}
+async function bioCheck(){await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+  allowCredentials:[{type:'public-key',id:unb64(localStorage.getItem('bio'+S.me.user.id))}],userVerification:'required',timeout:60000}})}
+
+function pinH(){const u=S.me.user;return `${head(u.hasPin?'Modifier mon PIN':'Créer mon PIN',"go('sec')")}<div class="box">
+<div class="mut">${u.hasPin?'Entrez votre mot de passe puis le nouveau code.':'Choisissez un code de 4 chiffres : il sera demandé pour chaque retrait.'}</div>
+<input id="pp" type="password" placeholder="Mot de passe du compte" autocomplete="current-password">
+<input id="pc" type="password" inputmode="numeric" maxlength="4" placeholder="Code PIN (4 chiffres)" autocomplete="off">
+<button class="b" onclick="B(this,chPin)">${u.hasPin?'Modifier le PIN':'Créer mon PIN'}</button></div>`}
+async function chPin(){if(!/^\d{4}$/.test(val('pc')||'')){toast('Le code PIN doit contenir exactement 4 chiffres.','bad');return}
+  await api('setPin',{password:val('pp'),pin:val('pc')});await load();go('sec');toast('Code PIN enregistré.','ok')}
+
+function pwdH(){return `${head('Mot de passe',"go('sec')")}<div class="box">
+<input id="po" type="password" placeholder="Mot de passe actuel" autocomplete="current-password">
+<input id="pn" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password">
+<input id="pn2" type="password" placeholder="Répétez le nouveau mot de passe" autocomplete="new-password">
+<p class="mut">6 à 8 caractères : une majuscule, un chiffre et un symbole (@ # * € &).</p>
+<button class="b" onclick="B(this,chPw)">Changer le mot de passe</button></div>`}
+async function chPw(){if(!pwOk(val('pn')||'')){toast(PWMSG,'bad');return}
+  if(val('pn')!==val('pn2')){toast('Les deux mots de passe ne sont pas identiques.','bad');return}
+  await api('changePassword',{old:val('po'),password:val('pn'),password2:val('pn2')});go('sec');toast('Mot de passe modifié.','ok')}
+
+function totpH(){const u=S.me.user,h=head('Google Authenticator',"go('sec')");
+if(u.totpOn)return `${h}<div class="box"><p>Google Authenticator est <b>activé</b> : un code à 6 chiffres est demandé pour chaque retrait.</p>
+<input id="tp" type="password" placeholder="Mot de passe" autocomplete="current-password"><input id="tc" inputmode="numeric" maxlength="6" placeholder="Code de l’application">
+<button class="b" onclick="B(this,totpOff)">Désactiver</button></div>`;
+if(S.tk)return `${h}<div class="box"><p><b>1.</b> Ouvrez Google Authenticator, touchez « + » puis « Saisir une clé de configuration ».</p>
+<p class="key">${esc(S.tk.secret)}</p><button class="g" onclick="cp('${esc(S.tk.secret)}')">Copier la clé</button>
+<a class="g" href="${esc(S.tk.uri)}">Ouvrir dans l’application</a>
+<p><b>2.</b> Saisissez le code à 6 chiffres affiché dans l’application.</p>
+<input id="tc" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="off"><button class="b" onclick="B(this,totpOn)">Activer</button></div>`;
+return `${h}<div class="box"><p>Ajoutez une protection : pour chaque retrait, il faudra aussi le code de l’application Google Authenticator.</p>
+<input id="tp" type="password" placeholder="Mot de passe" autocomplete="current-password"><button class="b" onclick="B(this,totpGen)">Commencer</button></div>`}
+async function totpGen(){const j=await api('totpInit',{password:val('tp')});S.tk=j;render()}
+async function totpOn(){await api('totpEnable',{code:val('tc')});await load();go('sec');toast('Google Authenticator activé.','ok')}
+async function totpOff(){await api('totpDisable',{password:val('tp'),code:val('tc')});await load();go('sec');toast('Google Authenticator désactivé.','ok')}
+
+/* ---- Modifier numéro / e-mail ---- */
+function ephoneH(){const u=S.me.user;return `${head('Modifier mon numéro',"go('profile')")}<div class="box"><div class="mut">Numéro actuel : +${esc(u.phone)}</div>
+<label class="l" for="sp">Nouveau numéro</label><div class="phone">${coSel(u.country||'Bénin')}<input id="sp" type="tel" inputmode="tel" placeholder="Ex. : 01 97 00 00 00" autocomplete="tel-national"></div>
+<p class="mut">Pour votre sécurité, un code de vérification est envoyé à ${u.email?'votre <b>ancien e-mail</b>':'votre nouvel e-mail (ajoutez-en un d’abord)'}.</p>
+<button class="b" onclick="B(this,()=>setStart('phone'))">Envoyer le code</button></div>`}
+function eemailH(){const u=S.me.user;return `${head(u.email?'Modifier mon e-mail':'Ajouter mon e-mail',"go('profile')")}<div class="box"><div class="mut">E-mail actuel : ${u.email?esc(u.email):'aucun'}</div>
+<input id="se" type="email" placeholder="Nouvel e-mail" autocomplete="email">
+<p class="mut">Pour votre sécurité, un code de vérification est envoyé ${u.email?'à votre <b>ancien e-mail</b>':'au nouvel e-mail'}.</p>
+<button class="b" onclick="B(this,()=>setStart('email'))">Envoyer le code</button></div>`}
+async function setStart(k){const co=val('co');
+  const j=await api('settingsStart',k==='phone'?{phone:dial(co)+digits(val('sp')),country:co}:{email:val('se')});
+  S.sentTo=j.sentTo;S.back=k==='phone'?'ephone':'eemail';go('setv')}
+function setvH(){return `${head('Code de sécurité',`go('${S.back||'profile'}')`)}<div class="box"><p>Saisissez le code à 6 chiffres envoyé à <b>${esc(S.sentTo)}</b>.</p>
+<input id="sc" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="one-time-code">
+<button class="b" onclick="B(this,setOk)">Confirmer la modification</button></div>`}
+async function setOk(){await api('settingsConfirm',{code:val('sc')});await load();go('profile');toast('Informations modifiées.','ok')}
+
+/* ---- Nouvelle carte ---- */
+function newH(){return `${head('Nouvelle carte',"tab('cards')")}<div class="box">
+<label class="l">Nom de la carte (facultatif)</label><input id="lb" maxlength="40" placeholder="Ex. Ma boutique">
+<label class="l">Projet (facultatif)</label><input id="pj" maxlength="60" placeholder="Ex. Acheter un congélateur">
+<label class="l">Durée</label><select id="m" onchange="hint()">${Object.keys(PLAN).map(k=>`<option value="${k}">${k} mois · ${k} carte${k>1?'s':''} de 31 jours · frais ${PLAN[k].f?F(PLAN[k].f):'gratuits'}</option>`).join('')}</select>
+<label class="l">Montant à signer par jour (obligatoire, 500 F minimum)</label><input id="d" type="number" inputmode="numeric" min="500" step="50" value="500">
+<p class="mut" id="h">Vous recevrez 1 carte de 31 cases.</p>
+<p class="mut">La carte apparaît dans « Mes cartes » dès que sa première case est payée. Les frais de carte se paient une seule fois, sur la 1re carte, ou sont retenus au retrait.</p>
+<button class="b" onclick="B(this,mk)">Créer ma carte</button></div>`}
+function hint(){const k=Number(val('m')),e=$('#h');if(e)e.textContent=k>1?`Vous recevrez ${k} cartes de 31 cases, une par mois, qui se suivent. Chaque carte a son propre suivi et son propre retrait.`:'Vous recevrez 1 carte de 31 cases.'}
+async function mk(){const d=Number(val('d'));if(!(d>=500)){toast('Le montant minimal est de 500 F par jour.','bad');return}
+  const j=await api('createCard',{months:val('m'),daily:d,label:val('lb'),project:val('pj')});
+  await load();go('card',{cid:j.cardId});toast('Carte créée. Signez une case pour l’activer.','ok')}
+
+/* ---- Carte ---- */
+function cardH(){const c=card(),m=S.me,open=['pending','active'].includes(c.status);
+const late=S.sel.filter(n=>n<c.todayCase).length,fee=S.fee&&c.fee&&c.feePaid!=='yes'?c.fee:0,tot=S.sel.length*c.daily+late*100+fee;
+const sg=c.signed.length?`<h2>Émargements</h2><div class="box">${c.signed.map(s=>`<div class="top"><span>Case ${s.n}</span><span class="mut">${dt(s.d)} · ${s.s==='confirmed'?'confirmée':'en attente'}</span></div>`).join('')}</div>`:'';
+return `${head(esc(cname(c)),"tab('cards')")}${c.project?`<div class="mut">Projet : ${esc(c.project)}</div>`:''}
+${sheet(c,m.user.name,open)}
+<div class="box"><div class="mut">Du ${dd(c.start)} au ${dd(c.start+c.days-1)} · ${ST[c.status]}</div>
+<div><b>${F(c.daily)} par jour</b> · ${c.paid.length}/${c.days} cases signées${c.pending.length?' · '+c.pending.length+' en attente de confirmation':''}</div>
+<div class="bar"><i style="width:${c.paid.length*100/c.days}%"></i></div>
+<div class="row" style="margin-top:12px"><div><span class="mut">Versements</span><br><b>${F(c.versements)}</b></div><div><span class="mut">Avance</span><br><b>${F(c.avance)}</b></div><div><span class="mut">Reste</span><br><b>${F(c.reste)}</b></div></div>
+${c.fee?`<div class="mut" style="margin-top:8px">Frais de carte : ${c.feePaid==='yes'?'réglés':F(c.fee)+' retenus au retrait'}.</div>`:''}</div>
+${c.status==='pending'&&!c.paid.length&&!c.pending.length?'<p class="mut">Touchez une case, puis payez : votre carte sera activée et visible dans « Mes cartes ».</p>':''}
+${c.todayCase<1&&open?`<p class="mut">Cette carte commence le ${dd(c.start)}. Vous pouvez déjà signer des cases à l’avance.</p>`:''}
+<div class="legend"><span>▮ vert clair : signée</span><span>▮ jaune : paiement en cours (touchez pour reprendre)</span><span class="err">● rouge : manquée</span></div>
+${open?`${c.fee&&c.feePaid!=='yes'?`<label class="mut"><input type="checkbox" style="width:auto" ${S.fee?'checked':''} onchange="S.fee=this.checked;render(true)"> Payer aussi les frais de carte (${F(c.fee)})</label>`:''}
+<button class="b" ${S.sel.length?'':'disabled'} onclick="B(this,()=>sign(false))">${S.sel.length?'Signer '+S.sel.length+' case(s) · '+F(tot):'Touchez les cases à signer sur la carte'}</button>
+${m.user.bonus>=tot&&tot>0?`<button class="g" onclick="B(this,()=>sign(true))">Payer avec mon bonus (${F(m.user.bonus)})</button>`:''}`:''}
+${sg}
+${c.canWithdraw?`<div class="box"><b>Retrait possible : ${F(c.net)}</b><div class="mut">Cotisations signées moins ${c.months} jour(s) de commission${c.feePaid==='yes'?'':' et les frais de carte'}.</div><button class="b" onclick="startWd(${c.id})">Demander le retrait</button></div>`:
+c.status==='active'&&c.months===1?'<p class="mut">Quand les 31 cases sont signées, vous pouvez demander le retrait de cette carte.</p>':''}`}
+function pick(n){const i=S.sel.indexOf(n);i<0?S.sel.push(n):S.sel.splice(i,1);render(true)}
+async function sign(b){const c=card(),j=await api('sign',{cardId:c.id,cases:S.sel,withFee:S.fee,useBonus:b});
+  if(j.bonus){await load();go('card',{cid:c.id});toast('Cases signées avec votre bonus.','ok');return}
+  S.pay=Object.assign({cases:[...S.sel]},j);S.v='pay';render()}
+function payH(){const j=S.pay,c=card();return `${head('Paiement',`go('card',{cid:${c.id}})`)}<div class="box">
+<div class="mut">Montant à payer</div><div class="big">${F(j.amount)}</div>
+<div class="mut">${j.cases?j.cases.length+' case'+(j.cases.length>1?'s':'')+' · ':''}Référence ${esc(j.ref)}${j.late?' · dont '+F(j.late*100)+' de pénalité de retard':''}</div>
+<p class="mut">Le montant est déjà calculé : vous n’avez rien à saisir. Vous payez en toute sécurité avec Soncopay (Mobile Money), et vos cases passent au vert automatiquement dès que le paiement est confirmé.</p>
+<button class="b" onclick="B(this,payNow)">Payer ${F(j.amount)}</button></div>
+<button class="g" onclick="B(this,()=>load().then(()=>go('card',{cid:${c.id}})))">Retour à ma carte</button>
+<button class="g" onclick="B(this,payCancel)">Annuler ce paiement</button>
+<p class="mut" style="text-align:center"><a href="${PAY}" target="_blank" rel="noopener">Le paiement automatique ne s’ouvre pas ? Payer avec le lien Soncopay</a></p>`}
+function resume(n){const c=card(),p=(c.pendPays||[]).find(x=>String(x.cases).split(',').map(Number).includes(n));
+  if(!p){toast('Ce paiement n’est plus en attente.');load();return}
+  S.pay={ref:p.ref,amount:p.amount,cases:String(p.cases).split(',').map(Number),late:0};S.v='pay';render()}
+async function payCancel(){await api('payCancel',{ref:S.pay.ref});await load();go('card',{cid:S.cid});toast('Paiement annulé. Vos cases sont de nouveau libres.','ok')}
+async function payNow(){const j=S.pay,u=S.me.user;let t={},st=0;
+  try{const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({order_id:j.ref,nom:u.name,pays:CC[u.country]||''})});
+    st=r.status;t=await r.json().catch(()=>({}))}
+  catch(e){toast('Le service de paiement ne répond pas. Réessayez dans un instant.','bad');return}
+  if(!t.checkout_url){toast(t.error||('Le paiement n’a pas pu démarrer (code '+st+').'),'bad');return}
+  location.href=t.checkout_url}
+/* Retour de Soncopay : on attend la confirmation automatique */
+async function waitPaid(ref){S.v='main';S.tab='cards';await load();toast('Vérification de votre paiement…');
+  for(let i=0;i<40;i++){try{await fetch(WORKER+'verifier',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:ref})})}catch(e){}
+    try{const j=await api('payStatus',{ref});
+    if(j.status==='confirmed'){await load();toast('Paiement confirmé. Vos cases sont signées.','ok');return}
+    if(j.status==='rejected'){toast('Paiement refusé.','bad');return}}catch(e){return}
+    await new Promise(r=>setTimeout(r,3000))}
+  toast('Paiement en cours de traitement. Il apparaîtra dans votre historique dès confirmation.')}
+
+/* ---- Retrait : code e-mail + PIN / Authenticator / empreinte ---- */
+function wdH(){const c=card(),u=S.me.user,f=S.wf||{};return `${head('Retrait',`go('card',{cid:${c.id}})`)}<div class="box">
+<p>Vous recevrez <b>${F(c.net)}</b>. La carte sera clôturée.</p>
+<input id="wn" value="${esc(f.name||u.name)}" placeholder="Nom du bénéficiaire (comme sur le compte)"><input id="wc" value="${esc(f.country||u.country||'')}" placeholder="Pays (ex. Bénin)">
+<input id="wk" value="${esc(f.network||'')}" placeholder="Réseau (MTN, Moov, Celtiis…)"><input id="wm" type="tel" value="${esc(f.number||'')}" placeholder="Numéro Mobile Money avec indicatif">
+${u.hasPin?`<input id="wp" type="password" inputmode="numeric" maxlength="4" value="${esc(f.pin||'')}" placeholder="Votre code PIN (4 chiffres)" autocomplete="off">`:''}
+${u.totpOn?`<input id="wg" inputmode="numeric" maxlength="6" value="${esc(f.otp||'')}" placeholder="Code Google Authenticator" autocomplete="off">`:''}
+${S.wdSent?`<p>Un code de confirmation a été envoyé à <b>${esc(S.sentTo)}</b>.</p><input id="wcode" inputmode="numeric" maxlength="6" placeholder="Code reçu par e-mail" autocomplete="one-time-code">
+<button class="b" onclick="B(this,wd)">Confirmer le retrait</button><button class="g" onclick="B(this,wdSend)">Renvoyer le code</button>`:
+`<p class="mut">Pour confirmer, un code sera envoyé à votre e-mail. Votre demande est ensuite transmise à l’administration, qui vérifie les informations avant d’envoyer l’argent.</p><button class="b" onclick="B(this,wdSend)">Recevoir le code par e-mail</button>`}</div>`}
+const wdFields=()=>({name:val('wn'),country:val('wc'),network:val('wk'),number:val('wm'),pin:val('wp'),otp:val('wg')});
+async function wdSend(){const f=wdFields();S.wf=f;
+  if(['name','country','network','number'].some(k=>!String(f[k]||'').trim())){toast('Remplissez tous les champs du retrait.','bad');return}
+  const j=await api('withdrawCode',{cardId:S.cid});S.sentTo=j.sentTo;S.wdSent=true;render();toast('Code envoyé par e-mail.','ok')}
+async function wd(){const f=wdFields();S.wf=f;
+  if(bioOn()){try{await bioCheck()}catch(e){toast('Vérification par empreinte refusée.','bad');return}}
+  const j=await api('withdraw',{cardId:S.cid,...f,code:val('wcode')});
+  S.wdSent=false;S.wf=null;await load();tab('wds');
+  dlg('Demande envoyée',F(j.net)+' seront transférés après vérification par l’administration.','OK')}
+
+function render(keep){const V={auth:authH,forgot:forgotH,forgot2:forgot2H,verify:verifyH,main:mainH,profile:profH,notif:notifH,new:newH,card:cardH,pay:payH,wd:wdH,sec:secH,pin:pinH,pwd:pwdH,totp:totpH,ephone:ephoneH,eemail:eemailH,setv:setvH};
+  const y=window.scrollY;$('#app').innerHTML=V[S.v]();window.scrollTo(0,keep?y:0)}
+const PAID=new URLSearchParams(location.search).get('paid');
+if(S.token){S.v='main';if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load()}else render();
+</script>
+</body>
+</html>
