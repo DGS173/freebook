@@ -1,0 +1,74 @@
+/* T-GANCHEHO : service worker.
+   À CHAQUE nouvelle version de l'application, changez le numéro ci-dessous (v1.6 -> v1.7...) :
+   les clients voient alors « Mise à jour disponible ». */
+const VERSION = "tg-v1.12";
+const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(VERSION).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: "reload" })).catch(() => {})))).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+/* Page de l'application : on l'affiche tout de suite depuis la mémoire de l'appareil (rapide, même sans Internet)
+   et on la rafraîchit en arrière-plan. Les appels au serveur (paiements, comptes) ne passent JAMAIS par ici. */
+self.addEventListener("fetch", e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== "GET") return;
+  if (u.origin === location.origin) {
+    if (/\/admin(-d1)?\.html$/.test(u.pathname)) return; // l'espace admin n'est jamais mis en mémoire
+    e.respondWith(swr(r, r.mode === "navigate" ? "index.html" : null));
+    return;
+  }
+  if (/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) e.respondWith(swr(r)); // polices
+});
+
+async function swr(req, fallbackKey) {
+  const cache = await caches.open(VERSION);
+  const mk = req.mode === "navigate" && /\/market\.html$/.test(new URL(req.url).pathname);
+  const key = req.mode === "navigate" ? new Request(new URL(mk ? "market.html" : "index.html", self.registration.scope).href) : req;
+  const hit = await cache.match(key, { ignoreSearch: true });
+  const net = fetch(req).then(res => { if (res && (res.ok || res.type === "opaque")) cache.put(key, res.clone()); return res; }).catch(() => null);
+  if (hit) { net.catch(() => {}); return hit; }
+  const res = await net;
+  if (res) return res;
+  const fb = fallbackKey && await cache.match(new URL(fallbackKey, self.registration.scope).href);
+  return fb || new Response("Hors ligne", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}
+
+/* Notifications sur l'écran du téléphone : le serveur envoie un simple « réveil » (sans texte) ;
+   le message est lu sur le serveur puis affiché. Rien de sensible ne passe par le service de push. */
+async function metaGet(k) { try { const r = await (await caches.open("tg-meta")).match(k); return r ? await r.text() : ""; } catch (e) { return ""; } }
+async function metaSet(k, v) { try { await (await caches.open("tg-meta")).put(k, new Response(String(v))); } catch (e) {} }
+const ICON = "icon-192.png";
+async function lire() {
+  const api = await metaGet("api"), sub = await self.registration.pushManager.getSubscription(), shown = [];
+  if (api && sub) {
+    try {
+      const after = Number(await metaGet("last")) || 0;
+      const r = await fetch(api, { method: "POST", body: JSON.stringify({ a: "pushPeek", endpoint: sub.endpoint, after }) });
+      const j = await r.json();
+      let max = after;
+      for (const n of (j.notes || [])) {
+        max = Math.max(max, n.id);
+        shown.push(self.registration.showNotification(n.title, { body: n.body, icon: ICON, badge: ICON, tag: "tg-n" + n.id, data: { url: n.url || ("?n=" + n.id) } }));
+      }
+      if (max > after) await metaSet("last", max);
+    } catch (e) {}
+  }
+  await Promise.all(shown);
+  if (!shown.length) { // le navigateur exige une notification visible à chaque réveil : on n'en ajoute une que s'il n'y en a pas déjà
+    const ex = await self.registration.getNotifications();
+    if (!ex.length) await self.registration.showNotification("T-GANCHEHO", { body: "Vous avez un nouveau message. Touchez pour l’ouvrir.", icon: ICON, badge: ICON, tag: "tg-generic", data: { url: "?n=1" } });
+  }
+}
+self.addEventListener("push", e => { e.waitUntil(lire()); });
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(l => {
+    for (const c of l) if ("focus" in c) { c.postMessage({ open: "notif" }); return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
+});
