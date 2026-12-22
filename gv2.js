@@ -282,16 +282,16 @@ ${sm(S.front,dd.back?'Pièce · recto':S.doc==='cip'?'CIP · face photo':'Pièce
 
 /* ---------- aide : assistant + réclamations ---------- */
 function openHelp(ref0){if(needLogin())return;
-  const w=panel('Aide et réclamations',`<div class="gvx"><b>🤖 Assistant GANCHEHO</b><div class="gvch" id="hb" style="margin-top:8px"></div><div id="hq" style="margin:6px 0"></div><form id="hf" style="display:flex;gap:8px"><input id="ht" placeholder="Posez votre question…" maxlength="400" style="margin:0"><button class="gvbtn" style="width:60px;margin:0">➤</button></form></div>
-<button class="gvbtn g" id="hn">⚠ Ouvrir une réclamation</button><h2>Mes réclamations</h2><div id="hl"><div class="gvm">Chargement…</div></div>`);
+  const w=panel('Aide et réclamations',`<div class="gvx"><div style="display:flex;align-items:center;gap:10px"><span style="width:36px;height:36px;border-radius:12px;background:var(--gp);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">G</span><span><b>Assistant GANCHEHO</b><br><span class="gvm" style="font-size:.8rem">Réponses immédiates, 24 h/24</span></span></div><div class="gvch" id="hb" style="margin-top:10px"></div><div id="hq" style="margin:6px 0"></div><form id="hf" style="display:flex;gap:8px"><input id="ht" placeholder="Posez votre question…" maxlength="400" style="margin:0"><button class="gvbtn" style="width:60px;margin:0">➤</button></form></div>
+<div class="gvm" style="margin:10px 0 0">Une question à laquelle l’assistant ne répond pas, ou un problème avec un achat ?</div><button class="gvbtn g" id="hn">Contacter l’équipe (ouvrir une réclamation)</button><h2>Mes réclamations</h2><div id="hl"><div class="gvm">Chargement…</div></div>`);
   const bx=q('#hb',w);let ref=ref0||'',hist=[],wait=false;
   const ASK=['Comment fonctionne la tontine ?','Quels sont les frais du Market ?','Comment vendre un article ?','Comment marche la livraison ?','Comment vérifier mon compte ?'];
   const add=(t,me)=>{hist.push({me:!!me,t});bx.insertAdjacentHTML('beforeend',`<div class="gvmsg ${me?'me':''}">${esc(t)}</div>`);bx.lastChild.scrollIntoView({block:'nearest'})};
-  const chips=l=>{const h=q('#hq',w);h.innerHTML=(l||[]).map(t=>`<button type="button" class="gvbtn g sm" style="display:inline-block;width:auto;margin:3px 4px 3px 0">${esc(t)}</button>`).join('');h.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(/réclamation/i.test(l[i]))newTicket(ref);else ask(l[i])})};
+  const chips=l0=>{const l=(l0||[]).filter(t=>!/r[ée]clamation/i.test(t));const h=q('#hq',w);h.innerHTML=(l||[]).map(t=>`<button type="button" class="gvbtn g sm" style="display:inline-block;width:auto;margin:3px 4px 3px 0">${esc(t)}</button>`).join('');h.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ask(l[i])})};
   async function ask(t){if(wait)return;wait=true;add(t,1);const m=/\b(?:MKT|CRD|PAY|BST)-[A-Za-z0-9]{4,}\b/i.exec(t);if(m)ref=m[0].toUpperCase();
     bx.insertAdjacentHTML('beforeend','<div class="gvmsg" id="hty">✍️ …</div>');q('#hty',w).scrollIntoView({block:'nearest'});
     try{const j=await gapi('assist',{q:t,ref,hist:hist.slice(-7,-1)},true);q('#hty',w).remove();add(j.reply);chips(j.suggest)}catch(e){const y=q('#hty',w);if(y)y.remove();add(e.message);chips(ASK)}finally{wait=false}}
-  add('Bonjour 👋 Je suis l’assistant GANCHEHO. Posez-moi vos questions sur la tontine, le Market, les frais, la livraison, la vérification d’identité… Si vous me donnez le code d’un achat (MKT-… ou CRD-…), je vous dis où il en est.');chips(ASK);
+  add('Bonjour, je suis l’assistant GANCHEHO. Posez-moi vos questions sur la tontine, le Market, les frais, la livraison ou la vérification d’identité. Si vous m’indiquez le code d’un achat (MKT-… ou CRD-…), je vous dis où il en est.');chips(ASK);
   q('#hf',w).onsubmit=e=>{e.preventDefault();const t=q('#ht',w).value.trim();if(t){q('#ht',w).value='';ask(t)}};
   if(ref0)ask(ref0);
   q('#hn',w).onclick=()=>newTicket(ref);
@@ -554,7 +554,7 @@ function decorate(full){const tab=S.stab,fl=document.querySelector('#sl .flt'),h
 <div class="row"><a class="b" style="margin:8px 0 0;padding:10px" href="?b=${esc(s.slug)}" onclick="go('b=${esc(s.slug)}');return false">Voir ma boutique</a><button class="g" style="margin:8px 0 0;padding:10px" onclick="shareMine()">Partager le lien</button></div></div>${verifyBanner()}`;
     $('#gvt').innerHTML=tabsHtml(tab);$('#gvt').style.flexWrap='wrap';if(tab!=='wal')balChip();return}
   if(fl){fl.innerHTML=tabsHtml(tab);fl.style.flexWrap='wrap'}
-  if(tab!=='wal')balChip();
+  if(tab!=='wal')balChip();if(tab==='prod')impBtn();
   if(hd&&!document.getElementById('gvv')){hd.insertAdjacentHTML('afterend',`<div id="gvv">${verifyBanner()}</div>`);const b=hd.querySelector('b');if(b&&ME.uverified&&!hd.querySelector('.gvsh'))b.insertAdjacentHTML('afterend',' <span class="gvsh">🛡 Compte vérifié</span>')}}
 function verifyBanner(){return ME.uverified?'':`<div class="note"><b>🪪 Vérifiez votre identité</b><div class="mut">Pour retirer l’argent de vos ventes et booster vos annonces. ${ME.idStatus==='pending'?'Votre dossier est en cours d’examen.':''}</div>${ME.idStatus==='pending'?'':'<button class="g sm" onclick="GV.id()">Vérifier mon identité</button>'}</div>`}
 
@@ -684,10 +684,45 @@ async function bRefresh(){if(bBusy||!tk())return;const c=bRead(),now=Date.now();
 let bT=0;const app=document.getElementById('app');
 if(app)new MutationObserver(()=>{clearTimeout(bT);bT=setTimeout(()=>{bPaint();bRefresh()},60)}).observe(app,{childList:true});
 window.addEventListener('storage',e=>{if(e.key==='tg')bRefresh()});
+/* ---------- Importer une boutique existante (par son lien) ---------- */
+function impBtn(){if(S.stab!=='prod'||document.getElementById('gvimp'))return;const b=document.querySelector('#sl button.b[onclick^="prodForm"]');if(!b)return;
+  b.insertAdjacentHTML('afterend','<button class="g" id="gvimp" style="width:100%;margin:8px 0;padding:12px" onclick="GV.imp()">⬇ Importer ma boutique existante</button>')}
+function openImport(){if(needLogin())return;
+  const w=panel('Importer ma boutique',`<div class="gvx"><b>Vos produits d’un autre site, ici en quelques minutes</b><p class="gvm">Collez le lien de votre boutique (Shopify, WooCommerce ou site personnel). GANCHEHO retrouve vos produits, leurs photos et leurs prix. Vous choisissez ce que vous importez, et vous gardez la main sur chaque prix.</p>
+<form id="ipf"><input id="ipu" type="text" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://maboutique.com" maxlength="300"><button class="gvbtn" id="ipg">Chercher mes produits</button></form>
+<div class="gvm">Les boutiques sur Jumia, Facebook, Instagram ou WhatsApp ne peuvent pas être lues automatiquement : ajoutez ces produits avec leurs photos.</div></div><div id="ipr"></div>`);
+  let sc='',items=[],page=1,more=false,host='';const R_=q('#ipr',w);
+  const cats=()=>(typeof CATS!=='undefined'&&CATS&&CATS.length)?CATS:null;
+  const sel=i=>cats()?`<select class="ipc" data-i="${i}" style="margin:0;padding:6px;font-size:.85rem">${cats().map(c=>`<option value="${esc(c[0])}" ${c[0]===items[i].cat?'selected':''}>${esc(c[1])}</option>`).join('')}</select>`:'';
+  const draw=()=>{R_.innerHTML=`<div class="gvx"><b>${items.length} produit(s) trouvé(s) sur ${esc(host)}</b><div class="gvm">Décochez ce que vous ne voulez pas. Indiquez le prix en F CFA quand il est vide.</div>
+<div style="display:flex;gap:8px;margin:6px 0"><button type="button" class="gvbtn g sm" id="ipa" style="margin:0">Tout cocher</button><button type="button" class="gvbtn g sm" id="ipn" style="margin:0">Tout décocher</button></div>
+${items.map((x,i)=>`<div class="gvx" style="display:flex;gap:10px;align-items:center;${x.dup||x.bad?'opacity:.6':''}"><input type="checkbox" class="ipk" data-i="${i}" ${x.dup||x.bad?'disabled':'checked'} style="width:22px;height:22px;flex:none;margin:0"><div style="width:56px;height:56px;border-radius:10px;background:#e8eeea;flex:none;overflow:hidden">${x.im?`<img src="${esc(x.im)}" alt="" referrerpolicy="no-referrer" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:''}</div>
+<div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.t)}</b>${x.dup?'<span class="gvchip w">Déjà dans votre boutique</span>':x.bad?'<span class="gvchip d">Non autorisé sur le Market</span>':`<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="number" inputmode="numeric" min="100" class="ipp" data-i="${i}" value="${x.p||''}" placeholder="Prix en F${x.nc?' ('+esc(x.nc)+' détecté)':''}" style="margin:0;padding:6px;width:120px;font-size:.9rem${x.p?'':';border-color:#e2a400'}">${sel(i)}</div>`}</div></div>`).join('')}
+<label style="display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px"><input type="checkbox" id="ipo" style="width:22px;height:22px;flex:none;margin:0"><span class="gvm" style="margin:0">Cette boutique m’appartient et j’ai le droit d’utiliser ses photos et ses textes.</span></label>
+<label style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="ipp2" style="width:22px;height:22px;flex:none;margin:0"><span class="gvm" style="margin:0">Publier tout de suite. Sinon, les produits arrivent <b>masqués</b> et vous les publiez un par un.</span></label>
+<button class="gvbtn" id="ipi">Importer les produits cochés</button><div class="gvm" id="ips"></div></div>`;
+    q('#ipa',w).onclick=()=>R_.querySelectorAll('.ipk:not(:disabled)').forEach(c=>c.checked=true);q('#ipn',w).onclick=()=>R_.querySelectorAll('.ipk').forEach(c=>c.checked=false);
+    q('#ipi',w).onclick=e=>busy(e.currentTarget,run)};
+  async function run(){const ids=[...R_.querySelectorAll('.ipk:checked')].map(c=>+c.dataset.i);if(!ids.length)return say('Cochez au moins un produit.','bad');
+    if(!q('#ipo',w).checked)return say('Cochez la case : cette boutique m’appartient.','bad');
+    const pub=q('#ipp2',w).checked,st=q('#ips',w);let made=0,skip=[];
+    for(let k=0;k<ids.length;k+=15){const part=ids.slice(k,k+15).map(i=>{const p=R_.querySelector('.ipp[data-i="'+i+'"]'),c=R_.querySelector('.ipc[data-i="'+i+'"]');return{i,price:p&&p.value?+p.value:undefined,cat:c?c.value:undefined}});
+      st.textContent='Import en cours… '+Math.min(k+15,ids.length)+' / '+ids.length;
+      try{const j=await gapi('mkImportRun',{scan:sc,picks:part,confirm:true,publish:pub},true);made+=j.made;skip=skip.concat(j.skipped||[])}catch(e){skip.push({t:'Lot '+(k/15+1),why:e.message});break}}
+    try{ME=await api('mkMyShop')}catch(e){}
+    R_.innerHTML=`<div class="gvx"><b>${made?'✅ '+made+' produit(s) importé(s)':'Aucun produit importé'}</b><p class="gvm">${made?(pub?'Ils sont en ligne.':'Ils sont <b>masqués</b> : ouvrez « Mes annonces » pour vérifier le prix et la photo, puis publiez.'):'Voir les raisons ci-dessous.'}</p>
+${skip.length?`<div class="gvm"><b>Ignorés :</b><br>${skip.slice(0,20).map(s=>esc(s.t)+' — '+esc(s.why)).join('<br>')}</div>`:''}
+<button class="gvbtn" id="ipv">Voir mes annonces</button>${more?'<button class="gvbtn g" id="ipx">Chercher la suite</button>':''}</div>`;
+    q('#ipv',w).onclick=()=>{if(w.close)w.close();else w.remove();dash('prod')};const x=q('#ipx',w);if(x)x.onclick=()=>find(page+1)}
+  async function find(pg){const b=q('#ipg',w);b.disabled=true;b.textContent='Recherche en cours…';
+    try{if(typeof needCats==='function')await needCats();const j=await gapi('mkImportScan',{url:q('#ipu',w).value,page:pg},true);sc=j.scan;items=j.items;page=j.page;more=j.more;host=j.host;draw()}
+    catch(e){say(e.message,'bad');if(pg>1)R_.innerHTML=''}finally{b.disabled=false;b.textContent='Chercher mes produits'}}
+  q('#ipf',w).onsubmit=e=>{e.preventDefault();if(!q('#ipu',w).value.trim())return say('Collez le lien de votre boutique.','bad');find(1)}}
+window._gvimp=openImport;
 }/* fin IS_MK */
 
 /* ---------- API publique ---------- */
-window.GV={chat:openChat,inbox:openInbox,id:openId,help:openHelp,ticket:newTicket,survey:maybeSurvey,usage:askUsage,deliv:delivRequest,track:delivTrack,rider:openRider,boot,
+window.GV={imp:()=>(window._gvimp?window._gvimp():null),chat:openChat,inbox:openInbox,id:openId,help:openHelp,ticket:newTicket,survey:maybeSurvey,usage:askUsage,deliv:delivRequest,track:delivTrack,rider:openRider,boot,
   download:async ref=>{const j=await gapi('mkDocLink',{ref});window.open(j.url,'_blank')},
   chatShop:async(shopId,name,productId)=>{if(needLogin())return;await boot();const id=await myId();openChat('m:'+shopId+':'+id,name,{productId})},
   ai:()=>(window._gvai?window._gvai():null),
