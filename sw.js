@@ -1,7 +1,7 @@
 /* GANCHEHO : service worker.
    À CHAQUE nouvelle version de l'application, changez le numéro ci-dessous (v1.6 -> v1.7...) :
    les clients voient alors « Mise à jour disponible ». */
-const VERSION = "tg-v2.4";
+const VERSION = "tg-v2.4.1";
 const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "gv2.js"];
 
 self.addEventListener("install", e => {
@@ -18,7 +18,7 @@ self.addEventListener("fetch", e => {
   if (r.method !== "GET") return;
   if (u.origin === location.origin) {
     if (/\.(mp4|webm)$/.test(u.pathname)) return; // les vidéos ne passent pas par la mémoire
-    if (/\/admin(-d1)?\.html$/.test(u.pathname)) return; // l'espace admin n'est jamais mis en mémoire
+    if (/\/admin[^/]*\.(html|js)$/.test(u.pathname)) return; // l'espace admin (page et scripts) n'est jamais mis en mémoire
     e.respondWith(swr(r, r.mode === "navigate" ? "index.html" : null));
     return;
   }
