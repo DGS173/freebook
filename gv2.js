@@ -144,57 +144,125 @@ async function openInbox(){if(needLogin())return;await boot();
     q('.gvc',w).querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openChat(j.threads[b.dataset.i].thread,j.threads[b.dataset.i].who))}
   catch(e){q('.gvc',w).innerHTML=`<div class="gvx d">${esc(e.message)}</div>`}}
 
-/* ---------- vérification d'identité (parcours guidé) ---------- */
+/* ---------- vérification d'identité : scan automatique + selfie vivant ---------- */
 (function(){const st=document.createElement('style');st.textContent=`.gvst{display:flex;gap:4px;margin:2px 0 14px}.gvst i{flex:1;text-align:center;font-style:normal;font-size:.7rem;color:var(--gm);position:relative;padding-top:20px}.gvst i:before{content:attr(data-n);position:absolute;top:0;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:var(--gl);color:var(--gm);font-weight:800;font-size:.72rem;line-height:20px}.gvst i.on:before{background:var(--gp);color:#fff}.gvst i.ok:before{content:"✓";background:var(--go,#1f9d63);color:#fff}.gvst i.on,.gvst i.ok{color:var(--gt,#10261d);font-weight:700}
 .gvdoc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:2px solid var(--gl);background:var(--gc);border-radius:14px;padding:11px 12px;margin:7px 0;font:inherit;color:inherit;cursor:pointer}.gvdoc.on{border-color:var(--gp);background:#e9f6f1}.gvdoc b{display:block}.gvdoc span.i{font-size:1.7rem}.gvdoc small{color:var(--gm)}
-.gvfr{position:relative;margin:8px 0;border-radius:14px;background:#0f1d19;aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;overflow:hidden}.gvfr img{width:100%;height:100%;object-fit:contain}.gvfr svg{width:100%;height:100%}
+.gvcam{position:relative;border-radius:16px;overflow:hidden;background:#0b1512;margin:8px 0}.gvcam.d{aspect-ratio:4/3}.gvcam.f{aspect-ratio:3/4;max-height:62vh;margin-left:auto;margin-right:auto}.gvcam video,.gvcam img.snap{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gvcam video.mir{transform:scaleX(-1)}
+.gvcam .frm{position:absolute;left:6%;right:6%;top:50%;transform:translateY(-50%);aspect-ratio:1.586;border:3px solid rgba(255,255,255,.9);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.5);transition:border-color .2s}.gvcam .frm.go{border-color:#6fe0b5}
+.gvcam .ov{position:absolute;left:14%;right:14%;top:7%;bottom:12%;border:3px dashed rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.5);transition:border-color .2s}.gvcam .ov.go{border-color:#6fe0b5;border-style:solid}
+.gvcam .hint{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;color:#fff;background:rgba(0,0,0,.62);border-radius:12px;padding:8px 10px;font-weight:700;font-size:.95rem}.gvcam .arr{position:absolute;top:50%;transform:translateY(-50%);font-size:2.6rem;color:#6fe0b5;animation:gvp 1s infinite}.gvcam .arr.l{left:8px}.gvcam .arr.r{right:8px}@keyframes gvp{50%{opacity:.25}}
 .gvtip{margin:6px 0;padding:0;list-style:none;font-size:.88rem}.gvtip li{padding:3px 0 3px 24px;position:relative}.gvtip li:before{content:"✔";position:absolute;left:0;color:var(--go,#1f9d63);font-weight:800}.gvtip li.no:before{content:"✖";color:#c0392b}
-.gvtl{border-left:3px solid var(--gl);margin:10px 0 4px 8px;padding-left:14px}.gvtl div{position:relative;padding:6px 0;font-size:.92rem}.gvtl div:before{content:"";position:absolute;left:-21px;top:11px;width:11px;height:11px;border-radius:50%;background:var(--gl)}.gvtl div.ok:before{background:var(--go,#1f9d63)}.gvtl div.on:before{background:#f0b52f}.gvsm{display:flex;gap:10px;align-items:center;margin:8px 0}.gvsm img{width:74px;height:54px;object-fit:cover;border-radius:8px;background:#000}`;document.head.appendChild(st)})();
+.gvtl{border-left:3px solid var(--gl);margin:10px 0 4px 8px;padding-left:14px}.gvtl div{position:relative;padding:6px 0;font-size:.92rem}.gvtl div:before{content:"";position:absolute;left:-21px;top:11px;width:11px;height:11px;border-radius:50%;background:var(--gl)}.gvtl div.ok:before{background:var(--go,#1f9d63)}.gvtl div.on:before{background:#f0b52f}.gvsm{display:flex;gap:10px;align-items:center;margin:8px 0}.gvsm img{width:74px;height:54px;object-fit:cover;border-radius:8px;background:#000}
+.gvrow{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.92rem}.gvrow span{color:var(--gm)}.gvspin{display:inline-block;width:18px;height:18px;border:3px solid var(--gl);border-top-color:var(--gp);border-radius:50%;animation:gvr .8s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes gvr{to{transform:rotate(360deg)}}`;document.head.appendChild(st)})();
 const ID_DOCS={cni:{i:'🪪',n:'Carte nationale d’identité',s:'Recto et verso',back:1},passport:{i:'📘',n:'Passeport',s:'Page avec votre photo',back:0},permis:{i:'🚗',n:'Permis de conduire',s:'Recto et verso',back:1}};
-const ID_SVG={doc:'<svg viewBox="0 0 300 200"><rect x="40" y="35" width="220" height="130" rx="12" fill="#e9f6f1" opacity=".16"/><g fill="none" stroke="#6fe0b5" stroke-width="5" stroke-linecap="round"><path d="M40 62V47a12 12 0 0112-12h15"/><path d="M233 35h15a12 12 0 0112 12v15"/><path d="M260 138v15a12 12 0 01-12 12h-15"/><path d="M67 165H52a12 12 0 01-12-12v-15"/></g><circle cx="90" cy="85" r="18" fill="#fff" opacity=".35"/><rect x="125" y="72" width="110" height="9" rx="4" fill="#fff" opacity=".3"/><rect x="125" y="92" width="80" height="9" rx="4" fill="#fff" opacity=".3"/><rect x="62" y="125" width="170" height="9" rx="4" fill="#fff" opacity=".25"/></svg>',
-selfie:'<svg viewBox="0 0 300 200"><ellipse cx="150" cy="100" rx="58" ry="76" fill="none" stroke="#6fe0b5" stroke-width="5" stroke-dasharray="10 8"/><circle cx="150" cy="82" r="24" fill="#fff" opacity=".3"/><path d="M100 168c6-30 28-44 50-44s44 14 50 44" fill="#fff" opacity=".25"/></svg>'};
-function idImgCheck(d){return new Promise(ok=>{const im=new Image();im.onload=()=>{let w='';if(Math.max(im.width,im.height)<640)w='La photo est petite : rapprochez-vous pour que le texte soit lisible.';try{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.drawImage(im,0,0,48,48);const p=x.getImageData(0,0,48,48).data;let s=0;for(let i=0;i<p.length;i+=4)s+=(p[i]+p[i+1]+p[i+2])/3;s/=2304;if(s<45)w='La photo est trop sombre : placez-vous près d’une fenêtre ou d’une lampe.';else if(s>238)w='La photo est trop claire (reflet ou flash) : évitez le reflet sur la pièce.'}catch(e){}ok(w)};im.onerror=()=>ok('');im.src=d})}
+/* netteté (variance du laplacien) et luminosité d'une image du flux vidéo */
+function camMetrics(src,w,h){const c=document.createElement('canvas'),W=320,H=Math.round(320*h/w);c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,W,H);const d=x.getImageData(Math.round(W*.1),Math.round(H*.1),Math.round(W*.8),Math.round(H*.8)),n=d.width,m=d.height,g=new Float32Array(n*m);let lum=0;for(let i=0;i<n*m;i++){const v=.299*d.data[i*4]+.587*d.data[i*4+1]+.114*d.data[i*4+2];g[i]=v;lum+=v}lum/=n*m;let s=0,s2=0,k=0;for(let y=1;y<m-1;y++)for(let xx=1;xx<n-1;xx++){const i=y*n+xx,l=4*g[i]-g[i-1]-g[i+1]-g[i-n]-g[i+n];s+=l;s2+=l*l;k++}return{sharp:s2/k-(s/k)*(s/k),lum}}
+window.camMetrics=camMetrics;
+const CAM={stream:null};
+function camStop(){if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}if(CAM.timer){clearInterval(CAM.timer);CAM.timer=null}}
+async function camStart(video,facing){camStop();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nocam');
+  CAM.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:960}}});video.srcObject=CAM.stream;video.setAttribute('playsinline','');video.muted=true;await video.play();return video}
+function frameJpg(video,max,qual){const w=video.videoWidth,h=video.videoHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(video,0,0,c.width,c.height);let q=qual,d=c.toDataURL('image/jpeg',q);while(d.length>400000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}
+function loadFace(){if(window._fa)return window._fa;return window._fa=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/face-api.js';s.onload=async()=>{try{const f=window.faceapi;await f.nets.tinyFaceDetector.loadFromUri('vendor/models');await f.nets.faceLandmark68TinyNet.loadFromUri('vendor/models');ok(f)}catch(e){window._fa=null;ko(e)}};s.onerror=()=>{window._fa=null;ko(new Error('load'))};document.head.appendChild(s)})}
 async function openId(){if(needLogin())return;
-  const w=panel('Vérifier mon identité','<div class="gvm">Chargement…</div>');const c=q('.gvc',w);
+  const w=panel('Vérifier mon identité','<div class="gvm">Chargement…</div>',{onclose:camStop});const c=q('.gvc',w);
   let s;try{s=await gapi('idStatus',{},true)}catch(e){c.innerHTML=`<div class="gvx d">${esc(e.message)}</div>`;return}
   const dn=ID_DOCS[s.doc]?ID_DOCS[s.doc].n:'pièce d’identité';
   if(s.verified||s.status==='approved'){c.innerHTML=`<div class="gvx ok" style="text-align:center"><div style="font-size:3rem">🛡️</div><span class="gvsh">✔ Compte vérifié</span><p>Votre identité est confirmée${s.name?' au nom de <b>'+esc(s.name)+'</b>':''}.</p><p class="gvm">Vous pouvez retirer l’argent de vos ventes et booster vos annonces. Le badge vert « Compte vérifié » est visible sur votre boutique.</p></div>`;return}
-  if(s.status==='pending'){c.innerHTML=`<div class="gvx w"><div style="text-align:center;font-size:2.4rem">⏳</div><h2 style="text-align:center;margin:4px 0">Dossier en cours d’examen</h2><div class="gvtl"><div class="ok">Dossier envoyé${s.at?' · '+esc(fdt(s.at)):''}</div><div class="on">Examen par l’équipe de vérification</div><div>Résultat par notification</div></div><p class="gvm">Délai habituel : moins de 24 heures. Vous n’avez rien d’autre à faire. Vos documents (${esc(dn)} et selfie) ne sont visibles que par l’équipe de vérification.</p></div>`;return}
-  const S={doc:'',name:'',birth:'',front:'',back:'',selfie:'',step:0,warn:{}};
-  const STEPS=['Pièce','Photos','Selfie','Envoi'];
-  const bar=()=>`<div class="gvst">${STEPS.map((t,i)=>`<i data-n="${i+1}" class="${i<S.step?'ok':i===S.step?'on':''}">${t}</i>`).join('')}</div>`;
-  const nav=(back)=>back?`<button class="gvbtn g" id="idb">← Retour</button>`:'';
-  const prevImg=(d,lab,fn)=>`<div class="gvfr">${d?`<img src="${d}" alt="">`:ID_SVG[fn]}</div>${S.warn[lab]?`<div class="gvx w" style="font-size:.88rem">⚠ ${esc(S.warn[lab])}</div>`:''}`;
-  function r0(){const dd=ID_DOCS[S.doc];c.innerHTML=`${bar()}${s.status==='rejected'?`<div class="gvx d"><b>Dossier précédent refusé</b><div class="gvm">${esc(s.note||'Photos illisibles : recommencez.')}</div></div>`:''}
-<h2 style="margin:0 0 4px">Quelle pièce utilisez-vous ?</h2><p class="gvm" style="margin:0 0 6px">Pour retirer l’argent de vos ventes, booster vos annonces et obtenir le badge « Compte vérifié ».</p>
+  if(s.status==='pending'){c.innerHTML=`<div class="gvx w"><div style="text-align:center;font-size:2.4rem">⏳</div><h2 style="text-align:center;margin:4px 0">Dossier en cours d’examen</h2><div class="gvtl"><div class="ok">Contrôles automatiques terminés${s.at?' · '+esc(fdt(s.at)):''}</div><div class="on">Dernière vérification par l’équipe</div><div>Résultat par notification</div></div><p class="gvm">Délai habituel : moins de 24 heures. Vous n’avez rien d’autre à faire. Vos documents (${esc(dn)} et selfie) ne sont visibles que par l’équipe de vérification.</p></div>`;return}
+  const S={doc:'',front:'',back:'',selfie:'',turns:[],nonce:'',info:null,manual:false,name:'',birth:'',step:0,backOk:false};
+  const STEPS=['Pièce','Scan','Selfie','Envoi'];
+  const bar=n=>`<div class="gvst">${STEPS.map((t,i)=>`<i data-n="${i+1}" class="${i<n?'ok':i===n?'on':''}">${t}</i>`).join('')}</div>`;
+  const nav=()=>`<button class="gvbtn g" id="idb">← Retour</button>`;
+  const ddate=v=>v?v.split('-').reverse().join('/'):'';
+  const scanCall=(side,img)=>gapi('idScan',{side,image:img});
+  /* --- étape 0 : choix de la pièce --- */
+  function r0(){c.innerHTML=`${bar(0)}${s.status==='rejected'?`<div class="gvx d"><b>Dossier précédent refusé</b><div class="gvm">${esc(s.note||'Photos illisibles : recommencez.')}</div></div>`:''}
+<h2 style="margin:0 0 4px">Quelle pièce voulez-vous scanner ?</h2><p class="gvm" style="margin:0 0 6px">Scannez-la avec la caméra : votre nom et votre date de naissance sont lus automatiquement. La pièce doit être <b>valide</b> (non expirée), <b>originale</b> et bien lisible.</p>
 ${Object.keys(ID_DOCS).map(k=>`<button type="button" class="gvdoc ${S.doc===k?'on':''}" data-k="${k}"><span class="i">${ID_DOCS[k].i}</span><span><b>${ID_DOCS[k].n}</b><small>${ID_DOCS[k].s}</small></span></button>`).join('')}
-<span class="gvl">Nom et prénom (comme sur la pièce)</span><input id="idn" autocomplete="name" maxlength="80" placeholder="Ex. KOUASSI Jean" value="${esc(S.name)}">
-<span class="gvl">Date de naissance</span><input id="idd" type="date" max="${new Date().toISOString().slice(0,10)}" value="${esc(S.birth)}">
-<button class="gvbtn" id="idnx">Continuer</button>`;
-    c.querySelectorAll('.gvdoc').forEach(b=>b.onclick=()=>{S.name=q('#idn',c).value;S.birth=q('#idd',c).value;S.doc=b.dataset.k;r0()});
-    q('#idnx',c).onclick=()=>{S.name=q('#idn',c).value.trim();S.birth=q('#idd',c).value;if(!S.doc)return say('Choisissez le type de pièce.','bad');if(S.name.length<3||!/\s/.test(S.name))return say('Écrivez votre nom et prénom comme sur la pièce.','bad');if(!S.birth)return say('Indiquez votre date de naissance.','bad');S.step=1;r1()}}
-  function r1(){const dd=ID_DOCS[S.doc];c.innerHTML=`${bar()}<h2 style="margin:0 0 4px">Photographiez votre ${esc(dd.n.toLowerCase())}</h2>
-<span class="gvl">${dd.back?'Recto (côté photo)':'Page avec votre photo'}</span>${prevImg(S.front,'front','doc')}<button class="gvbtn ${S.front?'g':''}" id="p1">${S.front?'↻ Reprendre la photo':'📷 Photographier la pièce'}</button>
-${dd.back?`<span class="gvl">Verso</span>${prevImg(S.back,'back','doc')}<button class="gvbtn ${S.back?'g':''}" id="p2">${S.back?'↻ Reprendre la photo':'📷 Photographier le verso'}</button>`:''}
-<ul class="gvtip"><li>Posez la pièce à plat, sur un fond uni</li><li>Les 4 coins et tout le texte doivent être visibles</li><li>Bonne lumière, sans reflet ni flash</li><li class="no">Pas de photo floue, coupée ou d’une capture d’écran</li></ul>
-<button class="gvbtn" id="idnx">Continuer</button>${nav(1)}`;
-    const pk=(id,key)=>{const el=q(id,c);if(el)el.onclick=async()=>{const d=await pickPhoto('environment');if(!d)return;S[key]=d;S.warn[key]=await idImgCheck(d);r1()}};pk('#p1','front');pk('#p2','back');
-    q('#idb',c).onclick=()=>{S.step=0;r0()};
-    q('#idnx',c).onclick=()=>{if(!S.front)return say('Ajoutez la photo de votre pièce.','bad');if(dd.back&&!S.back)return say('Ajoutez aussi le verso.','bad');S.step=2;r2()}}
-  function r2(){c.innerHTML=`${bar()}<h2 style="margin:0 0 4px">Prenez un selfie</h2><p class="gvm" style="margin:0">Nous comparons votre visage à la photo de la pièce.</p>${prevImg(S.selfie,'selfie','selfie')}<button class="gvbtn ${S.selfie?'g':''}" id="p3">${S.selfie?'↻ Reprendre le selfie':'🤳 Prendre mon selfie'}</button>
-<ul class="gvtip"><li>Visage entier, de face, bien éclairé</li><li>Sans lunettes de soleil, casquette ou masque</li><li>Une seule personne sur la photo</li></ul><button class="gvbtn" id="idnx">Continuer</button>${nav(1)}`;
-    q('#p3',c).onclick=async()=>{const d=await pickPhoto('user');if(!d)return;S.selfie=d;S.warn.selfie=await idImgCheck(d);r2()};
-    q('#idb',c).onclick=()=>{S.step=1;r1()};q('#idnx',c).onclick=()=>{if(!S.selfie)return say('Ajoutez votre selfie.','bad');S.step=3;r3()}}
-  function r3(){const dd=ID_DOCS[S.doc],sm=(d,l,go)=>`<div class="gvsm"><img src="${d}" alt=""><div style="flex:1"><b>${l}</b></div><button type="button" class="gvbtn g sm" style="width:auto;margin:0" data-go="${go}">Modifier</button></div>`;
-    c.innerHTML=`${bar()}<h2 style="margin:0 0 4px">Vérifiez avant d’envoyer</h2>
-<div class="gvx"><div><b>${esc(S.name)}</b><div class="gvm">${esc(dd.n)} · né(e) le ${esc(S.birth.split('-').reverse().join('/'))}</div></div><button type="button" class="gvbtn g sm" style="width:auto;margin:6px 0 0" data-go="0">Modifier mes informations</button></div>
-${sm(S.front,dd.back?'Pièce · recto':'Pièce · page photo',1)}${S.back?sm(S.back,'Pièce · verso',1):''}${sm(S.selfie,'Selfie',2)}
+<button class="gvbtn" id="idnx">Commencer le scan</button>`;
+    c.querySelectorAll('.gvdoc').forEach(b=>b.onclick=()=>{S.doc=b.dataset.k;r0()});
+    q('#idnx',c).onclick=()=>{if(!S.doc)return say('Choisissez le type de pièce.','bad');S.front='';S.back='';S.info=null;S.step=1;rScan('front')}}
+  /* --- étape 1 : scan recto / verso --- */
+  function rScan(side){const dd=ID_DOCS[S.doc],lab=side==='front'?(dd.back?'le recto (côté photo)':'la page avec votre photo'):'le verso';
+    c.innerHTML=`${bar(1)}<h2 style="margin:0 0 4px">Scannez ${lab}</h2><div class="gvcam d" id="cm"><video id="cv" autoplay playsinline muted></video><div class="frm" id="cf"></div><div class="hint" id="ch">Ouverture de la caméra…</div></div>
+<button class="gvbtn" id="cs" style="display:none">📸 Prendre la photo</button><button class="gvbtn g" id="cg">🖼️ Utiliser une photo de la galerie</button>
+<ul class="gvtip"><li>Posez la pièce à plat sur un fond uni</li><li>Les 4 coins visibles, texte net, sans reflet</li><li class="no">Pas d’écran, de photocopie ni de photo coupée</li></ul>${nav()}`;
+    const back=()=>{camStop();if(side==='back'){S.step=1;rScan('front')}else{S.step=0;r0()}};q('#idb',c).onclick=back;
+    let busyScan=false,good=0;const hint=q('#ch',c),frm=q('#cf',c),vid=q('#cv',c),snap=async(img)=>{if(busyScan)return;busyScan=true;camStop();analyse(side,img)};
+    q('#cg',c).onclick=async()=>{const d=await pickPhoto('');if(d)snap(d)};
+    camStart(vid,'environment').then(()=>{q('#cs',c).style.display='';q('#cs',c).onclick=()=>snap(frameJpg(vid,1280,.82));hint.textContent='Placez la pièce dans le cadre';
+      CAM.timer=setInterval(()=>{if(busyScan||!vid.videoWidth)return;const m=camMetrics(vid,vid.videoWidth,vid.videoHeight);
+        if(m.lum<45){good=0;frm.classList.remove('go');hint.textContent='Trop sombre : approchez-vous d’une lumière';return}if(m.lum>245){good=0;frm.classList.remove('go');hint.textContent='Trop de lumière ou de reflet : inclinez la pièce';return}
+        if(m.sharp<45){good=0;frm.classList.remove('go');hint.textContent='Image floue : rapprochez la pièce et ne bougez plus';return}
+        good++;frm.classList.add('go');hint.textContent=good<3?'Ne bougez plus…':'Photo en cours…';if(good>=4)snap(frameJpg(vid,1280,.82))},300)})
+      .catch(()=>{hint.textContent='Caméra indisponible : utilisez le bouton ci-dessous';q('#cs',c).style.display='';q('#cs',c).textContent='📷 Prendre la photo avec l’appareil';q('#cs',c).onclick=async()=>{const d=await pickPhoto('environment');if(d)snap(d)}})}
+  async function analyse(side,img){const dd=ID_DOCS[S.doc];
+    c.innerHTML=`${bar(1)}<div class="gvcam d"><img class="snap" src="${img}" alt=""></div><div class="gvx"><span class="gvspin"></span><b>Analyse de la pièce…</b><div class="gvm">Lecture du texte, contrôle de la netteté et de la validité. Quelques secondes.</div></div>`;
+    let r;try{r=await scanCall(side,img)}catch(e){r={accepted:false,reason:e.message}}
+    if(!r.accepted){c.innerHTML=`${bar(1)}<div class="gvcam d"><img class="snap" src="${img}" alt=""></div><div class="gvx d"><b>❌ Pièce refusée</b><p style="margin:6px 0 0">${esc(r.reason||'Photo non valide.')}</p></div><button class="gvbtn" id="rt">Reprendre la photo</button>${nav()}`;q('#rt',c).onclick=()=>rScan(side);q('#idb',c).onclick=()=>{if(side==='back'){S.step=1;rScan('front')}else{S.step=0;r0()}};return}
+    if(side==='front'){S.front=img;S.info=r;if(r.doc&&ID_DOCS[r.doc])S.doc=r.doc;S.manual=!!r.manual||!r.name||!r.birth}else{S.back=img}
+    const d2=ID_DOCS[S.doc];
+    if(side==='front'){
+      c.innerHTML=`${bar(1)}<div class="gvcam d"><img class="snap" src="${img}" alt=""></div><div class="gvx ok"><b>✅ Pièce lue avec succès</b>${S.manual?`<p class="gvm" style="margin:6px 0">La lecture automatique est limitée : complétez ces informations comme sur la pièce.</p><span class="gvl">Nom et prénom</span><input id="mn" value="${esc(r.name||'')}" maxlength="80"><span class="gvl">Date de naissance</span><input id="mb" type="date" value="${esc(r.birth||'')}">`:`<div class="gvrow" style="margin-top:8px"><span>Nom</span><b>${esc(r.name)}</b><span>Né(e) le</span><b>${esc(ddate(r.birth))}</b>${r.expiry?`<span>Valable jusqu’au</span><b>${esc(ddate(r.expiry))}</b>`:''}</div><p class="gvm" style="margin:8px 0 0">Ces informations sont enregistrées automatiquement : vous n’avez rien à écrire.</p>`}</div><button class="gvbtn" id="idnx">${d2.back?'Continuer : scanner le verso':'Continuer : le selfie'}</button><button class="gvbtn g" id="rt">Reprendre la photo</button>`;
+      q('#rt',c).onclick=()=>rScan('front');
+      q('#idnx',c).onclick=()=>{if(S.manual){S.name=q('#mn',c).value.trim();S.birth=q('#mb',c).value;if(S.name.length<3||!/\s/.test(S.name))return say('Écrivez votre nom et prénom comme sur la pièce.','bad');if(!S.birth)return say('Indiquez votre date de naissance.','bad')}if(d2.back)rScan('back');else{S.step=2;rSelfie()}}
+    }else{S.step=2;rSelfie()}}
+  /* --- étape 2 : selfie vivant --- */
+  async function rSelfie(){S.selfie='';S.turns=[];S.nonce='';
+    c.innerHTML=`${bar(2)}<h2 style="margin:0 0 4px">Selfie de vérification</h2><div class="gvx"><span class="gvspin"></span><b>Préparation du contrôle…</b><div class="gvm">Chargement de la détection du visage (une seule fois, moins de 2 Mo).</div></div>${nav()}`;
+    q('#idb',c).onclick=()=>{camStop();S.step=1;S.front?(ID_DOCS[S.doc].back?rScan('back'):r0()):r0()};
+    let fa=null,ch=null;try{[fa,ch]=await Promise.all([loadFace(),gapi('idChallenge',{})])}catch(e){fa=null}
+    if(!fa||!ch)return selfieFallback();
+    S.nonce=ch.nonce;const order=ch.order;
+    c.innerHTML=`${bar(2)}<h2 style="margin:0 0 2px">Selfie de vérification</h2><p class="gvm" style="margin:0">Regardez la caméra, puis suivez les instructions à l’écran.</p><div class="gvcam f" id="cm"><video id="cv" class="mir" autoplay playsinline muted></video><div class="ov" id="co"></div><div class="arr l" id="al" style="display:none">⬅</div><div class="arr r" id="ar" style="display:none">➡</div><div class="hint" id="ch">Ouverture de la caméra…</div></div><div class="gvm" id="cp" style="text-align:center">Étape 1 sur 3 : regardez droit devant</div>${nav()}`;
+    q('#idb',c).onclick=()=>{camStop();S.step=1;ID_DOCS[S.doc].back?rScan('back'):r0()};
+    const vid=q('#cv',c),hint=q('#ch',c),ov=q('#co',c),prog=q('#cp',c);
+    try{await camStart(vid,'user')}catch(e){return selfieFallback()}
+    let phase=0,hold=0,lastFace=Date.now(),t0=Date.now(),busy2=false,done=false;
+    const opt=new fa.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:.5});
+    const say2=(t,go)=>{hint.textContent=t;ov.classList.toggle('go',!!go)};
+    CAM.timer=setInterval(async()=>{if(busy2||done||!vid.videoWidth)return;busy2=true;try{
+      if(Date.now()-t0>75000){done=true;camStop();c.innerHTML=`${bar(2)}<div class="gvx d"><b>Le contrôle a pris trop de temps</b><p class="gvm">Vérifiez que votre visage est bien éclairé et réessayez.</p></div><button class="gvbtn" id="rt">Réessayer</button>${nav()}`;q('#rt',c).onclick=rSelfie;q('#idb',c).onclick=()=>{S.step=1;r0()};return}
+      const det=await fa.detectSingleFace(vid,opt).withFaceLandmarks(true);
+      if(!det){hold=0;if(Date.now()-lastFace>2500)say2('Visage non détecté : placez-vous face à la lumière');return}lastFace=Date.now();
+      const b=det.detection.box,vw=vid.videoWidth,rel=b.width/vw,off=(b.x+b.width/2)/vw-.5,p=det.landmarks.positions,r=(p[30].x-p[0].x)/(p[16].x-p[0].x),yaw=1-r; // yaw>0.5 : visage tourné vers la droite de l'écran (miroir)
+      const ctr=Math.abs(yaw-.5)<.09;
+      const cap=(max,q2)=>frameJpg(vid,max,q2);
+      if(phase===0||phase===2){ // visage de face
+        if(rel<.3){hold=0;say2('Rapprochez votre visage de la caméra');return}if(rel>.75){hold=0;say2('Éloignez un peu votre visage');return}if(Math.abs(off)>.14){hold=0;say2('Centrez votre visage dans l’ovale');return}if(!ctr){hold=0;say2('Regardez droit devant vous');return}
+        hold++;say2('Parfait, ne bougez plus…',true);
+        if(hold>=4){hold=0;
+          if(phase===0){const img=cap(960,.85);hint.textContent='Contrôle du selfie…';let rr;try{rr=await scanCall('selfie',img)}catch(e){rr={accepted:false,reason:e.message}}
+            if(!rr.accepted){done=true;camStop();c.innerHTML=`${bar(2)}<div class="gvx d"><b>❌ Selfie refusé</b><p style="margin:6px 0 0">${esc(rr.reason)}</p></div><button class="gvbtn" id="rt">Refaire le selfie</button>${nav()}`;q('#rt',c).onclick=rSelfie;q('#idb',c).onclick=()=>{S.step=1;r0()};return}
+            S.selfie=img;phase=1;return}
+          phase=3}
+        return}
+      const want=phase===1?order[0]:order[1],al=q('#al',c),ar=q('#ar',c);al.style.display=want==='left'?'':'none';ar.style.display=want==='right'?'':'none';
+      if(phase===1||phase===3){prog.textContent='Étape '+(phase===1?2:3)+' sur 3 : tournez lentement la tête vers la '+(want==='left'?'gauche':'droite');
+        const turned=want==='left'?yaw<.34:yaw>.66;if(!turned){hold=0;say2('Tournez lentement la tête vers la '+(want==='left'?'gauche ⬅':'droite ➡'));return}
+        hold++;say2('Gardez cette position…',true);
+        if(hold>=2){S.turns.push(cap(640,.75));hold=0;al.style.display=ar.style.display='none';
+          if(phase===1){phase=2;prog.textContent='Étape 2 réussie : revenez face à la caméra'}else{done=true;camStop();rReview()}}}
+    }catch(e){}finally{busy2=false}},220)}
+  function selfieFallback(){camStop();S.nonce='';
+    c.innerHTML=`${bar(2)}<h2 style="margin:0 0 4px">Selfie de vérification</h2><div class="gvx w">Le contrôle en direct n’est pas disponible sur cet appareil. Prenez un selfie net, de face, bien éclairé. Votre dossier sera examiné avec plus d’attention.</div><div class="gvfr" id="sp"></div><button class="gvbtn" id="p3">🤳 Prendre mon selfie</button>${nav()}`;
+    q('#idb',c).onclick=()=>{S.step=1;r0()};
+    q('#p3',c).onclick=async()=>{const d=await pickPhoto('user');if(!d)return;c.innerHTML=`${bar(2)}<div class="gvx"><span class="gvspin"></span><b>Contrôle du selfie…</b></div>`;let rr;try{rr=await scanCall('selfie',d)}catch(e){rr={accepted:false,reason:e.message}}
+      if(!rr.accepted){c.innerHTML=`${bar(2)}<div class="gvx d"><b>❌ Selfie refusé</b><p style="margin:6px 0 0">${esc(rr.reason)}</p></div><button class="gvbtn" id="rt">Refaire le selfie</button>`;q('#rt',c).onclick=selfieFallback;return}S.selfie=d;S.turns=[];rReview()}}
+  /* --- étape 3 : récapitulatif --- */
+  function rReview(){camStop();S.step=3;const dd=ID_DOCS[S.doc],nm=S.manual?S.name:(S.info&&S.info.name),bd=S.manual?S.birth:(S.info&&S.info.birth),sm=(d,l)=>`<div class="gvsm"><img src="${d}" alt=""><div style="flex:1"><b>${l}</b></div></div>`;
+    c.innerHTML=`${bar(3)}<h2 style="margin:0 0 4px">Tout est prêt</h2>
+<div class="gvx ok"><div class="gvrow"><span>Nom</span><b>${esc(nm||'')}</b><span>Né(e) le</span><b>${esc(ddate(bd))}</b><span>Pièce</span><b>${esc(dd.n)}</b>${S.info&&S.info.expiry?`<span>Valable jusqu’au</span><b>${esc(ddate(S.info.expiry))}</b>`:''}</div></div>
+${sm(S.front,dd.back?'Pièce · recto':'Pièce · page photo')}${S.back?sm(S.back,'Pièce · verso'):''}${sm(S.selfie,'Selfie'+(S.turns.length?' · contrôle de vivacité réussi':''))}
 <div class="gvx" style="font-size:.86rem">🔒 Vos photos sont vues uniquement par l’équipe de vérification GANCHEHO, jamais par le public ni par les vendeurs. Si le dossier est refusé, elles sont supprimées.</div>
-<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ic" style="width:auto;margin-top:5px"><span class="gvm">Je confirme que ces documents sont les miens et que les informations sont exactes. J’accepte que GANCHEHO les utilise pour vérifier mon identité.</span></label>
-<button class="gvbtn" id="isd">Envoyer mon dossier</button>${nav(1)}`;
-    c.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.step=+b.dataset.go;[r0,r1,r2][S.step]()});q('#idb',c).onclick=()=>{S.step=2;r2()};
+<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ic" style="width:auto;margin-top:5px"><span class="gvm">Je confirme que ces documents sont les miens. J’accepte que GANCHEHO les utilise pour vérifier mon identité.</span></label>
+<button class="gvbtn" id="isd">Envoyer mon dossier</button><button class="gvbtn g" id="rs">Recommencer le scan</button>`;
+    q('#rs',c).onclick=()=>{S.step=0;r0()};
     q('#isd',c).onclick=function(){if(!q('#ic',c).checked){say('Cochez la case pour confirmer.','bad');return}
-      busy(this,async()=>{await gapi('idSubmit',{docType:S.doc,name:S.name,birth:S.birth,front:S.front,back:S.back||'',selfie:S.selfie});MY=null;c.innerHTML=`<div class="gvx ok" style="text-align:center"><div style="font-size:3rem">✅</div><h2 style="margin:4px 0">Dossier envoyé</h2><p class="gvm">Notre équipe l’examine, en général en moins de 24 heures. Vous recevrez une notification avec le résultat.</p><button class="gvbtn" id="idc">Fermer</button></div>`;q('#idc',c).onclick=()=>w.close()})}}
+      busy(this,async()=>{const p={front:S.front,back:S.back||'',selfie:S.selfie,docType:S.doc};if(S.manual){p.name=S.name;p.birth=S.birth}if(S.nonce&&S.turns.length)p.live={nonce:S.nonce,turns:S.turns};
+        const j=await gapi('idSubmit',p);MY=null;
+        c.innerHTML=j.auto?`<div class="gvx ok" style="text-align:center"><div style="font-size:3rem">🛡️</div><h2 style="margin:4px 0">Identité vérifiée</h2><p class="gvm">Tous les contrôles automatiques sont réussis. Votre compte est maintenant vérifié.</p><button class="gvbtn" id="idc">Fermer</button></div>`:`<div class="gvx ok" style="text-align:center"><div style="font-size:3rem">✅</div><h2 style="margin:4px 0">Dossier envoyé</h2><p class="gvm">Les contrôles automatiques sont terminés. L’équipe fait la dernière vérification, en général en moins de 24 heures. Vous recevrez une notification.</p><button class="gvbtn" id="idc">Fermer</button></div>`;q('#idc',c).onclick=()=>w.close()})}}
   r0()}
 
 /* ---------- aide : assistant + réclamations ---------- */
