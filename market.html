@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Market T-GANCHEHO · Achetez et vendez près de chez vous</title>
-<meta name="description" content="Le Market T-GANCHEHO : achetez à crédit, payez à la livraison ou commandez sur WhatsApp. Ouvrez votre boutique en quelques minutes.">
+<title>Market GANCHEHO · Achetez et vendez près de chez vous</title>
+<meta name="description" content="Le Market GANCHEHO : achetez à crédit, payez à la livraison ou commandez sur WhatsApp. Ouvrez votre boutique en quelques minutes.">
 <meta name="theme-color" content="#0a4f4a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -128,7 +128,7 @@ async function route(){const p=new URLSearchParams(location.search);
   if(p.get('v')==='sell')return pageSell();
   if(p.get('s')!==null||p.get('c'))return pageSearch(p);
   return pageHome()}
-function shell(inner,tab){return `<div class="hero"><div class="row1"><a href="${MKT_OWN_PAGE}" onclick="go('');return false" class="logo" style="color:#fff">Market<small>T-GANCHEHO</small></a><span class="sp"></span><a class="pill" href="index.html">Ma tontine</a><a class="pill" href="?v=sell" onclick="go('v=sell');return false">Vendre</a></div>
+function shell(inner,tab){return `<div class="hero"><div class="row1"><a href="${MKT_OWN_PAGE}" onclick="go('');return false" class="logo" style="color:#fff">Market<small>GANCHEHO</small></a><span class="sp"></span><a class="pill" href="index.html">Ma tontine</a><a class="pill" href="?v=sell" onclick="go('v=sell');return false">Vendre</a></div>
 <form class="sb" onsubmit="srch(event)"><input id="q" type="search" placeholder="Que cherchez-vous ?" value="${esc(S.f.q)}" enterkeyhint="search"><button>OK</button></form></div>${inner}${nav(tab)}`}
 function nav(t){const a=(k,h,i,l,fn)=>`<a href="${h}" class="${t===k?'on':''}" onclick="${fn};return false"><i>${i}</i>${l}</a>`;
   return `<nav class="nav">${a('home','?','🏠','Accueil',"go('')")}${a('cat','?s=','🔎','Explorer',"S.f.cat='';go('s=')")}${a('sell','?v=sell','🏪','Vendre',"go('v=sell')")}${a('tg','index.html','💰','Ma tontine',"location.href='index.html'")}</nav>`}
@@ -141,7 +141,7 @@ const skel=n=>`<div class="grid">${'<div class="sk"></div>'.repeat(n)}</div>`;
 function shopCard(s){return `<a class="shc" href="?b=${esc(s.slug)}" onclick="go('b=${esc(s.slug)}');return false"><div class="av" style="${s.logo?`background-image:url('${esc(imgU(s.logo))}')`:''}">${s.logo?'':esc(s.name[0]||'B')}</div><span>${esc(s.name)}${s.verified?' <b class="vb">✔</b>':''}</span><span class="mut" style="font-size:.7rem">${esc(s.city||'')}</span></a>`}
 
 /* ---------- accueil ---------- */
-async function pageHome(){document.title='Market T-GANCHEHO';
+async function pageHome(){document.title='Market GANCHEHO';
   R(shell(`<div class="cats" id="cts"></div><div class="ban"><div class="bn" style="background:linear-gradient(120deg,#0a5a52,#14907a)"><b>Payez petit à petit, recevez votre produit</b><span>Choisissez votre montant par jour. Votre argent est protégé jusqu’à la livraison.</span><a href="?s=&credit=1" onclick="S.f.credit=1;go('s=&credit=1');return false">Voir les produits à crédit</a></div><div class="bn" style="background:linear-gradient(120deg,#8a5a00,#d9961a)"><b>Vous vendez ? Ouvrez votre boutique en 2 minutes</b><span>Une boutique, un lien à partager, jusqu’à 5 photos par produit. Gratuit.</span><a href="?v=sell" onclick="go('v=sell');return false">Ouvrir ma boutique</a></div><div class="bn" style="background:linear-gradient(120deg,#142a52,#2f5fb0)"><b>Commandez directement sur WhatsApp</b><span>Discutez avec le vendeur, convenez de la livraison, payez à la réception.</span></div></div>
 <div class="trust"><div><i>🔒</i>Argent protégé jusqu’à la livraison</div><div><i>💬</i>Commande directe sur WhatsApp</div><div><i>📲</i>Paiement Mobile Money</div></div><div id="hm">${skel(4)}</div>`,'home'));
   try{if(!HOME)HOME=await api('mkHome',{},true);CATS=HOME.cats;
@@ -149,11 +149,11 @@ async function pageHome(){document.title='Market T-GANCHEHO';
     const hs=(t,a,l)=>l.length?`<h2>${t}${a?`<a href="${a[0]}" onclick="${a[1]};return false">Tout voir</a>`:''}</h2><div class="hs">${l.map(card).join('')}</div>`:'';
     const sh=HOME.shops.length?`<h2>Boutiques</h2><div class="hs">${HOME.shops.map(shopCard).join('')}</div>`:'';
     const all=HOME.news.length?`<h2>Nouveautés</h2><div class="grid">${HOME.news.map(card).join('')}</div>`:`<div class="empty"><i>🛍️</i>Les premières annonces arrivent bientôt.<br><a href="?v=sell" onclick="go('v=sell');return false">Soyez le premier vendeur</a></div>`;
-    $('#hm').innerHTML=hs('🔥 Promotions',['?s=&sort=promo',"S.f.sort='promo';go('s=&sort=promo')"],HOME.promos)+sh+all+`<p class="leg">Market T-GANCHEHO · achat à crédit, paiement à la livraison ou WhatsApp.<br>La vente de documents et de vidéos est interdite.</p>`;
+    $('#hm').innerHTML=hs('🔥 Promotions',['?s=&sort=promo',"S.f.sort='promo';go('s=&sort=promo')"],HOME.promos)+sh+all+`<p class="leg">Market GANCHEHO · achat à crédit, paiement à la livraison ou WhatsApp.<br>Les vidéos sont interdites ; les documents PDF sont vérifiés avant livraison.</p>`;
   }catch(e){$('#hm').innerHTML='<div class="empty"><i>📡</i>Impossible de charger le Market.<br><a href="" onclick="HOME=null;route();return false">Réessayer</a></div>'}}
 
 /* ---------- recherche ---------- */
-async function pageSearch(p){document.title='Explorer · Market T-GANCHEHO';
+async function pageSearch(p){document.title='Explorer · Market GANCHEHO';
   if(p){S.f.q=p.get('s')||S.f.q;S.f.cat=p.get('c')||S.f.cat;if(p.get('credit'))S.f.credit=1;if(p.get('sort'))S.f.sort=p.get('sort')}
   if(!CATS.length){try{HOME=HOME||await api('mkHome',{},true);CATS=HOME.cats}catch(e){}}
   R(shell(`<div class="flt"><button class="fc ${S.f.credit?'on':''}" onclick="S.f.credit=S.f.credit?0:1;pageSearch()">💳 À crédit</button><button class="fc ${S.f.cond==='neuf'?'on':''}" onclick="S.f.cond=S.f.cond==='neuf'?'':'neuf';pageSearch()">Neuf</button><button class="fc ${S.f.cond==='occasion'?'on':''}" onclick="S.f.cond=S.f.cond==='occasion'?'':'occasion';pageSearch()">Occasion</button><button class="fc ${S.f.type==='service'?'on':''}" onclick="S.f.type=S.f.type==='service'?'':'service';pageSearch()">Services</button>
@@ -171,7 +171,7 @@ async function loadRes(off){const f=S.f;try{const j=await api('mkSearch',{q:f.q,
 async function pageProduct(id){R(shell(skel(2),'')); await needCats();
   let j;try{j=await api('mkProduct',{id:Number(id)},true)}catch(e){R(shell(`<div class="empty"><i>😕</i>${esc(e.message)}<br><a href="?" onclick="go('');return false">Retour au Market</a></div>`,''));return}
   const p=j.product,s=j.shop,wa=s.whatsapp,url=pageUrl('p='+p.id),d=pct(p),md=p.credit?minDaily(p.price):0,out=p.stock===0;
-  S.pr={p,s};document.title=p.title+' · Market T-GANCHEHO';
+  S.pr={p,s};document.title=p.title+' · Market GANCHEHO';
   const msg=m=>`Bonjour ${s.name}, ${m}\n\n${p.title} — ${p.price?F(p.price):'prix à convenir'}\n${url}`;
   const modes=[];
   if(p.credit&&!out)modes.push(`<button class="b" onclick="buyCredit()">Acheter à crédit${md?' · dès '+F(md)+'/jour':''}</button>`);
@@ -182,7 +182,7 @@ async function pageProduct(id){R(shell(skel(2),'')); await needCats();
 <div class="gal" onscroll="dot(this)">${p.photos.map(x=>`<img src="${esc(imgU(x))}" alt="${esc(p.title)}" loading="lazy">`).join('')||'<img alt="">'}</div><div class="dots" id="dots">${p.photos.length>1?p.photos.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):''}</div>
 <div class="bx"><div class="price">${p.type==='service'&&!p.price?'Sur devis':F(p.price)}${p.old>p.price?`<s>${F(p.old)}</s> <span class="tag" style="position:static;display:inline-block;margin-left:6px">-${d}%</span>`:''}</div>
 <div class="mut">${esc(catName(p.cat))}${p.cond?' · '+(p.cond==='occasion'?'Occasion':'Neuf'):''}${p.stock>=0&&p.type==='produit'?' · '+(out?'<b style="color:var(--bad)">Épuisé</b>':p.stock<=5?'<b style="color:var(--bad)">Plus que '+p.stock+'</b>':p.stock+' en stock'):''}</div>
-${md?`<div class="note ok" style="margin-top:10px"><b>💳 Payez à crédit dès ${F(md)} par jour</b><div class="mut">Vous choisissez le montant par jour et la durée. Votre argent est gardé par T-GANCHEHO jusqu’à la livraison.</div></div>`:''}</div>
+${md?`<div class="note ok" style="margin-top:10px"><b>💳 Payez à crédit dès ${F(md)} par jour</b><div class="mut">Vous choisissez le montant par jour et la durée. Votre argent est gardé par GANCHEHO jusqu’à la livraison.</div></div>`:''}</div>
 ${p.descr?`<div class="bx"><b>Description</b><p style="white-space:pre-line;margin:.4em 0 0">${esc(p.descr)}</p></div>`:''}
 <a class="bx" href="?b=${esc(s.slug)}" onclick="go('b=${esc(s.slug)}');return false" style="display:flex;gap:12px;align-items:center;color:var(--ink)"><div class="shc" style="width:56px"><div class="av" style="width:52px;height:52px;margin:0;${s.logo?`background-image:url('${esc(imgU(s.logo))}')`:''}">${s.logo?'':esc(s.name[0])}</div></div><div style="flex:1"><b>${esc(s.name)}${s.verified?' <span class="vb">✔ Vérifiée</span>':''}</b><div class="mut">${esc(s.city||'')} · Voir la boutique</div></div><span>›</span></a>
 <div class="bx"><b>Comment acheter ?</b><div class="mut" style="margin-top:4px">${p.credit?'💳 <b>À crédit</b> : vous cotisez chaque jour sur votre carte T-GANCHEHO, le vendeur livre quand la cotisation est complète.<br>':''}${p.cod?'📦 <b>À la livraison</b> : vous convenez avec le vendeur sur WhatsApp et payez à la réception.<br>':''}${p.wa||p.type==='service'?'💬 <b>WhatsApp</b> : vous discutez directement avec le vendeur.<br>':''}${p.online?'📲 <b>En ligne</b> : paiement Mobile Money sécurisé par Soncopay.':''}</div></div>
@@ -242,11 +242,11 @@ function report(kind,target){const sh=document.createElement('div');sh.className
 /* ---------- boutique publique ---------- */
 async function pageShop(slug){R(shell(skel(2),''));await needCats();let j;
   try{j=await api('mkShop',{slug},true)}catch(e){R(shell(`<div class="empty"><i>🏪</i>${esc(e.message)}<br><a href="?" onclick="go('');return false">Retour au Market</a></div>`,''));return}
-  const s=j.shop,url=pageUrl('b='+s.slug);document.title=s.name+' · Market T-GANCHEHO';
-  R(`<div class="shop-h" style="background-color:${esc(s.color)};${s.banner?`background-image:url('${esc(imgU(s.banner))}')`:''}"><div class="top" style="padding-top:0"><button class="ib" onclick="history.length>1?history.back():go('')">←</button><span style="flex:1"></span><button class="ib" onclick="share(${esc(JSON.stringify(s.name))},${esc(JSON.stringify(url))},${esc(JSON.stringify('Découvrez la boutique '+s.name+' sur le Market T-GANCHEHO'))})">⤴</button></div>
+  const s=j.shop,url=pageUrl('b='+s.slug);document.title=s.name+' · Market GANCHEHO';
+  R(`<div class="shop-h" style="background-color:${esc(s.color)};${s.banner?`background-image:url('${esc(imgU(s.banner))}')`:''}"><div class="top" style="padding-top:0"><button class="ib" onclick="history.length>1?history.back():go('')">←</button><span style="flex:1"></span><button class="ib" onclick="share(${esc(JSON.stringify(s.name))},${esc(JSON.stringify(url))},${esc(JSON.stringify('Découvrez la boutique '+s.name+' sur le Market GANCHEHO'))})">⤴</button></div>
 <div class="av" style="${s.logo?`background-image:url('${esc(imgU(s.logo))}')`:''}">${s.logo?'':esc(s.name[0])}</div><h1 style="color:#fff;margin-top:8px">${esc(s.name)} ${s.verified?'<span style="color:#7cc4ff">✔</span>':''}</h1><div style="opacity:.92">${esc(catName(s.cat))}${s.city?' · '+esc(s.city):''}</div></div>
 ${s.descr?`<div class="bx"><p style="margin:0;white-space:pre-line">${esc(s.descr)}</p></div>`:''}
-<div class="row" style="margin-top:12px"><a class="b wa" style="margin:0" href="${esc(waLink(s.whatsapp,'Bonjour '+s.name+', je vous contacte depuis le Market T-GANCHEHO.'))}" target="_blank" rel="noopener">💬 WhatsApp</a><button class="g" style="margin:0" onclick="shareShop()">Partager la boutique</button></div>
+<div class="row" style="margin-top:12px"><a class="b wa" style="margin:0" href="${esc(waLink(s.whatsapp,'Bonjour '+s.name+', je vous contacte depuis le Market GANCHEHO.'))}" target="_blank" rel="noopener">💬 WhatsApp</a><button class="g" style="margin:0" onclick="shareShop()">Partager la boutique</button></div>
 <h2>${j.items.length} annonce${j.items.length>1?'s':''}</h2>${j.items.length?`<div class="grid">${j.items.map(x=>card(Object.assign(x,{shop:null}))).join('')}</div>`:'<div class="empty"><i>🛍️</i>Aucune annonce pour le moment.</div>'}
 <button class="g sm" onclick="report('shop',${s.id})">⚠ Signaler cette boutique</button>${nav('')}`);
   S.shop=s}
@@ -266,9 +266,9 @@ ${o.whatsapp?`<a class="b wa" target="_blank" rel="noopener" href="${esc(waLink(
     await new Promise(r=>setTimeout(r,3000))}}
 
 /* ---------- espace vendeur ---------- */
-async function pageSell(){document.title='Vendre · Market T-GANCHEHO';
+async function pageSell(){document.title='Vendre · Market GANCHEHO';
   if(!TK()){R(shell(`<div class="bx" style="margin-top:16px"><h1>Ouvrez votre boutique</h1><p>Coiffeuse, restaurant, peintre, couturière, vendeur d’électroménager, neuf ou occasion : vendez à des clients près de chez vous.</p>
-<p class="mut">✔ Boutique gratuite avec lien à partager<br>✔ Jusqu’à 5 photos par produit<br>✔ Vente à crédit, à la livraison ou sur WhatsApp<br>✔ Les commandes arrivent sur votre WhatsApp</p><a class="b" href="index.html">Se connecter ou créer mon compte T-GANCHEHO</a><p class="mut">Revenez ensuite sur cette page pour créer votre boutique. La vente de documents et de vidéos est interdite.</p></div>`,'sell'));return}
+<p class="mut">✔ Boutique gratuite avec lien à partager<br>✔ Jusqu’à 5 photos par produit<br>✔ Vente à crédit, à la livraison ou sur WhatsApp<br>✔ Les commandes arrivent sur votre WhatsApp</p><a class="b" href="index.html">Se connecter ou créer mon compte T-GANCHEHO</a><p class="mut">Revenez ensuite sur cette page pour créer votre boutique. Les vidéos sont interdites ; les documents PDF sont vérifiés avant livraison.</p></div>`,'sell'));return}
   R(shell('<div id="sl">'+skel(2)+'</div>','sell'));
   try{ME=await api('mkMyShop',{},true);CATS=ME.cats}catch(e){$('#sl').innerHTML=`<div class="empty"><i>🔒</i>${esc(e.message)}<br><a href="index.html">Se reconnecter</a></div>`;return}
   if(!ME.shop)return shopForm();dash()}
@@ -286,9 +286,9 @@ function ordCard(o){const st=OST[o.status]||['',o.status],pc=o.kind==='credit'&&
   return `<div class="bx"><div class="row" style="align-items:center"><b style="flex:3">${esc(o.title)}${o.qty>1?' × '+o.qty:''}</b><span class="st ${st[0]}" style="flex:none">${st[1]}</span></div>
 <div class="mut">${o.kind==='credit'?'Crédit · '+F(o.daily)+'/jour pendant '+o.days+' jours':'Paiement en ligne'} · ${F(o.total)}</div>${o.kind==='credit'?`<div class="pg"><i style="width:${pc}%"></i></div><div class="mut">${F(o.paid||0)} cotisés sur ${F(o.total)}</div>`:''}
 <div style="margin-top:6px"><b>${esc(o.buyer)}</b> · ${esc(o.phone)}<br><span class="mut">${esc(o.address)}</span></div>
-<div>${o.phone?`<a class="g sm" target="_blank" rel="noopener" href="${esc(waLink(o.phone,'Bonjour '+o.buyer+', au sujet de votre commande « '+o.title+' » sur le Market T-GANCHEHO.'))}">💬 WhatsApp client</a>`:''}${['ready','paid'].includes(o.status)?`<button class="b sm" onclick="B(this,()=>deliver(${o.id}))">Marquer comme livré</button>`:''}</div>
+<div>${o.phone?`<a class="g sm" target="_blank" rel="noopener" href="${esc(waLink(o.phone,'Bonjour '+o.buyer+', au sujet de votre commande « '+o.title+' » sur le Market GANCHEHO.'))}">💬 WhatsApp client</a>`:''}${['ready','paid'].includes(o.status)?`<button class="b sm" onclick="B(this,()=>deliver(${o.id}))">Marquer comme livré</button>`:''}</div>
 ${o.status==='delivered'?`<div class="mut" style="margin-top:6px">${o.payout==='paid'?'✅ Versé':'Versement de '+F(o.payoutNet)+' avant le '+new Date(o.due).toLocaleString('fr-FR',{timeZone:'Africa/Lagos',dateStyle:'short',timeStyle:'short'})}</div>`:''}
-${o.status==='saving'?'<div class="mut" style="margin-top:6px">Vous pourrez livrer quand la cotisation sera complète. L’argent est gardé par T-GANCHEHO.</div>':''}</div>`}
+${o.status==='saving'?'<div class="mut" style="margin-top:6px">Vous pourrez livrer quand la cotisation sera complète. L’argent est gardé par GANCHEHO.</div>':''}</div>`}
 async function deliver(id){if(!confirm('Confirmez-vous avoir livré ce produit au client ? Votre versement sera programmé sous 72 h.'))return;await api('mkOrderDeliver',{id});ME=await api('mkMyShop');toast('Livraison enregistrée. Versement sous 72 h.','ok');dash('ord')}
 async function prodSt(id,st){await api('mkProdStatus',{id,status:st});ME=await api('mkMyShop');dash('prod')}
 async function prodDel(id){if(!confirm('Supprimer cette annonce ?'))return;await api('mkProdStatus',{id,status:'removed'});ME=await api('mkMyShop');dash('prod')}
@@ -307,7 +307,7 @@ function shopForm(){const s=ME.shop||{},creating=!ME.shop;S.logo=s.logo||'';S.ba
 <div class="bx"><b>Compte de versement (Mobile Money)</b><p class="mut">Vos ventes à crédit ou en ligne vous sont versées ici, au plus tard 72 h après la livraison.${ME.fee?' Commission du Market : '+ME.fee+' %.':''}</p>
 <label class="l">Réseau</label><select id="pn"><option value="">—</option>${['MTN MoMo','Moov Money','Celtiis Cash','Autre'].map(n=>`<option ${s.payNet===n?'selected':''}>${n}</option>`).join('')}</select>
 <label class="l">Numéro Mobile Money</label>${phF('pm',s.payNum)}<label class="l">Nom du titulaire</label><input id="pt" value="${esc(s.payName||'')}"></div>
-<div class="note"><b>Règles du Market</b><div class="mut">La vente de documents, de vidéos et de produits illégaux est interdite. Les annonces signalées sont retirées.</div></div>
+<div class="note"><b>Règles du Market</b><div class="mut">Les vidéos et les produits illégaux sont interdits ; les documents PDF sont vérifiés avant livraison. Les annonces signalées sont retirées.</div></div>
 <button class="b" onclick="B(this,saveShop)">${creating?'Créer ma boutique':'Enregistrer'}</button>`,'sell'));phBind('sw');phBind('pm')}
 const imgSlot=k=>S[k]?`<div class="it" style="background-image:url('${esc(imgU(S[k]))}')"><button onclick="S['${k}']='';reSlot()">×</button></div>`:`<button class="it add" onclick="pickImg('${k}')">+</button>`;
 function reSlot(){const a=$('#lg'),b=$('#bn');if(a)a.innerHTML=imgSlot('logo');if(b)b.innerHTML=imgSlot('banner')}
@@ -345,6 +345,9 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
   await api('mkProdSave',{id:S.ed||undefined,type:S.pt,title:$('#pti').value,cat:$('#pc').value,price:Number($('#ppr').value)||0,old:Number($('#pol').value)||0,cond:sv?'':$('#pcd').value,stock:sv||$('#pst').value===''?-1:Number($('#pst').value),descr:$('#pde').value,photos:S.ph,credit:!sv&&g('m1'),cod:!sv&&g('m2'),wa:g('m3'),online:!sv&&g('m4'),status:st});
   toast(st==='active'?'Annonce publiée.':'Annonce enregistrée.','ok');ME=await api('mkMyShop');dash('prod')}
 
+</script>
+<script src="gv2.js?v=2.0"></script>
+<script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

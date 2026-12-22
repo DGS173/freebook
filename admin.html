@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Administration · T-GANCHEHO</title>
+<title>Administration · GANCHEHO</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
@@ -82,7 +82,7 @@ function ask(t){return new Promise(r=>{const m=$('#md');m.innerHTML='<div class=
   $('#dy').onclick=()=>{m.innerHTML='';r(true)};$('#dn').onclick=()=>{m.innerHTML='';r(false)}})}
 async function act(op,id,q){if(q&&!(await ask(q)))return;try{await api(op,{id});await refresh()}catch(e){toast(e.message)}}
 function quit(){KEY='';D=null;PD=null;CL=null;CD=null;RK=null;TAB='ops';render()}
-function loginH(m){return `<h1>Administration</h1><p class=mut>T-GANCHEHO · accès réservé</p><div class=box><input id=k type=password placeholder="Clé administrateur" autocomplete=current-password>
+function loginH(m){return `<h1>Administration</h1><p class=mut>GANCHEHO · accès réservé</p><div class=box><input id=k type=password placeholder="Clé administrateur" autocomplete=current-password>
 ${m?`<p class=err>${esc(m)}</p>`:''}<button class=b onclick="enter()">Entrer</button></div>`}
 function payH(){const p=PD;return `<h2>Moyen de paiement</h2><div class=box>
 <p class=mut>Changez ici la clé d’API ou le fournisseur de paiement : <b>aucun code à modifier</b>, effet immédiat pour tous les clients. La clé est enregistrée chiffrée.</p>
@@ -90,7 +90,7 @@ function payH(){const p=PD;return `<h2>Moyen de paiement</h2><div class=box>
 <label class=fld for=pv>Fournisseur</label><select id=pv>${p.providers.map(x=>`<option value="${esc(x.id)}" ${x.id===p.provider?'selected':''}>${esc(x.label)}</option>`).join('')}</select>
 <label class=fld for=pb>Adresse du service (https://…)</label><input id=pb value="${esc(p.base)}" placeholder="https://…" autocapitalize=off autocomplete=off>
 <label class=fld for=pk>Nouvelle clé d’API</label><input id=pk type=password placeholder="${p.keySet?'Laissez vide pour garder la clé actuelle':'Collez la clé d’API'}" autocomplete=off>
-<label class=fld for=pf>Frais Mobile Money (≈ 2 %)</label><select id=pf><option value=merchant ${p.feeBy!=='customer'?'selected':''}>Pris en charge par T-GANCHEHO (sur ma commission)</option><option value=customer ${p.feeBy==='customer'?'selected':''}>Payés par le client (ajoutés au montant)</option></select>
+<label class=fld for=pf>Frais Mobile Money (≈ 2 %)</label><select id=pf><option value=merchant ${p.feeBy!=='customer'?'selected':''}>Pris en charge par GANCHEHO (sur ma commission)</option><option value=customer ${p.feeBy==='customer'?'selected':''}>Payés par le client (ajoutés au montant)</option></select>
 <div class=row><button class=g onclick="payTest()">Tester la connexion</button><button class=b onclick="paySave()">Enregistrer</button></div>
 ${p.updated?`<p class=mut>Dernière modification : ${esc(new Date(p.updated).toLocaleString('fr-FR',{timeZone:'Africa/Lagos'}))}</p>`:''}</div>
 <p class=mut>Conseil : cliquez d’abord sur « Tester la connexion » avec la nouvelle clé, puis sur « Enregistrer ». Un e-mail d’alerte vous est envoyé à chaque modification.</p>`}
@@ -113,7 +113,7 @@ function mktH(){const m=MK;if(!m)return '<p class=mut>Chargement…</p>';return 
 <h2>Signalements</h2>${m.reports.map(r=>`<div class=box><b>${r.kind==='shop'?'Boutique':'Annonce'} : ${esc(r.label)}</b><br>${esc({interdit:'Contenu interdit (document, vidéo, illégal)',arnaque:'Arnaque',faux:'Fausse annonce',autre:'Autre'}[r.reason]||r.reason)}<br><span class=mut>${esc(r.text)} · ${dt(r.created)}</span><div class=row>${r.kind==='product'?`<button class=b onclick="mkRep(${r.id},${Number(r.target)})">Retirer l’annonce</button>`:''}<button class=g onclick="mk('adminMkReport',{id:${r.id}})">Ignorer</button></div></div>`).join('')||'<p class=mut>Aucun signalement.</p>'}
 <h2>Boutiques (${m.shops.length})</h2>${m.shops.map(s=>`<div class=box><b>${esc(s.name)}</b> ${mkSt(s)} ${s.verified?'<span class="pill ok">Vérifiée</span>':''} ${s.online?'<span class="pill ok">Paiement en ligne</span>':''}<br><span class=mut>${esc(s.owner)} · ${esc(s.phone)} · ${s.np} annonces · ${s.no} commandes<br>Versement : ${esc(s.pay)||'non renseigné'}</span><div class=row style="flex-wrap:wrap"><button class=g onclick="mk('adminMkShop',{id:${s.id},online:${!s.online}},'${s.online?'Désactiver':'Activer'} le paiement en ligne pour cette boutique ?')">${s.online?'Couper le paiement en ligne':'Activer le paiement en ligne'}</button><button class=g onclick="mk('adminMkShop',{id:${s.id},verified:${!s.verified}})">${s.verified?'Retirer « vérifiée »':'Marquer vérifiée'}</button><button class=g onclick="mk('adminMkShop',{id:${s.id},status:'${s.status==='blocked'?'active':'blocked'}'},'${s.status==='blocked'?'Réactiver':'Suspendre'} cette boutique ?')">${s.status==='blocked'?'Réactiver':'Suspendre'}</button><a class=g style="text-align:center;padding:10px;border:2px solid var(--pri);border-radius:12px" target=_blank rel=noopener href="market.html?b=${esc(s.slug)}">Voir</a></div></div>`).join('')||'<p class=mut>Aucune boutique.</p>'}
 <h2>Commission du Market</h2><div class=box><label class=fld>Pourcentage retenu sur les ventes (0 à 30)</label><input id=mkf type=number min=0 max=30 step=0.5 value="${m.fee}"><button class=b onclick="mkFee()">Enregistrer</button><p class=mut>Appliquée aux nouvelles commandes seulement.</p></div>
-<h2>Importer une boutique existante</h2><div class=box><p class=mut>Reprend les produits d’un fichier products.json (ex. DEOGRATIAS SOLUTION DÉCOR). Le propriétaire doit déjà avoir un compte T-GANCHEHO.</p>
+<h2>Importer une boutique existante</h2><div class=box><p class=mut>Reprend les produits d’un fichier products.json (ex. DEOGRATIAS SOLUTION DÉCOR). Le propriétaire doit déjà avoir un compte GANCHEHO.</p>
 <label class=fld>Numéro du compte propriétaire</label><input id=imo type=tel placeholder="22990637844"><label class=fld>Nom de la boutique</label><input id=imn value="DEOGRATIAS SOLUTION DÉCOR"><label class=fld>WhatsApp de la boutique</label><input id=imw value="22990637844"><label class=fld>Ville</label><input id=imc value="Abomey-Calavi"><label class=fld>Présentation</label><textarea id=imd rows=2>Décoration, électroménager et énergie solaire.</textarea>
 <label class=fld>Adresse des images</label><input id=imb value="https://dgs173.github.io/solutiondecor"><label class=fld>Compte de versement : réseau / numéro / titulaire</label><div class=row><input id=imp placeholder="MTN MoMo"><input id=imq type=tel placeholder="Numéro"><input id=imr placeholder="Titulaire"></div>
 <label class=fld>Contenu de products.json (collez le texte)</label><textarea id=imj rows=5 placeholder='[{"nom":"…","prix":…}]'></textarea><button class=b onclick="mkImp()">Importer les produits</button></div>
@@ -125,5 +125,6 @@ function opsH(d){return `<button class=g onclick="refresh()">Actualiser</button>
 function render(m){$('#app').innerHTML=D?dashH():loginH(m);window.scrollTo(0,0)}
 render();
 </script>
+<script src="admin2.js?v=2.0"></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="T-GANCHEHO"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>T-GANCHEHO</title>
+<meta name="apple-mobile-web-app-title" content="GANCHEHO"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GANCHEHO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet"></noscript>
@@ -230,7 +230,26 @@ svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .vok{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:rgba(23,135,79,.12)}.vno{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:rgba(196,54,31,.12)}
 body.priv .bal,body.priv .bal b{filter:blur(16px)}
 .hb{display:flex;gap:8px;align-items:stretch}.hb>.g{flex:1;margin:10px 0;padding:12px 6px}.hb .sp{flex:2.3;display:flex;gap:8px}.hb .sp .b{flex:1;margin:10px 0;padding:12px 6px;font-size:.92rem;line-height:1.2}.hb .sp .b.alt{background:var(--card);color:var(--pri)}
-.mkb{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:linear-gradient(120deg,#0a5a52,#14907a);color:#fff;margin:12px 0;cursor:pointer;box-shadow:var(--shadow)}.mkb b{display:block;font-size:1.05rem}.mkb small{opacity:.92}.mkb i{margin-left:auto;font-style:normal;font-size:1.6rem}
+.mkb{position:relative;overflow:hidden;display:flex;align-items:center;gap:13px;padding:16px 16px;border-radius:18px;background:radial-gradient(120% 140% at 0% 0%,#1fb59a 0%,#0c6b5d 45%,#07403a 100%);color:#fff;margin:12px 0;cursor:pointer;border:1px solid rgba(255,214,102,.65);box-shadow:0 8px 22px rgba(7,64,58,.38),0 0 0 1px rgba(255,255,255,.08) inset,0 0 18px rgba(255,200,70,.28);animation:mkGlow 3.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.mkb:active{transform:scale(.985)}
+.mkb:before{content:"";position:absolute;top:-30%;bottom:-30%;left:-45%;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:mkShine 3.6s ease-in-out infinite;pointer-events:none}
+.mkb:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 46%);pointer-events:none}
+.mkb .mki{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe58a,#f0b429 55%,#c98a0a);color:#5a3b00;box-shadow:0 3px 10px rgba(0,0,0,.28),0 0 0 2px rgba(255,255,255,.35) inset;position:relative;z-index:1}
+.mkb .mki svg{width:26px;height:26px}
+.mkb .mkt{position:relative;z-index:1;min-width:0}
+.mkb b{display:block;font-size:1.12rem;letter-spacing:.2px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.mkb b em{font-style:normal;background:linear-gradient(90deg,#fff3b8,#ffd24d,#fff3b8);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.mkb small{display:block;opacity:.95;line-height:1.3;margin-top:2px}
+.mkb .mkp{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.mkb .mkp u{text-decoration:none;font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
+.mkb i{position:relative;z-index:1;margin-left:auto;font-style:normal;font-size:1.7rem;color:#ffd24d;text-shadow:0 1px 4px rgba(0,0,0,.35);animation:mkNudge 1.6s ease-in-out infinite}
+.mkb .sp1,.mkb .sp2{position:absolute;z-index:1;color:#fff6c9;font-size:.8rem;pointer-events:none;animation:mkTw 2.4s ease-in-out infinite}
+.mkb .sp1{top:9px;right:46px}.mkb .sp2{bottom:10px;right:16px;font-size:.6rem;animation-delay:1.1s}
+@keyframes mkShine{0%{left:-45%}55%,100%{left:125%}}
+@keyframes mkGlow{0%,100%{box-shadow:0 8px 22px rgba(7,64,58,.38),0 0 0 1px rgba(255,255,255,.08) inset,0 0 14px rgba(255,200,70,.22)}50%{box-shadow:0 10px 26px rgba(7,64,58,.42),0 0 0 1px rgba(255,255,255,.12) inset,0 0 26px rgba(255,205,80,.5)}}
+@keyframes mkTw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes mkNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.mkb,.mkb:before,.mkb i,.mkb .sp1,.mkb .sp2{animation:none}}
 .mkn{border-left:4px solid var(--gold);background:var(--card);border-radius:12px;padding:12px 14px;margin:10px 0;line-height:1.45;box-shadow:var(--shadow)}.mkn .g.sm{margin:8px 8px 0 0}
 .box textarea,.mdl textarea{display:block;width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:inherit;margin:4px 0 10px}
 .crd img{width:100%;border-radius:14px;max-height:220px;object-fit:cover;margin-bottom:8px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chips button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}.chips button.on{border-color:var(--pri);background:var(--pri);color:var(--on)}
@@ -403,7 +422,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='1.14 · 20/12/2026';
+const APP_VERSION='2.0 · 22/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -431,6 +450,10 @@ function afterLoad(){const m=S.me;if(!m)return;
   const sg=rems().map(r=>r.t+r.d).join('|');if(sg&&sg!==S.lastRem&&S.v==='main'&&!S.locked&&S.lastRem!==undefined)sound('notif');S.lastRem=sg;
   if(!m.user.hasPin&&S.v!=='pinset'&&!S.locked&&!S.off){S.ps={step:1,a:'',anim:''};S.v='pinset';render();return}
   if(m.user.hasPin&&!m.user.birth&&S.v!=='birthset'&&!S.locked&&!S.off){S.v='birthset';render();return}
+  if(window.GV&&!S.v2&&S.v==='main'&&!S.locked&&!S.off&&m.user.hasPin&&m.user.birth){S.v2=1;
+    if(!m.user.usage){GV.usage(()=>{load()});return}
+    if(!location.search&&!sessionStorage.getItem('gvland')&&(m.user.usage==='buy_sell'||m.user.shop)){sessionStorage.setItem('gvland','1');location.href=m.user.shop?'market.html?v=sell':'market.html';return}
+    sessionStorage.setItem('gvland','1');setTimeout(()=>GV.survey(),2500)}
   const crp=localStorage.getItem('tgcr');if(crp&&!S.crOpen&&S.v==='main'&&!S.locked&&!S.off){S.crOpen=1;localStorage.removeItem('tgcr');openCredit(crp);return}
   setTimeout(checkFete,500);setTimeout(checkGreet,1200);
   const k='tgnlast',last=localStorage.getItem(k),ev=m.events||[],max=ev.reduce((a,e)=>e.t>a?e.t:a,'');
@@ -466,16 +489,16 @@ const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),t=h+l-7*m+114;return new Date(y,Math.floor(t/31)-1,t%31+1)}
 function hijri(d){try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}).formatToParts(d),g=t=>+(p.find(x=>x.type===t)||{}).value;return{d:g('day'),m:g('month')}}catch(e){return null}}
 const FIX={
-'01-01':{th:'ny',e:['🎆','🎇','🥂','✨'],t:'🎆 Bonne année {y} !',b:'Nous sommes déjà dans une nouvelle année : commencez vos projets dès aujourd’hui !',m:'Toute l’équipe T-GANCHEHO vous souhaite une année {y} remplie de santé, de paix et de réussite. Nous sommes déjà dans une nouvelle année : c’est le moment de commencer vos projets, une case après l’autre.'},
+'01-01':{th:'ny',e:['🎆','🎇','🥂','✨'],t:'🎆 Bonne année {y} !',b:'Nous sommes déjà dans une nouvelle année : commencez vos projets dès aujourd’hui !',m:'Toute l’équipe GANCHEHO vous souhaite une année {y} remplie de santé, de paix et de réussite. Nous sommes déjà dans une nouvelle année : c’est le moment de commencer vos projets, une case après l’autre.'},
 '01-10':{co:'Bénin',th:'gen',e:['🎉','✨','🥁'],t:'Bonne fête du Vodoun !',b:'Fête nationale des religions endogènes au Bénin.',m:'En ce 10 janvier, Fête nationale des religions endogènes, T-GANCHEHO souhaite une belle journée à toutes les familles du Bénin.'},
 '05-01':{th:'gen',e:['🎉','💪','✨'],t:'Bonne fête du Travail !',b:'Votre épargne est le fruit de votre travail.',m:'Bonne fête du Travail ! Votre épargne est le fruit de votre travail : bravo, et continuez case après case.'},
 '08-01':{co:'Bénin',th:'gen',e:['🇧🇯','🎉','✨'],t:'Bonne fête de l’Indépendance !',b:'Joyeuse fête nationale à tous les Béninois.',m:'Joyeuse fête de l’Indépendance à tous les Béninois ! Ensemble, construisons un avenir solide, un petit pas chaque jour.'},
 '08-15':{th:'gen',e:['🎉','✨','🕊️'],t:'Bonne fête de l’Assomption !',b:'Belle journée à vous et à votre famille.',m:'Bonne fête de l’Assomption à vous et à votre famille. Merci pour votre confiance.'},
-'11-01':{th:'gen',e:['🕯️','✨','🕊️'],t:'Bonne fête de la Toussaint !',b:'Belle journée à vous et à votre famille.',m:'Bonne fête de la Toussaint. T-GANCHEHO vous souhaite une journée paisible en famille.'},
-'12-25':{th:'xmas',e:['🎄','⭐','🎁','❄️'],t:'🎄 Joyeux Noël !',b:'Toute l’équipe T-GANCHEHO vous souhaite un merveilleux Noël en famille.',m:'Joyeux Noël ! Que cette journée vous apporte la joie, la paix et le bonheur auprès de ceux que vous aimez. Merci pour votre confiance.'},
+'11-01':{th:'gen',e:['🕯️','✨','🕊️'],t:'Bonne fête de la Toussaint !',b:'Belle journée à vous et à votre famille.',m:'Bonne fête de la Toussaint. GANCHEHO vous souhaite une journée paisible en famille.'},
+'12-25':{th:'xmas',e:['🎄','⭐','🎁','❄️'],t:'🎄 Joyeux Noël !',b:'Toute l’équipe GANCHEHO vous souhaite un merveilleux Noël en famille.',m:'Joyeux Noël ! Que cette journée vous apporte la joie, la paix et le bonheur auprès de ceux que vous aimez. Merci pour votre confiance.'},
 '12-31':{th:'ny',e:['🎊','🎆','🥂','✨'],t:'🎊 Dernier jour de l’année !',b:'Bravo pour vos efforts : rendez-vous demain en {y1}.',m:'Dernier jour de l’année {y} : merci pour votre confiance et bravo pour votre persévérance. Rendez-vous demain pour une nouvelle année pleine de projets réalisés !'}};
 const MOV={
-paques:{th:'gen',e:['🐣','🌷','🥚'],t:'🐣 Joyeuses Pâques !',b:'Belle fête de Pâques à vous et à votre famille.',m:'Joyeuses Pâques ! T-GANCHEHO vous souhaite une belle fête en famille, remplie de joie et de partage.'},
+paques:{th:'gen',e:['🐣','🌷','🥚'],t:'🐣 Joyeuses Pâques !',b:'Belle fête de Pâques à vous et à votre famille.',m:'Joyeuses Pâques ! GANCHEHO vous souhaite une belle fête en famille, remplie de joie et de partage.'},
 lpaques:{th:'gen',e:['🐣','🌷'],t:'Bon lundi de Pâques !',b:'Profitez bien de ce jour férié.',m:'Bon lundi de Pâques ! Profitez bien de ce jour férié avec vos proches.'},
 asc:{th:'gen',e:['🕊️','✨'],t:'Bonne fête de l’Ascension !',b:'Belle journée à vous et à votre famille.',m:'Bonne fête de l’Ascension ! Belle journée à vous et à votre famille.'},
 lpent:{th:'gen',e:['🕊️','✨'],t:'Bon lundi de Pentecôte !',b:'Profitez bien de ce jour férié.',m:'Bon lundi de Pentecôte ! Profitez bien de ce jour férié avec vos proches.'},
@@ -493,7 +516,7 @@ function fetesDe(d,co){const out=[],k=pad2(d.getMonth()+1)+'-'+pad2(d.getDate())
 const prenom=n=>{const w=String(n||'').trim().split(/\s+/);return w.find(x=>x.length>1&&x!==x.toUpperCase())||w[0]||''};
 function bdayIs(u,d){const b=String((u&&u.birth)||'').split('-').map(Number);if(b.length<3||!b[0])return false;let m=b[1],j=b[2];const y=d.getFullYear(),leap=y%4===0&&(y%100!==0||y%400===0);if(m===2&&j===29&&!leap)j=28;return d.getMonth()+1===m&&d.getDate()===j}
 function greets(d){d=d||new Date();const u=S.me&&S.me.user,L=fetesDe(d,u&&u.country).map(f=>({id:f.id,k:'fete',e:f.e,t:f.t,d:f.m}));
-  if(u&&bdayIs(u,d))L.unshift({id:'b'+dkey(d),k:'bday',e:['🎂','🎉','🎈','🥳','🎁'],t:'🎂 Joyeux anniversaire '+prenom(u.name)+' !',d:'Toute l’équipe T-GANCHEHO vous souhaite un très joyeux anniversaire. Que cette nouvelle année de vie vous apporte santé, joie et réussite. Courage et persévérance : chaque case signée vous rapproche de vos projets. 🎉'});
+  if(u&&bdayIs(u,d))L.unshift({id:'b'+dkey(d),k:'bday',e:['🎂','🎉','🎈','🥳','🎁'],t:'🎂 Joyeux anniversaire '+prenom(u.name)+' !',d:'Toute l’équipe GANCHEHO vous souhaite un très joyeux anniversaire. Que cette nouvelle année de vie vous apporte santé, joie et réussite. Courage et persévérance : chaque case signée vous rapproche de vos projets. 🎉'});
   return L}
 /* Page d'accueil : texte et animation selon la date */
 function season(d){const y=d.getFullYear(),mo=d.getMonth()+1,j=d.getDate(),F0=fetesDe(d,'Bénin')[0];
@@ -514,9 +537,9 @@ function nouveauH(){
   const ft=(i,t,d)=>`<div class="box"><span class="ic2">${i}</span><b>${t}</b><div class="mut">${d}</div></div>`;
   const stp=(n,t,d)=>`<div class="stp"><span class="n">${n}</span><div style="flex:1"><b>${t}</b><div class="mut">${d}</div></div></div>`;
   return `<div class="nw" id="nouveau"><span class="tag">NOUVEAU</span>
-<h2 style="margin-top:6px">Le Market T-GANCHEHO</h2>
+<h2 style="margin-top:6px">Market GANCHEHO</h2>
 <p class="lead">Achetez et vendez près de chez vous, plus vite et en toute confiance.</p>
-<div class="phs"><div class="ph"><div class="fr"><img src="mk-accueil.jpg" alt="Accueil du Market T-GANCHEHO : catégories, promotions" loading="lazy"></div><p>Catégories, promotions et boutiques</p></div>
+<div class="phs"><div class="ph"><div class="fr"><img src="mk-accueil.jpg" alt="Accueil de Market GANCHEHO : catégories, promotions" loading="lazy"></div><p>Catégories, promotions et boutiques</p></div>
 <div class="ph"><div class="fr"><img src="mk-nouveautes.jpg" alt="Nouveautés du Market : prix et paiement dès 500 F par jour" loading="lazy"></div><p>Prix clairs, promotions et « dès X F par jour »</p></div></div>
 <div class="row2"><a class="b" href="market.html">Ouvrir le Market</a><a class="g" href="market.html?v=sell">Créer ma boutique</a></div>
 <div id="ads" style="display:none"><h2>Dernières annonces</h2><div class="ads" id="adsl"></div><p style="text-align:center;margin:0"><a href="market.html?s=">Voir toutes les annonces →</a></p></div>
@@ -533,7 +556,7 @@ ${stp(2,'Ouvrez votre boutique','Nom, logo, ville et numéro WhatsApp : en quelq
 ${stp(3,'Publiez vos produits ou services','Jusqu’à 5 photos par produit, votre prix, vos promotions et votre stock.')}
 ${stp(4,'Partagez votre lien','Un lien et un QR code à envoyer sur WhatsApp et Facebook. Les commandes arrivent sur votre WhatsApp.')}
 <div class="who"><span>💇 Coiffeuse</span><span>🍽️ Bar et restaurant</span><span>🎨 Peintre</span><span>🔌 Électroménager</span><span>📱 Neuf ou occasion</span><span>🛠️ Services</span><span>👜 Sacs & bijoux</span><span>🏍️ Motos</span><span>🚗 Voitures</span><span>🔊 Sonorisation</span><span>🍲 Plats & menus</span></div>
-<p class="mut" style="margin:8px 0 0">Documents et vidéos sont interdits dans les annonces. Chaque annonce peut être signalée.</p></div>
+<p class="mut" style="margin:8px 0 0">Les vidéos sont interdites ; les documents PDF sont vérifiés avant livraison. Chaque annonce peut être signalée.</p></div>
 ${guideH()}
 <h2>Vendez près de chez vous, plus vite et en confiance</h2><div class="box"><div class="mut">• Indiquez votre ville : vos clients voient d’où vous vendez.<br>• Trois façons de vendre : à crédit avec la tontine, à la livraison ou sur WhatsApp.<br>• Vente à crédit : l’argent du client est gardé jusqu’à la livraison, puis versé au vendeur.<br>• Paiement en ligne : le vendeur est payé sous 72 h après la livraison (sur activation de la boutique).<br>• Un problème ? Le client peut le signaler, et l’équipe T-GANCHEHO intervient.</div></div>
 <div class="row2"><a class="b" href="market.html?v=sell">Ouvrir ma boutique</a></div></div>`}
@@ -544,7 +567,7 @@ function guideH(){
   return `<h2 id="guides">Guides pas à pas</h2><div class="box"><div class="gdt"><button id="gdb" class="on" onclick="gdTab('b')">Créer ma boutique</button><button id="gdc" onclick="gdTab('c')">Payer à crédit</button></div>
 <div id="gdpb"><video class="gdv" controls playsinline preload="none" poster="g-b1.jpg" src="video-creer-boutique.mp4"></video>${L(B,'b')}<div class="row2" style="margin-top:8px"><a class="b" href="market.html?v=sell">Ouvrir ma boutique</a></div></div>
 <div id="gdpc" style="display:none"><video class="gdv" controls playsinline preload="none" poster="g-c2.jpg" src="video-payer-credit.mp4"></video>${L(C,'c')}<div class="row2" style="margin-top:8px"><a class="b" href="market.html">Voir les produits à crédit</a></div></div></div>
-<video class="gdv" controls playsinline preload="none" src="video-publicite.mp4" style="margin-top:12px"></video><p class="mut" style="text-align:center;margin:0 0 6px">T-GANCHEHO en 30 secondes</p>`}
+<video class="gdv" controls playsinline preload="none" src="video-publicite.mp4" style="margin-top:12px"></video><p class="mut" style="text-align:center;margin:0 0 6px">GANCHEHO en 30 secondes</p><video class="gdv" controls playsinline preload="none" src="video-vendre-a-credit.mp4" style="margin-top:12px"></video><p class="mut" style="text-align:center;margin:0 0 6px">Vendre à crédit : comment ça marche</p>`}
 /* vidéos : une seule à la fois, et pause automatique dès qu'on fait défiler ou qu'on quitte la page */
 const gdIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio<.3&&!e.target.paused)e.target.pause()}),{threshold:[0,.3,.6]}):null;
 document.addEventListener('play',e=>{const v=e.target;if(!v||!v.classList||!v.classList.contains('gdv'))return;document.querySelectorAll('video.gdv').forEach(x=>{if(x!==v)x.pause()});if(gdIO)gdIO.observe(v)},true);
@@ -554,13 +577,13 @@ async function adsLoad(){try{const j=await api('mkHome',{},true),L=(j.news||[]).
   const img=x=>/^https?:/.test(x)?x:API+'img/'+x;
   $('#adsl').innerHTML=L.map(p=>`<a class="ad" href="market.html?p=${p.id}"><div class="im" style="background-image:url('${esc(img((p.photos||[])[0]||''))}')"></div><div class="t">${esc(p.title)}<b>${F(p.price)}${p.old>p.price?`<span class="o">${F(p.old)}</span>`:''}</b></div></a>`).join('');$('#ads').style.display='block'}catch(e){}}
 function authH(){return `<div class="bar2" style="justify-content:flex-end">${instBtn()}</div>
-<div class="hero"><div class="logo">TG</div><h1>T-GANCHEHO</h1><p class="mut">Épargnez un peu chaque jour, retirez votre épargne à la fin de votre carte.</p></div>
+<div class="hero"><div class="logo">G</div><h1>GANCHEHO</h1><p class="mut">Épargnez un peu chaque jour avec T-GANCHEHO. Achetez et vendez avec Market GANCHEHO.</p></div>
 ${festH()}
 <div class="wel"><button class="b" onclick="go('login')">Se connecter</button><button class="g" onclick="S.step=1;go('register')">Créer un compte</button></div>
 ${nouveauH()}
 <p style="text-align:center"><a href="#" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'});return false">Découvrir comment fonctionne la tontine ↓</a></p>
 ${aboutH()}`}
-function loginH(){const m=S.lm;return `${head('Connexion',"go('auth')")}<div class="hero"><div class="logo">TG</div></div>
+function loginH(){const m=S.lm;return `${head('Connexion',"go('auth')")}<div class="hero"><div class="logo">G</div></div>
 <div class="box form"><div class="seg"><button class="${m==='phone'?'on':''}" onclick="setLm('phone')">Téléphone</button><button class="${m==='email'?'on':''}" onclick="setLm('email')">E-mail</button></div>
 ${m==='phone'?`<label class="l" for="p">Numéro de téléphone</label><div class="phone">${coSel(S.co||'Bénin')}<input id="p" type="tel" inputmode="tel" placeholder="Ex. : 01 97 00 00 00" autocomplete="tel-national"></div>`:fld('e','Adresse e-mail','Ex. : jean@gmail.com','email','autocomplete="email" autocapitalize="off"')}
 <label class="l" for="w">Mot de passe</label><input id="w" type="password" placeholder="Votre mot de passe" autocomplete="current-password">
@@ -609,8 +632,8 @@ ${st(4,'Retirez votre épargne','Quand les 31 cases d’une carte sont signées,
 <h2>Parrainage</h2><div class="box"><div class="mut">Invitez vos proches avec votre code : vous gagnez <b>50 F</b> quand un ami active sa première carte, et lui reçoit <b>25 F</b>. Ce bonus sert à payer vos cases.</div></div>
 <h2>Questions fréquentes</h2>${faq.map(q=>`<details class="box faq"><summary>${q[0]}</summary><p class="mut">${q[1]}</p></details>`).join('')}
 <div class="box" style="text-align:center"><b>Besoin d’aide ?</b><div class="mut">Notre assistance répond sur WhatsApp.</div>
-<a class="b" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai une question sur T-GANCHEHO.')}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div>
-<p class="mut" style="text-align:center;font-size:.8rem">T-GANCHEHO · Siège : Calavi · N° IFU 0202333944884 · Tél. ${TEL}<br>Bonne et heureuse année 2027 à tous nos membres.</p></div>`}
+<a class="b" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai une question sur GANCHEHO.')}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div>
+<p class="mut" style="text-align:center;font-size:.8rem">GANCHEHO · Siège : Calavi · N° IFU 0202333944884 · Tél. ${TEL}<br>Bonne et heureuse année 2027 à tous nos membres.</p></div>`}
 
 function forgotH(){return `${head('Mot de passe oublié',"go('login')")}<div class="box">
 <p class="mut" style="margin-top:0">Entrez l’e-mail de votre compte : nous vous envoyons un code pour choisir un nouveau mot de passe.</p>
@@ -806,10 +829,10 @@ ${bonusBox()}${td.length?'<h2>À signer aujourd’hui</h2>'+td.map(c=>`<div clas
 ${remBox()}<h2>Activité récente</h2>${evList(m.events.slice(0,4))}`}
 
 const MKI='<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>';
-const mkBanner=()=>`<div class="mkb" role="button" tabindex="0" onclick="location.href='market.html'">${MKI}<div><b>Market</b><small>Achetez, vendez et payez à crédit près de chez vous</small></div><i>›</i></div>`;
+const mkBanner=()=>`<div class="mkb" role="button" tabindex="0" onclick="location.href='market.html'"><span class="mki">${MKI}</span><span class="sp1">✦</span><span class="sp2">✦</span><div class="mkt"><b>Market <em>GANCHEHO</em></b><small>Achetez, vendez et payez à crédit près de chez vous</small><div class="mkp"><u>🛒 Acheter</u><u>🏪 Vendre</u><u>💳 À crédit</u></div></div><i>›</i></div>`;
 const imgU=x=>/^https?:/.test(x)?x:API+'img/'+x;
 const mkoOf=c=>(S.me.mko||[]).find(o=>o.id===c.orderId);
-function mkBox(c){const o=mkoOf(c),st=o?o.status:'saving',t={saving:'Cotisation en cours. Dès que toutes les cases sont payées, le vendeur vous livre le produit. Votre argent est gardé par T-GANCHEHO jusqu’à la livraison.',ready:'Cotisation complète. Le vendeur va vous livrer le produit.',delivered:'Le vendeur a marqué le produit comme livré. Un problème ? Signalez-le.',dispute:'Problème signalé : l’assistance vous contactera.'}[st]||'';
+function mkBox(c){const o=mkoOf(c),st=o?o.status:'saving',t={saving:'Cotisation en cours. Dès que toutes les cases sont payées, le vendeur vous livre le produit. Votre argent est gardé par GANCHEHO jusqu’à la livraison.',ready:'Cotisation complète. Le vendeur va vous livrer le produit.',delivered:'Le vendeur a marqué le produit comme livré. Un problème ? Signalez-le.',dispute:'Problème signalé : l’assistance vous contactera.'}[st]||'';
   return `<div class="mkn"><b>Achat à crédit${o?' chez '+esc(o.shop):''}</b><div class="mut">${t}</div>${o&&o.whatsapp?`<a class="g sm" href="https://wa.me/${esc(o.whatsapp)}" target="_blank" rel="noopener">Écrire au vendeur</a>`:''}${o&&['ready','delivered'].includes(st)?`<button class="g sm" onclick="disp(${o.id})">Signaler un problème</button>`:''}</div>`}
 function disp(id){$('#md').innerHTML=`<div class="ov" onclick="if(event.target===this)$('#md').innerHTML=''"><div class="mdl sc"><h2>Signaler un problème</h2><p class="mut">Le versement au vendeur est suspendu et l’assistance vous contacte.</p><textarea id="dsp" rows="3" maxlength="300" placeholder="Décrivez le problème"></textarea><button class="b" onclick="B(this,()=>dispGo(${id}))">Envoyer</button><button class="g" onclick="$('#md').innerHTML=''">Annuler</button></div></div>`}
 async function dispGo(id){await api('mkOrderDispute',{id,text:val('dsp')});$('#md').innerHTML='';await load();toast('Problème signalé. L’assistance vous contacte.','ok')}
@@ -826,10 +849,10 @@ async function crGo(){const c=S.cr;c.addr=val('cra');const j=await api('mkCredit
   S.cr=null;S.v='main';S.tab='cards';await load();go('card',{cid:j.cardId});toast('Achat créé. Signez la 1re case pour l’activer.','ok')}
 function mcreditH(){if(!S.cr){S.v='main';return mainH()}const c=S.cr,p=c.p,pl=c.plan;
   return `${head('Acheter à crédit',"S.cr=null;tab('wallet')")}
-<div class="box crd">${p.photos[0]?`<img src="${esc(imgU(p.photos[0]))}" alt="">`:''}<b style="font-size:1.1rem">${esc(p.title)}</b><div class="mut">${esc(c.shop.name)}</div><div class="big" style="font-size:1.5rem">${F(p.price)}</div></div>
+<div class="box crd">${p.photos[0]?`<img src="${esc(imgU(p.photos[0]))}" alt="">`:''}<b style="font-size:1.1rem">${esc(p.title)}</b><div class="mut">${esc(c.shop.name)}</div><div class="big" style="font-size:1.5rem">${F(p.creditPrice||p.price)}</div>${p.creditPrice>p.price?`<div class="mut">Prix comptant ${F(p.price)} · prix à crédit ${F(p.creditPrice)}</div>`:''}</div>
 <div class="box"><label class="l">En combien de jours voulez-vous payer ?</label><div class="chips">${[15,30,45,60,90,120].map(n=>`<button class="${!c.daily&&c.days===n?'on':''}" onclick="crDays(${n})">${n} jours</button>`).join('')}</div>
 <label class="l">Ou choisissez le montant par jour (250 F, ou 500 F et plus)</label><input id="crd" type="number" inputmode="numeric" min="250" step="50" placeholder="Ex. 1 000" value="${c.daily||''}" onchange="crDaily(this.value)">
-${c.err?`<p class="mkn" style="border-color:var(--bad)">${esc(c.err)}</p>`:pl?`<div class="mkn"><b>${F(pl.daily)} par jour pendant ${pl.days} jours</b><div class="mut">Total : ${F(pl.total)}${pl.round?' (prix '+F(p.price)+' + arrondi '+F(pl.round)+')':''}. ${pl.cards>1?pl.cards+' cartes se suivent (31 cases maximum chacune).':'Une carte de '+pl.days+' cases est créée pour vous.'}</div></div>`:''}
+${c.err?`<p class="mkn" style="border-color:var(--bad)">${esc(c.err)}</p>`:pl?`<div class="mkn"><b>${F(pl.daily)} par jour pendant ${pl.days} jours</b><div class="mut">Total : ${F(pl.total)}${pl.round?' (prix '+F(p.creditPrice||p.price)+' + arrondi '+F(pl.round)+')':''}. ${pl.cards>1?pl.cards+' cartes se suivent (31 cases maximum chacune).':'Une carte de '+pl.days+' cases est créée pour vous.'}</div></div>`:''}
 <label class="l">Adresse de livraison (ville, quartier, repère)</label><textarea id="cra" rows="2" maxlength="200" placeholder="Ex. Calavi, quartier Zoca, près du marché">${esc(c.addr||'')}</textarea></div>
 <div class="mkn"><b>Votre argent est protégé.</b><div class="mut">T-GANCHEHO garde vos versements jusqu’à la livraison du produit. Vous signez une case par jour ; une case en retard coûte ${F(pen())} de pénalité.</div></div>
 <button class="b" ${pl&&!c.err?'':'disabled'} onclick="B(this,crGo)">Commencer le crédit</button>`}
@@ -849,7 +872,7 @@ function startWd(id){S.wdSent=false;S.wf=null;S.wnet='';go('wd',{cid:id})}
 function histH(){const cl=S.me.cards.filter(c=>c.status==='closed');
 return `<h1>Historique</h1>${evList(S.me.events)}${cl.length?'<h2>Cartes terminées</h2>'+cl.map(row).join(''):''}`}
 
-function refH(){const u=S.me.user,r=S.me.refs,link=location.origin+location.pathname+'?ref='+u.refCode,msg='Rejoins T-GANCHEHO avec mon code '+u.refCode+' : '+link;
+function refH(){const u=S.me.user,r=S.me.refs,link=location.origin+location.pathname+'?ref='+u.refCode,msg='Rejoins GANCHEHO avec mon code '+u.refCode+' : '+link;
 return `<h1>Parrainage</h1><div class="bal"><span>Mon code de parrainage</span><b>${esc(u.refCode)}</b><div class="balrow"><div><i>Amis inscrits</i>${r.total}</div><div><i>Amis actifs</i>${r.active}</div></div></div>
 <a class="b" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Inviter sur WhatsApp</a>
 <button class="g" onclick="cp('${esc(u.refCode)}')">Copier mon code</button>
@@ -870,7 +893,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;if(S.v
 window.addEventListener('appinstalled',()=>{DP=null;toast('Application installée sur votre téléphone.','ok');if(S.v==='profile'||S.v==='auth')render(true)});
 if('serviceWorker' in navigator){
   let hadCtl=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)dlg('Mise à jour disponible','Une nouvelle version de T-GANCHEHO est prête. Actualisez pour en profiter.','Actualiser','Plus tard').then(y=>{if(y)location.reload()});hadCtl=true});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)dlg('Mise à jour disponible','Une nouvelle version de GANCHEHO est prête. Actualisez pour en profiter.','Actualiser','Plus tard').then(y=>{if(y)location.reload()});hadCtl=true});
   navigator.serviceWorker.register('sw.js').then(reg=>{setInterval(()=>reg.update().catch(()=>{}),3600000)}).catch(()=>{})}
 const standalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent||'');
@@ -878,7 +901,7 @@ const instHelp=()=>isIOS()?'Sur iPhone, ouvrez cette page dans Safari, touchez l
 function notifBox(){if(!canNotify())return '';const p=Notification.permission;
   return `<div class="box flex"><div><b>Notifications</b><div class="mut">${p==='granted'?'Activées : paiements confirmés, retraits et rappels du jour.':p==='denied'?'Bloquées dans les réglages du navigateur.':'Soyez prévenu des paiements, des retraits et des rappels.'}</div></div>${p==='default'?'<button class="b sm" onclick="enableNotif()">Activer</button>':`<span class="chip">${p==='granted'?'Activées':'Bloquées'}</span>`}</div>`}
 function installBox(){
-  if(standalone())return '<div class="box"><b>Application installée</b><div class="mut">Vous utilisez T-GANCHEHO comme une application.</div></div>';
+  if(standalone())return '<div class="box"><b>Application installée</b><div class="mut">Vous utilisez GANCHEHO comme une application.</div></div>';
   return `<div class="box" style="border-color:var(--gold)"><div class="flex"><div><b>Installer l’application</b><div class="mut">Accès rapide depuis votre écran d’accueil, en plein écran.</div></div><button class="b sm" onclick="doInstall()">Installer</button></div></div>`}
 const instBtn=()=>standalone()?'':`<button class="instb" onclick="doInstall()" aria-label="Installer l’application">${IC.dl}<span>Installer</span></button>`;
 async function doInstall(){
@@ -893,21 +916,23 @@ const L=(ico,l,v,on,lk)=>`<button class="lr" ${on?`onclick="${on}"`:'style="curs
 const R=(ico,l,v,on)=>`<button class="lr" onclick="${on}"><span class="ri">${ico}</span><div><b>${l}</b><small>${v}</small></div><span class="ch">›</span></button>`;
 const SW=(ico,l,v,on,sw)=>`<button class="lr" onclick="${on}"><span class="ri">${ico}</span><div><b>${l}</b><small>${v}</small></div><span class="sw${sw?' on':''}"></span></button>`;
 return `${head('Mon profil',"tab('wallet')")}
-<div class="pfh"><div class="av lg">${esc(ini(u.name))}</div><b>${esc(u.name)}</b><span>${esc(fmtTel(u.phone))}</span></div>
+<div class="pfh"><div class="av lg">${esc(ini(u.name))}</div><b>${esc(u.name)}</b>${u.verified?'<span class="gvsh" style="margin:4px 0">🛡 Compte vérifié</span>':''}<span>${esc(fmtTel(u.phone))}</span></div>
 <div class="pfs">Informations personnelles</div>
 <div class="lst">${L(IC.user,'Nom complet',esc(u.name),'',1)}${L(IC.phone,'Téléphone',esc(fmtTel(u.phone)),"go('ephone')")}${L(IC.mail,'E-mail',u.email?esc(u.email):'Ajouter mon e-mail',"go('eemail')")}${L(IC.cake,'Date de naissance',esc(fdateL(u.birth)||'Non renseignée'),'',1)}</div>
 <div class="pfs">Sécurité</div>
 <div class="lst">${R(IC.shield,'Sécurité du compte','Code PIN, empreinte, mot de passe',"go('sec')")}</div>
+<div class="pfs">Market et assistance</div>
+<div class="lst">${R(IC.shield,u.verified?'Compte vérifié':'Vérifier mon identité',u.verified?'Votre identité est confirmée':'Pour retirer vos ventes et booster vos annonces',"GV.id()")}${R(IC.mail,'Mes messages','Vendeurs, clients et livreurs',"GV.inbox()")}${R(IC.help,'Aide et réclamations','Assistant, réclamation, réponses de l’équipe',"GV.help()")}${R(IC.phone,'Espace livreur','Livrez des colis du Market',"GV.rider()")}</div>
 <div class="pfs">Préférences</div>
 <div class="lst">${canNotify()?SW(IC.bell,'Notifications',np==='granted'?'Activées : paiements, retraits et rappels sur votre écran':np==='denied'?'Bloquées dans les réglages du navigateur':'Recevoir les alertes sur votre écran',np==='default'?'enableNotif()':np==='granted'?"toast('Les notifications sont activées. Pour les couper : réglages du téléphone ou du navigateur.')":"toast('Autorisez les notifications dans les réglages du navigateur.')",np==='granted'):''}
 ${SW(IC.sound,'Sons de l’application',sndOn()?'Activés':'Désactivés','togSnd()',sndOn())}
 ${SW(IC.eyeoff,'Masquer le solde en quittant',autoHide()?'Le solde se cache quand vous changez d’application':'Désactivé','togAH()',autoHide())}</div>
 <div class="pfs">Aide</div>
-<div class="lst"><a class="lr" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai besoin d’aide avec T-GANCHEHO.')}" target="_blank" rel="noopener"><span class="ri">${IC.help}</span><div><b>Assistance WhatsApp</b><small>Une question ? Écrivez-nous</small></div><span class="ch">›</span></a>
+<div class="lst"><a class="lr" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai besoin d’aide avec GANCHEHO.')}" target="_blank" rel="noopener"><span class="ri">${IC.help}</span><div><b>Assistance WhatsApp</b><small>Une question ? Écrivez-nous</small></div><span class="ch">›</span></a>
 ${R(IC.receipt,'Vérifier un reçu','Contrôler qu’un reçu est authentique',"rcVerify()")}</div>
 ${standalone()?'':`<div class="pfs">Application</div><div class="lst"><button class="lr" onclick="doInstall()"><span class="ri">${IC.dl}</span><div><b>Installer l’application</b><small>Accès rapide depuis votre écran d’accueil</small></div><span class="ch">›</span></button></div>`}
 <button class="lout" onclick="out()">Se déconnecter</button>
-<p class="mut" style="text-align:center;font-size:.8rem">T-GANCHEHO · version ${APP_VERSION}</p>`}
+<p class="mut" style="text-align:center;font-size:.8rem">GANCHEHO · version ${APP_VERSION}</p>`}
 
 /* ---- Sécurité ---- */
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
@@ -923,7 +948,7 @@ function secH(){const u=S.me.user;return `${head('Sécurité',"go('profile')")}
 async function bioToggle(){const k='bio'+S.me.user.id;
   if(localStorage.getItem(k)){localStorage.removeItem(k);toast('Empreinte digitale désactivée.');render(true);return}
   if(!window.PublicKeyCredential||!navigator.credentials){toast('Cet appareil ne permet pas l’empreinte digitale ici.','bad');return}
-  try{const cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'T-GANCHEHO'},
+  try{const cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'GANCHEHO'},
     user:{id:new TextEncoder().encode('u'+S.me.user.id),name:S.me.user.phone,displayName:S.me.user.name},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
     authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
     localStorage.setItem(k,b64(cr.rawId));toast('Empreinte digitale activée sur cet appareil.','ok');render(true)}
@@ -1089,15 +1114,15 @@ function addEyes(){document.querySelectorAll('#app input[type=password]').forEac
   const b=document.createElement('button');b.type='button';b.className='eye';b.setAttribute('aria-label','Afficher');b.innerHTML=IC.eye;
   b.onclick=()=>{const h=i.type==='password';i.type=h?'text':'password';b.innerHTML=h?IC.eyeoff:IC.eye;b.setAttribute('aria-label',h?'Cacher':'Afficher')};w.appendChild(b)})}
 /* ---- Date de naissance obligatoire (clients inscrits avant cette règle) ---- */
-function birthsetH(){return `<div class="lock"><div class="logo">TG</div><div class="pane" style="width:100%;max-width:380px"><h2>Votre date de naissance</h2>
-<p class="mut" style="max-width:340px">Elle est obligatoire pour tous les comptes T-GANCHEHO : elle sert à vérifier votre identité (un seul compte par personne). Elle ne pourra plus être modifiée : saisissez-la avec soin.</p>
+function birthsetH(){return `<div class="lock"><div class="logo">G</div><div class="pane" style="width:100%;max-width:380px"><h2>Votre date de naissance</h2>
+<p class="mut" style="max-width:340px">Elle est obligatoire pour tous les comptes GANCHEHO : elle sert à vérifier votre identité (un seul compte par personne). Elle ne pourra plus être modifiée : saisissez-la avec soin.</p>
 <div style="width:100%;text-align:left">${bdFld('bs','')}</div><button class="b" onclick="B(this,bsSave)">Enregistrer</button></div><a href="#" onclick="out();return false">Me déconnecter</a></div>`}
 async function bsSave(){const b=bdVal('bs'),e=bdOk(b);if(e){toast(e,'bad');return}
   const y=await dlg('Confirmez votre date de naissance',fdateL(b)+'. Elle ne pourra plus être modifiée.','Oui, c’est correct','Corriger');if(!y)return;
   await api('setBirth',{birth:b});S.v='main';S.tab='wallet';await load();render();toast('Date de naissance enregistrée.','ok')}
 /* ---- Création du code PIN (juste après l'inscription) : clavier à chiffres, 2 saisies ---- */
 function pinsetH(){const p=S.ps||(S.ps={step:1,a:'',anim:''}),cur=p.step===1?p.a:p.b||'',an=p.anim;p.anim='';
-  return `<div class="lock"><div class="logo">TG</div><div class="pane ${an}" id="pane"><h2>${p.step===1?'Créez votre code PIN':'Confirmez votre code PIN'}</h2>
+  return `<div class="lock"><div class="logo">G</div><div class="pane ${an}" id="pane"><h2>${p.step===1?'Créez votre code PIN':'Confirmez votre code PIN'}</h2>
 <p class="mut">${p.step===1?'Choisissez 4 chiffres. Il ouvre l’application et confirme vos retraits.':'Saisissez à nouveau le même code.'}</p>
 <div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${cur.length>i?'on':''}"></i>`).join('')}</div>
 <div class="kp">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="ps('${n}')">${n}</button>`).join('')}<button class="fp" disabled></button><button onclick="ps('0')">0</button><button class="fp" onclick="ps('<')" aria-label="Effacer">⌫</button></div></div>
@@ -1119,7 +1144,7 @@ async function psSave(){const p=S.ps;S.busy=true;
 
 /* ---- Verrouillage : code PIN (vérifié par le serveur) ou empreinte digitale ---- */
 const LOCK_MS=3*60*1000,pinOn=()=>localStorage.getItem('tgpin')==='1';
-function lockH(){const bio=bioReady();return `<div class="lock"><div class="logo">TG</div><h2>Entrez votre code PIN</h2><p class="mut">Pour ouvrir T-GANCHEHO</p>
+function lockH(){const bio=bioReady();return `<div class="lock"><div class="logo">G</div><h2>Entrez votre code PIN</h2><p class="mut">Pour ouvrir GANCHEHO</p>
 <div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${(S.pin||'').length>i?'on':''}"></i>`).join('')}</div>
 <div class="kp">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="pk('${n}')">${n}</button>`).join('')}<button class="fp" ${bio?'onclick="bioUnlock()"':'disabled'} aria-label="Empreinte digitale">${bio?IC.finger:''}</button><button onclick="pk('0')">0</button><button class="fp" onclick="pk('<')" aria-label="Effacer">⌫</button></div>
 ${S.off?'<p class="mut" style="font-size:.85rem">Hors ligne : utilisez l’empreinte digitale, ou reconnectez-vous à Internet pour saisir le PIN.</p>':''}
@@ -1143,7 +1168,7 @@ document.addEventListener('visibilitychange',()=>{
   else{document.body.classList.remove('priv');
     if(S.token&&!S.locked&&pinOn()&&S.hid&&Date.now()-S.hid>LOCK_MS)lockNow();
     else if(S.token&&S.me&&S.v==='main'&&!S.locked&&autoHide())render(true)}});
-const bootH=()=>`<div class="lock"><div class="logo">TG</div>${S.err?'<p class="mut">Connexion impossible pour le moment.</p><button class="b" onclick="S.err=false;render();load()">Réessayer</button>':'<div class="sp2"></div><p class="mut">Chargement…</p>'}</div>`;
+const bootH=()=>`<div class="lock"><div class="logo">G</div>${S.err?'<p class="mut">Connexion impossible pour le moment.</p><button class="b" onclick="S.err=false;render();load()">Réessayer</button>':'<div class="sp2"></div><p class="mut">Chargement…</p>'}</div>`;
 
 function render(keep){const V={birthset:birthsetH,auth:authH,login:loginH,register:registerH,forgot:forgotH,forgot2:forgot2H,verify:verifyH,main:mainH,profile:profH,notif:notifH,new:newH,mcredit:mcreditH,card:cardH,pay:payH,wd:wdH,sec:secH,pin:pinH,pinset:pinsetH,pwd:pwdH,totp:totpH,ephone:ephoneH,eemail:eemailH,setv:setvH};
   const y=window.scrollY,pub=['auth','login','register','forgot','forgot2','verify','pinset','birthset'].includes(S.v);
@@ -1152,5 +1177,6 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
+<script src="gv2.js?v=2.0"></script>
 </body>
 </html>
