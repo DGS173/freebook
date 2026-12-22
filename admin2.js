@@ -94,6 +94,56 @@ window.emStart=async()=>{try{await api('adminEmailStart',{email:q('#emx').value}
 window.emOk=async()=>{try{await api('adminEmailConfirm',{codeOld:q('#emo').value.trim(),codeNew:q('#emn').value.trim()});EMS=null;CFGV=await api('adminCfgGet');toast('Adresse changée.',true);render()}catch(e){toast(e.message)}};
 window.aiAgree=async()=>{try{const j=await api('adminAiAgree');toast(j.message,true)}catch(e){toast(e.message)}};
 
+/* ---- retour visuel immédiat sur chaque action (barre de chargement + bouton qui tourne) ---- */
+(function(){const st=document.createElement('style');st.textContent=`#gbar{position:fixed;top:0;left:0;right:0;height:4px;z-index:99;display:none;background:linear-gradient(90deg,transparent,var(--pri),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:gbar .9s linear infinite}body.wait #gbar{display:block}body.wait{cursor:progress}@keyframes gbar{from{background-position:-40% 0}to{background-position:140% 0}}
+button.spin{position:relative;color:transparent!important;pointer-events:none}button.spin:after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:3px solid rgba(127,127,127,.35);border-top-color:var(--pri);border-radius:50%;animation:gsp .7s linear infinite}button.b.spin:after,.mdl button.b.spin:after{border-color:rgba(255,255,255,.4);border-top-color:#fff}@keyframes gsp{to{transform:rotate(360deg)}}
+.pw{background:rgba(242,183,5,.2);color:var(--ink)}
+.av2{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#0a5a52,#14907a);color:#fff;font-weight:800;font-size:1.3rem;display:grid;place-items:center;flex:none}.av2.s{width:40px;height:40px;border-radius:13px;font-size:1rem}
+.pf{display:flex;gap:14px;align-items:center}.pf h2{margin:0}.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sc{display:flex;justify-content:space-between;gap:10px;align-items:center}.sc b{white-space:nowrap}.pgb{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}.pgb i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.sec2{margin:18px 0 4px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}.lr{display:flex;gap:12px;align-items:center;cursor:pointer;flex-wrap:wrap}.lr .t{flex:1 1 150px}.lr .pills{width:100%;padding-left:52px}.kv span{word-break:break-all}.lr .t{flex:1;min-width:0}.lr .t b,.lr .t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.jr summary{cursor:pointer;font-weight:700;padding:6px 0}`;document.head.appendChild(st);
+const bar=document.createElement('div');bar.id='gbar';document.body.appendChild(bar);
+let pend=0,lastBtn=null,lastAt=0;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.closest('#md')){lastAt=Date.now();return}lastBtn=b;lastAt=Date.now()},true);
+const raw=window.api;
+window.api=async function(a,d){pend++;document.body.classList.add('wait');const b=(lastBtn&&Date.now()-lastAt<8000&&document.contains(lastBtn))?lastBtn:null;if(b)b.classList.add('spin');
+  try{return await raw(a,d)}finally{pend--;if(b)b.classList.remove('spin');if(!pend)document.body.classList.remove('wait')}}})();
+
+/* ---- confirmer un paiement à la main : code reçu par e-mail obligatoire ---- */
+function askCode(title,sub){return new Promise(r=>{const m=document.getElementById('md');m.innerHTML=`<div class="ov"><div class="mdl" role="dialog" aria-modal="true"><p><b>${esc(title)}</b></p><p class=mut>${esc(sub)}</p><input id="cdin" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 chiffres" style="font-size:1.5rem;text-align:center;letter-spacing:.25em"><div class="row"><button class="g" id="cdn">Annuler</button><button class="b" id="cdy">Valider</button></div></div></div>`;
+  const i=q('#cdin');setTimeout(()=>i.focus(),60);const fin=v=>{m.innerHTML='';r(v)};q('#cdy').onclick=()=>{const v=i.value.trim();if(!/^\d{6}$/.test(v)){toast('Entrez les 6 chiffres du code.');return}fin(v)};q('#cdn').onclick=()=>fin(null);i.onkeydown=e=>{if(e.key==='Enter')q('#cdy').click()}})}
+async function confirmPay(ref){let info;try{info=await api('adminConfirmStart',{id:ref})}catch(e){toast(e.message);return}
+  toast('Code envoyé à votre e-mail.',true);
+  const code=await askCode('Confirmer '+F(info.amount)+' de '+(info.name||'ce client')+' (cases '+info.cases+') ?','Entrez le code à 6 chiffres reçu par e-mail. Ne le validez que si l’argent est bien arrivé sur votre compte.');
+  if(!code)return;try{await api('adminConfirm',{id:ref,code});toast('Paiement confirmé : cases signées.',true);await refresh()}catch(e){toast(e.message)}}
+window.act=async function(op,id,qn){if(op==='adminConfirm')return confirmPay(id);if(qn&&!(await ask(qn)))return;try{await api(op,{id});await refresh()}catch(e){toast(e.message)}};
+
+/* ---- fiche client et liste : présentation propre ---- */
+const CS={pending:['À démarrer','pw'],active:['En cours','ok'],completed:['Terminée','ok'],abandoned:['Abandonnée',''],cancelled:['Annulée','']};
+const PS={confirmed:['Confirmé','ok'],pending:['En attente','pw'],rejected:['Rejeté','bad'],duplicate:['Doublon','pw'],cancelled:['Annulé',''],refunded:['Remboursé','']};
+const WS={requested:['À verser','pw'],paid:['Versé','ok'],done:['Versé','ok'],rejected:['Refusé','bad']};
+const pl=(m,k)=>{const x=m[k]||[k||'—',''];return `<span class="pill ${x[1]}">${esc(x[0])}</span>`};
+const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const idp=v=>v.verified?'<span class="pill ok">🛡 Identité vérifiée</span>':v.status==='pending'?'<span class="pill pw">Identité en examen</span>':v.status==='rejected'?'<span class="pill bad">Identité refusée</span>':'<span class="pill">Identité non vérifiée</span>';
+const DOC={cni:'Carte nationale',passport:'Passeport',permis:'Permis de conduire'};
+window.cliH=function(){if(CD)return cdH(CD);const c=CL;return `<h2>Clients</h2><div class=srch><input id=cq value="${esc(CQ)}" placeholder="Nom, téléphone, e-mail ou code" onkeydown="if(event.key==='Enter')cliSearch()"><button class=b onclick="cliSearch()">OK</button></div>
+<p class=mut>${c.found} client(s)${CQ?' trouvé(s)':''} sur ${c.total}${c.found>40?' · 40 premiers affichés : précisez la recherche':''}</p>
+${c.users.map(u=>`<div class="box lr" onclick="openClient(${u.id})"><div class="av2 s">${esc(ini(u.name))}</div><div class=t><b>${esc(u.name)}</b><span class=mut>${esc(u.phone)} · inscrit le ${esc(dt(u.created))}</span></div>${u.status==='blocked'||u.flags?`<div class=pills style="margin:0;flex:none">${u.status==='blocked'?'<span class="pill bad">Suspendu</span>':''}${u.flags?`<span class="pill ${lv(u.level)}">${u.flags} signal${u.flags>1?'aux':''}</span>`:''}</div>`:''}</div>`).join('')||'<p class=mut>Aucun client.</p>'}`};
+window.cdH=function(d){const u=d.user,v=d.idv||{},sh=d.shop;
+  return `<a href=# onclick="CD=null;render();return false">← Retour à la liste</a>
+<div class="box"><div class=pf><div class=av2>${esc(ini(u.name))}</div><div style="min-width:0"><h2>${esc(u.name)}</h2><span class=mut>+${esc(u.phone)}</span><div class=pills>${u.status==='blocked'?'<span class="pill bad">Suspendu</span>':'<span class="pill ok">Actif</span>'}${idp(v)}${sh?`<span class="pill">🏪 ${esc(sh.name)}</span>`:''}</div></div></div>${u.status==='blocked'?`<p class=err style="margin:10px 0 0"><b>Raison :</b> ${esc(u.blockedReason)}</p>`:''}
+<div class=row style="margin-top:12px">${u.status==='blocked'?`<button class=b onclick="unblk(${u.id})">Réactiver</button>`:`<button class=g onclick="blk(${u.id})">Suspendre</button>`}<button class=g onclick="lgo(${u.id})">Déconnecter</button></div></div>
+<div class=sec2>Coordonnées</div><div class=box><div class=kv><i>Téléphone</i><span>+${esc(u.phone)}</span><i>E-mail</i><span>${esc(u.email||'—')}</span><i>Pays</i><span>${esc(u.country||'—')}</span><i>Naissance</i><span>${esc(u.birth||'non renseignée')} <a href=# onclick="fixBirth(${u.id});return false">corriger</a></span><i>Inscrit le</i><span>${esc(dt(u.created))}</span></div></div>
+<div class=sec2>Identité</div><div class=box>${v.verified||v.name?`<div class=kv><i>Statut</i><span>${idp(v)}</span><i>Nom sur la pièce</i><span>${esc(v.name||'—')}</span><i>Naissance (pièce)</i><span>${esc(v.birth||'—')}</span><i>Pièce</i><span>${esc(DOC[v.doc]||'—')}</span></div>`:`<p class=mut style="margin:0">${idp(v)} · aucune pièce validée.</p>`}</div>
+${d.flags.length?`<div class=sec2>Signaux d’abus</div><div class=box>${flagsH(d.flags)}</div>`:''}
+<div class=sec2>Compte et sécurité</div><div class=box><div class=kv><i>Code parrain</i><span>${esc(u.refCode)}${u.referredBy?' · parrainé par '+esc(u.referredBy):''}</span><i>Bonus</i><span>${F(u.bonus)}</span><i>Code PIN</i><span>${u.hasPin?'oui':'non'}</span><i>Authenticator</i><span>${u.totpOn?'oui':'non'}</span>${u.secAt?`<i>Dernier changement</i><span>${esc(dt(u.secAt))}</span>`:''}<i>Empreinte réseau</i><span>${esc(u.connexion||'—')}</span></div></div>
+<div class=sec2>Cartes de tontine (${d.cards.length})</div>${d.cards.map(c=>{const pc=Math.round(100*c.signed/Math.max(1,c.days));return `<div class=box><div class=sc><b>${esc(c.label)}</b>${pl(CS,c.status)}</div><div class=pgb><i style="width:${pc}%"></i></div><span class=mut>${F(c.daily)}/jour · ${c.signed}/${c.days} cases signées${c.late?` · <b class=err>${c.late} manquée(s)</b>`:''}</span></div>`}).join('')||'<p class=mut>Aucune carte.</p>'}
+<div class=sec2>Paiements récents</div>${d.pays.map(p=>`<div class=box><div class=sc><b>${F(p.amount)}</b>${pl(PS,p.status)}</div><span class=mut>${p.n} case(s) · ${esc(dt(p.created))}<br>${esc(p.ref)}${p.op||p.ph?' · '+esc(p.op||'')+' '+esc(p.ph||''):''}</span></div>`).join('')||'<p class=mut>Aucun paiement.</p>'}
+<div class=sec2>Retraits</div>${d.wds.map(w=>`<div class=box><div class=sc><b>${F(w.net)}</b>${pl(WS,w.status)}</div><span class=mut>${w.kind==='early'?'<b class=err>urgence</b> · ':''}${w.bonus?`dont bonus ${F(w.bonus)} · `:''}${esc(dt(w.created))} · vers ${esc(w.number)}</span></div>`).join('')||'<p class=mut>Aucun retrait.</p>'}
+<div class=sec2>Filleuls (${d.kids.length})</div>${d.kids.map(k=>`<div class=box><div class=sc><b>${esc(k.name)}</b><span class="pill ${k.active?'ok':''}">${k.active?'Actif':'Pas encore actif'}</span></div><span class=mut>${esc(k.phone)}</span></div>`).join('')||'<p class=mut>Aucun filleul.</p>'}
+<details class="box jr"><summary>Journal du compte (${d.log.length})</summary>${d.log.map(l=>`<div class=mut>${esc(dt(l.at))} · ${esc(l.action)} · ${esc(l.detail||'')}</div>`).join('')||'<p class=mut>Rien.</p>'}</details>`};
+
 /* ---- reprise de session au chargement ---- */
 if(ATK){refresh().catch(()=>{setAtk('');render()})}else render();
 })();
