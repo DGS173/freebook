@@ -169,7 +169,7 @@ async function openInbox(){if(needLogin())return;await boot();
 .gvtip{margin:6px 0;padding:0;list-style:none;font-size:.88rem}.gvtip li{padding:3px 0 3px 24px;position:relative}.gvtip li:before{content:"✔";position:absolute;left:0;color:var(--go,#1f9d63);font-weight:800}.gvtip li.no:before{content:"✖";color:#c0392b}
 .gvtl{border-left:3px solid var(--gl);margin:10px 0 4px 8px;padding-left:14px}.gvtl div{position:relative;padding:6px 0;font-size:.92rem}.gvtl div:before{content:"";position:absolute;left:-21px;top:11px;width:11px;height:11px;border-radius:50%;background:var(--gl)}.gvtl div.ok:before{background:var(--go,#1f9d63)}.gvtl div.on:before{background:#f0b52f}.gvsm{display:flex;gap:10px;align-items:center;margin:8px 0}.gvsm img{width:74px;height:54px;object-fit:cover;border-radius:8px;background:#000}
 .gvrow{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.92rem}.gvrow span{color:var(--gm)}.gvspin{display:inline-block;width:18px;height:18px;border:3px solid var(--gl);border-top-color:var(--gp);border-radius:50%;animation:gvr .8s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes gvr{to{transform:rotate(360deg)}}`;document.head.appendChild(st)})();
-const ID_DOCS={cni:{i:'🪪',n:'Carte nationale d’identité',s:'Recto et verso',back:1},passport:{i:'📘',n:'Passeport',s:'Page avec votre photo',back:0},permis:{i:'🚗',n:'Permis de conduire',s:'Recto et verso',back:1}};
+const ID_DOCS={cip:{i:'🪪',n:'CIP · Certificat d’identité personnelle',s:'Bénin · une seule face, pas de verso',back:0},cni:{i:'🪪',n:'Carte nationale d’identité',s:'Recto et verso',back:1},passport:{i:'📘',n:'Passeport',s:'Page avec votre photo',back:0},permis:{i:'🚗',n:'Permis de conduire',s:'Recto et verso',back:1}};
 /* netteté (variance du laplacien) et luminosité d'une image du flux vidéo */
 function camMetrics(src,w,h){const c=document.createElement('canvas'),W=320,H=Math.round(320*h/w);c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,W,H);const d=x.getImageData(Math.round(W*.1),Math.round(H*.1),Math.round(W*.8),Math.round(H*.8)),n=d.width,m=d.height,g=new Float32Array(n*m);let lum=0;for(let i=0;i<n*m;i++){const v=.299*d.data[i*4]+.587*d.data[i*4+1]+.114*d.data[i*4+2];g[i]=v;lum+=v}lum/=n*m;let s=0,s2=0,k=0;for(let y=1;y<m-1;y++)for(let xx=1;xx<n-1;xx++){const i=y*n+xx,l=4*g[i]-g[i-1]-g[i+1]-g[i-n]-g[i+n];s+=l;s2+=l*l;k++}return{sharp:s2/k-(s/k)*(s/k),lum}}
 window.camMetrics=camMetrics;
@@ -190,7 +190,7 @@ async function openId(){if(needLogin())return;
   const bar=n=>`<div class="gvst">${STEPS.map((t,i)=>`<i data-n="${i+1}" class="${i<n?'ok':i===n?'on':''}">${t}</i>`).join('')}</div>`;
   const nav=()=>`<button class="gvbtn g" id="idb">← Retour</button>`;
   const ddate=v=>v?v.split('-').reverse().join('/'):'';
-  const scanCall=(side,img)=>gapi('idScan',{side,image:img});
+  const scanCall=(side,img)=>gapi('idScan',{side,image:img,doc:S.doc});
   /* --- étape 0 : choix de la pièce --- */
   function r0(){c.innerHTML=`${bar(0)}${s.status==='rejected'?`<div class="gvx d"><b>Dossier précédent refusé</b><div class="gvm">${esc(s.note||'Photos illisibles : recommencez.')}</div></div>`:''}
 <h2 style="margin:0 0 4px">Quelle pièce voulez-vous scanner ?</h2><p class="gvm" style="margin:0 0 6px">Scannez-la avec la caméra : votre nom et votre date de naissance sont lus automatiquement. La pièce doit être <b>valide</b> (non expirée), <b>originale</b> et bien lisible.</p>
@@ -199,7 +199,7 @@ ${Object.keys(ID_DOCS).map(k=>`<button type="button" class="gvdoc ${S.doc===k?'o
     c.querySelectorAll('.gvdoc').forEach(b=>b.onclick=()=>{S.doc=b.dataset.k;r0()});
     q('#idnx',c).onclick=()=>{if(!S.doc)return say('Choisissez le type de pièce.','bad');S.front='';S.back='';S.info=null;S.step=1;rScan('front')}}
   /* --- étape 1 : scan recto / verso --- */
-  function rScan(side){const dd=ID_DOCS[S.doc],lab=side==='front'?(dd.back?'le recto (côté photo)':'la page avec votre photo'):'le verso';
+  function rScan(side){const dd=ID_DOCS[S.doc],lab=side==='front'?(dd.back?'le recto (côté photo)':S.doc==='cip'?'votre CIP (le côté avec votre photo)':'la page avec votre photo'):'le verso';
     c.innerHTML=`${bar(1)}<h2 style="margin:0 0 4px">Scannez ${lab}</h2><div class="gvcam d" id="cm"><video id="cv" autoplay playsinline muted></video><div class="frm" id="cf"></div><div class="hint" id="ch">Ouverture de la caméra…</div></div>
 <button class="gvbtn" id="cs" style="display:none">📸 Prendre la photo</button><button class="gvbtn g" id="cg">🖼️ Utiliser une photo de la galerie</button>
 <ul class="gvtip"><li>Posez la pièce à plat sur un fond uni</li><li>Les 4 coins visibles, texte net, sans reflet</li><li class="no">Pas d’écran, de photocopie ni de photo coupée</li></ul>${nav()}`;
@@ -216,7 +216,7 @@ ${Object.keys(ID_DOCS).map(k=>`<button type="button" class="gvdoc ${S.doc===k?'o
     c.innerHTML=`${bar(1)}<div class="gvcam d"><img class="snap" src="${img}" alt=""></div><div class="gvx"><span class="gvspin"></span><b>Analyse de la pièce…</b><div class="gvm">Lecture du texte, contrôle de la netteté et de la validité. Quelques secondes.</div></div>`;
     let r;try{r=await scanCall(side,img)}catch(e){r={accepted:false,reason:e.message}}
     if(!r.accepted){c.innerHTML=`${bar(1)}<div class="gvcam d"><img class="snap" src="${img}" alt=""></div><div class="gvx d"><b>❌ Pièce refusée</b><p style="margin:6px 0 0">${esc(r.reason||'Photo non valide.')}</p></div><button class="gvbtn" id="rt">Reprendre la photo</button>${nav()}`;q('#rt',c).onclick=()=>rScan(side);q('#idb',c).onclick=()=>{if(side==='back'){S.step=1;rScan('front')}else{S.step=0;r0()}};return}
-    if(side==='front'){S.front=img;S.info=r;if(r.doc&&ID_DOCS[r.doc])S.doc=r.doc;S.manual=!!r.manual||!r.name||!r.birth}else{S.back=img}
+    if(side==='front'){S.front=img;S.info=r;if(r.doc&&ID_DOCS[r.doc]&&!(S.doc==='cip'&&r.doc==='cni'))S.doc=r.doc;S.manual=!!r.manual||!r.name||!r.birth}else{S.back=img}
     const d2=ID_DOCS[S.doc];
     if(side==='front'){
       c.innerHTML=`${bar(1)}<div class="gvcam d"><img class="snap" src="${img}" alt=""></div><div class="gvx ok"><b>✅ Pièce lue avec succès</b>${S.manual?`<p class="gvm" style="margin:6px 0">La lecture automatique est limitée : complétez ces informations comme sur la pièce.</p><span class="gvl">Nom et prénom</span><input id="mn" value="${esc(r.name||'')}" maxlength="80"><span class="gvl">Date de naissance</span><input id="mb" type="date" value="${esc(r.birth||'')}">`:`<div class="gvrow" style="margin-top:8px"><span>Nom</span><b>${esc(r.name)}</b><span>Né(e) le</span><b>${esc(ddate(r.birth))}</b>${r.expiry?`<span>Valable jusqu’au</span><b>${esc(ddate(r.expiry))}</b>`:''}</div><p class="gvm" style="margin:8px 0 0">Ces informations sont enregistrées automatiquement : vous n’avez rien à écrire.</p>`}</div><button class="gvbtn" id="idnx">${d2.back?'Continuer : scanner le verso':'Continuer : le selfie'}</button><button class="gvbtn g" id="rt">Reprendre la photo</button>`;
@@ -269,7 +269,7 @@ ${Object.keys(ID_DOCS).map(k=>`<button type="button" class="gvdoc ${S.doc===k?'o
   function rReview(){camStop();S.step=3;const dd=ID_DOCS[S.doc],nm=S.manual?S.name:(S.info&&S.info.name),bd=S.manual?S.birth:(S.info&&S.info.birth),sm=(d,l)=>`<div class="gvsm"><img src="${d}" alt=""><div style="flex:1"><b>${l}</b></div></div>`;
     c.innerHTML=`${bar(3)}<h2 style="margin:0 0 4px">Tout est prêt</h2>
 <div class="gvx ok"><div class="gvrow"><span>Nom</span><b>${esc(nm||'')}</b><span>Né(e) le</span><b>${esc(ddate(bd))}</b><span>Pièce</span><b>${esc(dd.n)}</b>${S.info&&S.info.expiry?`<span>Valable jusqu’au</span><b>${esc(ddate(S.info.expiry))}</b>`:''}</div></div>
-${sm(S.front,dd.back?'Pièce · recto':'Pièce · page photo')}${S.back?sm(S.back,'Pièce · verso'):''}${sm(S.selfie,'Selfie'+(S.turns.length?' · contrôle de vivacité réussi':''))}
+${sm(S.front,dd.back?'Pièce · recto':S.doc==='cip'?'CIP · face photo':'Pièce · page photo')}${S.back?sm(S.back,'Pièce · verso'):''}${sm(S.selfie,'Selfie'+(S.turns.length?' · contrôle de vivacité réussi':''))}
 <div class="gvx" style="font-size:.86rem">🔒 Vos photos sont vues uniquement par l’équipe de vérification GANCHEHO, jamais par le public ni par les vendeurs. Si le dossier est refusé, elles sont supprimées.</div>
 <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ic" style="width:auto;margin-top:5px"><span class="gvm">Je confirme que ces documents sont les miens. J’accepte que GANCHEHO les utilise pour vérifier mon identité.</span></label>
 <button class="gvbtn" id="isd">Envoyer mon dossier</button><button class="gvbtn g" id="rs">Recommencer le scan</button>`;
