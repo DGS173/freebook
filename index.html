@@ -280,7 +280,8 @@ const coBy=n=>CO.find(c=>c[0]===n)||CO[0];
 const coSel=sel=>{const c=coBy(sel);return `<button type="button" class="cob" id="cob" onclick="openCo()" aria-label="Choisir le pays"><span class="fl">${flag(c[2])}</span> +${c[1]} ▾</button><input type="hidden" id="co" value="${esc(c[0])}">`};
 function coList(q){q=q.toLowerCase();return CO.map((c,i)=>[c,i]).filter(x=>x[0][0].toLowerCase().includes(q)||x[0][1].includes(q)).map(x=>`<button type="button" class="coi" onclick="setCo(${x[1]})"><span class="fl">${flag(x[0][2])}</span><span style="flex:1;text-align:left">${esc(x[0][0])}</span><b>+${x[0][1]}</b></button>`).join('')||'<p class="mut">Aucun pays trouvé.</p>'}
 function openCo(){$('#md').innerHTML=`<div class="ov"><div class="mdl" role="dialog" aria-modal="true" style="max-height:80vh;display:flex;flex-direction:column"><h2>Choisissez votre pays</h2><input id="cs" placeholder="Rechercher un pays" oninput="$('#cl').innerHTML=coList(this.value)" autocomplete="off"><div id="cl" style="overflow:auto;margin:6px 0">${coList('')}</div><button class="g" onclick="$('#md').innerHTML=''">Fermer</button></div></div>`}
-function setCo(i){const c=CO[i];S.co=c[0];$('#co').value=c[0];$('#cob').innerHTML=`<span class="fl">${flag(c[2])}</span> +${c[1]} ▾`;$('#md').innerHTML=''}
+function setCo(i){const c=CO[i];S.co=c[0];$('#co').value=c[0];$('#cob').innerHTML=`<span class="fl">${flag(c[2])}</span> +${c[1]} ▾`;$('#md').innerHTML='';
+  if(S.v==='wd'){const f=wdFields();f.country=c[0];S.wf=f;if(!netsFor(c[0]).some(n=>n[0]===S.wnet))S.wnet='';f.network=S.wnet||'';render(true)}}
 const pwChecks=p=>[p.length>=6&&p.length<=12,/[A-Z]/.test(p),/\d/.test(p),/[^A-Za-z0-9]/.test(p)];
 const pwList=()=>`<div class="pwl" id="pwl"><span>6 à 12 caractères</span><span>1 majuscule</span><span>1 chiffre</span><span>1 symbole (@ # * € &)</span></div>`;
 function pwLive(v){const ok=pwChecks(v||'');[...$('#pwl').children].forEach((e,i)=>e.className=ok[i]?'ok':'')}
@@ -422,7 +423,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.4 · 22/12/2026';
+const APP_VERSION='2.5 · 22/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -884,7 +885,7 @@ function openNotif(){S.unr=new Set((S.me.notes||[]).filter(n=>!n.seen).map(n=>n.
   localStorage.setItem('tgseen',new Date().toISOString());localStorage.setItem('tgfs',greets().map(g=>g.id).join(','));go('notif')}
 function notifH(){const td=todo();
 const nts=(S.me.notes||[]);
-return `${head('Notifications',"tab('wallet')")}${nts.length?'<h2>Messages</h2>'+nts.map(n=>`<div class="box ev${S.unr&&S.unr.has(n.id)?' unr':''}"><span class="dot ${n.kind==='pay'||n.kind==='wd'?'ok':''}"></span><div><b>${esc(n.title)}</b><div>${esc(n.body)}</div><div class="mut">${dtm(n.t)}</div></div></div>`).join(''):''}${rems().length?'<h2>Rappels</h2>'+remList(rems()):'<p class="mut">Aucun rappel : vous êtes à jour.</p>'}<h2>Activité</h2>
+return `${head('Notifications',"tab('wallet')")}${nts.length?'<h2>Messages</h2>'+nts.map(n=>`<div class="box ev${S.unr&&S.unr.has(n.id)?' unr':''}"${n.url?` role="button" tabindex="0" style="cursor:pointer" data-u="${esc(n.url)}" onclick="location.href=this.dataset.u"`:''}><span class="dot ${n.kind==='pay'||n.kind==='wd'?'ok':''}"></span><div><b>${esc(n.title)}</b><div>${esc(n.body)}</div>${n.url?'<div style="color:var(--pri);font-weight:600">Ouvrir la conversation ›</div>':''}<div class="mut">${dtm(n.t)}</div></div></div>`).join(''):''}${rems().length?'<h2>Rappels</h2>'+remList(rems()):'<p class="mut">Aucun rappel : vous êtes à jour.</p>'}<h2>Activité</h2>
 ${evList(S.me.events.slice(0,30))}`}
 
 /* ---- Installation de l'application sur le téléphone ---- */
@@ -1085,25 +1086,30 @@ async function waitPaid(ref){S.v='main';S.tab='cards';await load();toast('Vérif
 /* ---- Retrait : code e-mail + PIN / Authenticator / empreinte ---- */
 function wdH(){const c=card(),u=S.me.user,f=S.wf||{};return `${head('Retrait',`go('card',{cid:${c.id}})`)}<div class="box">
 ${c.early?`<p><b>Retrait d’urgence</b> : la carte sera clôturée avec ${c.paid.length}/${c.days} cases signées.</p>`:'<p>La carte sera clôturée après le retrait.</p>'}${wdSum(c)}${u.bonus>=500?`<label class="chk"><input type="checkbox" id="wb" ${f.bonus===false?'':'checked'} onchange="tgB()"><span>Ajouter mon bonus de parrainage de <b>${F(u.bonus)}</b> à ce retrait.<br><b id="wbt">Total à recevoir : ${F(c.net+(f.bonus===false?0:u.bonus))}</b></span></label>`:''}
-<input id="wn" value="${esc(f.name||u.name)}" placeholder="Nom du bénéficiaire (comme sur le compte)"><input id="wc" value="${esc(f.country||u.country||'')}" placeholder="Pays (ex. Bénin)">
-<label class="l">Réseau Mobile Money</label><div class="nets">${NETS.map(n=>`<button type="button" class="${S.wnet===n[0]?'on':''}" onclick="pickNet('${n[0]}')">${n[1]?`<img src="${n[1]}" alt="" onerror="this.remove()">`:''}<span>${n[0]}</span></button>`).join('')}</div>
-${S.wnet==='Autre'?`<input id="wk" value="${esc(f.networkOther||'')}" placeholder="Nom du réseau">`:''}<input id="wm" type="tel" value="${esc(f.number||'')}" placeholder="Numéro Mobile Money avec indicatif">
+<input id="wn" value="${esc(f.name||u.name)}" placeholder="Nom du bénéficiaire (comme sur le compte)"><label class="l" for="wm">Pays et numéro Mobile Money</label><div class="phone">${coSel(wdCo(f))}<input id="wm" type="tel" inputmode="tel" value="${esc(f.number||'')}" placeholder="Ex. : 01 97 00 00 00" autocomplete="off" oninput="wdNumInput()"></div><p class="mut" id="wfull" style="margin:2px 0 8px">${wdFull(wdCo(f),f.number)?'Numéro complet : <b>'+wdFull(wdCo(f),f.number)+'</b>':'Choisissez le pays, puis saisissez le numéro sans l’indicatif.'}</p>
+<label class="l">Réseau Mobile Money</label><div class="nets">${netsFor(wdCo(f)).map(n=>`<button type="button" class="${S.wnet===n[0]?'on':''}" onclick="pickNet('${n[0]}')">${n[1]?`<img src="${n[1]}" alt="" onerror="this.remove()">`:''}<span>${n[0]}</span></button>`).join('')}</div>
+${S.wnet==='Autre'?`<input id="wk" value="${esc(f.networkOther||'')}" placeholder="Nom du réseau">`:''}
 ${u.hasPin?`<input id="wp" type="password" inputmode="numeric" maxlength="4" value="${esc(f.pin||'')}" placeholder="Votre code PIN (4 chiffres)" autocomplete="off">`:''}
 ${u.totpOn?`<input id="wg" inputmode="numeric" maxlength="6" value="${esc(f.otp||'')}" placeholder="Code Google Authenticator" autocomplete="off">`:''}
 ${S.wdSent?`<p>Un code de confirmation a été envoyé à <b>${esc(S.sentTo)}</b>.</p><input id="wcode" inputmode="numeric" maxlength="6" placeholder="Code reçu par e-mail" autocomplete="one-time-code">
 <button class="b" onclick="B(this,wd)">Confirmer le retrait</button><button class="g" onclick="B(this,wdSend)">Renvoyer le code</button>`:
 `<p class="mut">Pour confirmer, un code sera envoyé à votre e-mail. Votre demande est ensuite transmise à l’administration, qui vérifie les informations avant d’envoyer l’argent.</p><button class="b" onclick="B(this,wdSend)">Recevoir le code par e-mail</button>`}</div>`}
-const NETS=[['MTN MoMo','net-momo.png'],['Moov Money','net-moov.png'],['Celtiis Cash','net-celtiis.png'],['Autre','']];
+const NETA={'MTN MoMo':['MTN MoMo','net-momo.png'],'Moov Money':['Moov Money','net-moov.png'],'Celtiis Cash':['Celtiis Cash','net-celtiis.png'],'T-Money':['T-Money',''],'Orange Money':['Orange Money',''],'Wave':['Wave',''],'Autre':['Autre','']};
+const netsFor=c=>(c==='Bénin'?['MTN MoMo','Moov Money','Celtiis Cash','Autre']:c==='Togo'?['Moov Money','T-Money','Autre']:['MTN MoMo','Moov Money','Orange Money','Wave','Autre']).map(k=>NETA[k]);
+const wdCo=f=>(f&&f.country)||(S.me&&S.me.user&&S.me.user.country)||'Bénin';
+function wdFull(co,loc){let g=digits(loc);if(!g)return '';const d=dial(co);if(g.startsWith(d)&&g.length>=d.length+8)return '+'+g;return '+'+d+g}
+function wdNumInput(){const f=wdFields(),e=$('#wfull');if(e){const x=wdFull(f.country,f.number);e.innerHTML=x?'Numéro complet : <b>'+x+'</b>':'Choisissez le pays, puis saisissez le numéro sans l’indicatif.'}}
 function pickNet(n){S.wf=wdFields();S.wnet=n;S.wf.network=n==='Autre'?'':n;render(true)}
-const wdFields=()=>({name:val('wn'),country:val('wc'),network:S.wnet==='Autre'?(val('wk')||''):(S.wnet||''),networkOther:val('wk')||'',number:val('wm'),pin:val('wp'),otp:val('wg'),bonus:$('#wb')?$('#wb').checked:undefined});
+const wdFields=()=>({name:val('wn'),country:val('co')||(S.wf&&S.wf.country)||'Bénin',network:S.wnet==='Autre'?(val('wk')||''):(S.wnet||''),networkOther:val('wk')||'',number:val('wm'),pin:val('wp'),otp:val('wg'),bonus:$('#wb')?$('#wb').checked:undefined});
 function tgB(){const c=card(),on=$('#wb').checked;$('#wbt').textContent='Total à recevoir : '+F(c.net+(on?S.me.user.bonus:0))}
 async function wdSend(){const f=wdFields();S.wf=f;
   if(!String(f.network||'').trim()){toast('Choisissez votre réseau : MTN, Moov ou Celtiis.','bad');return}
   if(['name','country','number'].some(k=>!String(f[k]||'').trim())){toast('Remplissez tous les champs du retrait.','bad');return}
+  if(digits(f.number).length<8){toast('Numéro Mobile Money trop court.','bad');return}
   const j=await api('withdrawCode',{cardId:S.cid});S.sentTo=j.sentTo;S.wdSent=true;render();toast('Code envoyé par e-mail.','ok')}
 async function wd(){const f=wdFields();S.wf=f;
   if(bioOn()){try{await bioCheck()}catch(e){toast('Vérification par empreinte refusée.','bad');return}}
-  const j=await api('withdraw',{cardId:S.cid,name:f.name,country:f.country,network:f.network,number:f.number,pin:f.pin,otp:f.otp,withBonus:S.me.user.bonus>=500&&f.bonus!==false,code:val('wcode')});
+  const j=await api('withdraw',{cardId:S.cid,name:f.name,country:f.country,network:f.network,number:wdFull(f.country,f.number),pin:f.pin,otp:f.otp,withBonus:S.me.user.bonus>=500&&f.bonus!==false,code:val('wcode')});
   S.wdSent=false;S.wf=null;await load();tab('wds');
   dlg('Demande envoyée',F(j.net)+' seront transférés après vérification par l’administration.','OK')}
 

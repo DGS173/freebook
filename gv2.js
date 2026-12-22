@@ -397,6 +397,8 @@ window.nav=function(t){const a=(k,h,i,l,fn)=>`<a href="${h}" class="${t===k?'on'
 const routeOrig=window.route;
 window.removeEventListener('popstate',routeOrig);
 window.route=async function(){const p=new URLSearchParams(location.search);
+  if(p.get('chat')){const th=p.get('chat'),wn=p.get('w')||'Messages';p.delete('chat');p.delete('w');const rest=p.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:''));
+    await window.route();if(!needLogin()){await boot();openChat(th,wn)}return}
   if(p.get('boost'))return pageBoost(p.get('boost'));
   if(p.get('v')==='orders')return pageOrders();
   if(p.get('v')==='me')return pageMe();
@@ -510,7 +512,7 @@ async function pageMe(){document.title='Mon compte · Market GANCHEHO';
   const row=(i,t,sub,fn)=>`<button class="bx" style="display:flex;width:100%;text-align:left;gap:12px;align-items:center;border:0;font:inherit;color:inherit;cursor:pointer" onclick="${fn}"><span style="font-size:1.5rem">${i}</span><span style="flex:1"><b>${t}</b><br><span class="mut">${sub}</span></span><span>›</span></button>`;
   const vf=u&&u.verified;
   $('#mm').innerHTML=`<div class="bx" style="margin-top:14px"><b style="font-size:1.1rem">${esc(u?u.name:'')}</b> ${vf?'<span class="gvsh">🛡 Compte vérifié</span>':''}<div class="mut">${esc(u?u.phone:'')}</div></div>
-${row('🧾','Mes achats','Suivi, téléchargements, livraison',"go('v=orders')")}${row('💬','Mes messages','Vendeurs, clients et livreurs',"GV.inbox()")}
+${u&&u.shop?row('💰','Mon solde vendeur','Disponible, en attente, retraits',"S.stab='wal';go('v=sell')"):''}${row('🧾','Mes achats','Suivi, téléchargements, livraison',"go('v=orders')")}${row('💬','Mes messages','Vendeurs, clients et livreurs',"GV.inbox()")}
 ${row(vf?'🛡️':'🪪',vf?'Compte vérifié':'Vérifier mon identité',vf?'Retraits et boost débloqués':'Pour retirer l’argent de vos ventes et booster',"GV.id()")}
 ${row('🆘','Aide et réclamations','Assistant, réclamation, réponses de l’équipe',"GV.help()")}
 ${CFG&&CFG.cfg&&CFG.cfg.delivery?row('🛵',u&&u.rider==='approved'?'Espace livreur':'Devenir livreur','Livrez des colis et gagnez de l’argent',"GV.rider()"):''}
@@ -534,11 +536,16 @@ function tabsHtml(tab){const late=ME.orders.filter(o=>o.status==='ready'||o.stat
 function decorate(full){const tab=S.stab,fl=document.querySelector('#sl .flt'),hd=document.querySelector('#sl .bx');
   if(full){const s=ME.shop,url=pageUrl('b='+s.slug);const h=$('#gvh');h.innerHTML=`<div class="bx" style="margin-top:14px"><div class="row" style="align-items:center"><div style="flex:3"><b style="font-size:1.1rem">${esc(s.name)}</b> ${ME.uverified?'<span class="gvsh">🛡 Compte vérifié</span>':''}<div class="mut">${s.status==='blocked'?'<span class="st d">Suspendue</span>':'<span class="st ok">En ligne</span>'} ${s.online?'· paiement en ligne activé':''}</div></div><button class="g sm" style="flex:1" onclick="shopForm()">Réglages</button></div>
 <div class="row"><a class="b" style="margin:8px 0 0;padding:10px" href="?b=${esc(s.slug)}" onclick="go('b=${esc(s.slug)}');return false">Voir ma boutique</a><button class="g" style="margin:8px 0 0;padding:10px" onclick="shareMine()">Partager le lien</button></div></div>${verifyBanner()}`;
-    $('#gvt').innerHTML=tabsHtml(tab);$('#gvt').style.flexWrap='wrap';return}
+    $('#gvt').innerHTML=tabsHtml(tab);$('#gvt').style.flexWrap='wrap';if(tab!=='wal')balChip();return}
   if(fl){fl.innerHTML=tabsHtml(tab);fl.style.flexWrap='wrap'}
+  if(tab!=='wal')balChip();
   if(hd&&!document.getElementById('gvv')){hd.insertAdjacentHTML('afterend',`<div id="gvv">${verifyBanner()}</div>`);const b=hd.querySelector('b');if(b&&ME.uverified&&!hd.querySelector('.gvsh'))b.insertAdjacentHTML('afterend',' <span class="gvsh">🛡 Compte vérifié</span>')}}
 function verifyBanner(){return ME.uverified?'':`<div class="note"><b>🪪 Vérifiez votre identité</b><div class="mut">Pour retirer l’argent de vos ventes et booster vos annonces. ${ME.idStatus==='pending'?'Votre dossier est en cours d’examen.':''}</div>${ME.idStatus==='pending'?'':'<button class="g sm" onclick="GV.id()">Vérifier mon identité</button>'}</div>`}
 
+/* Solde toujours visible en haut de l'espace vendeur */
+async function balChip(){try{if(document.getElementById('gvbal'))return;const w=await gapi('mkWallet',{},true),a=document.getElementById('gvh')||document.querySelector('#sl .bx');if(!a||document.getElementById('gvbal'))return;
+  const h=`<button class="bx" id="gvbal" onclick="dash('wal')" style="display:flex;width:100%;text-align:left;gap:12px;align-items:center;border:0;font:inherit;color:inherit;cursor:pointer;margin-top:10px"><span style="font-size:1.5rem">💰</span><span style="flex:1"><span class="mut">Mon solde disponible</span><br><b style="font-size:1.3rem">${fF(w.available)}</b>${w.releasing||w.held?`<br><span class="mut">${w.releasing?fF(w.releasing)+' bientôt libérés':''}${w.releasing&&w.held?' · ':''}${w.held?fF(w.held)+' en attente de livraison':''}</span>`:''}</span><span class="g sm" style="padding:8px 12px">Retirer ›</span></button>`;
+  if(a.id==='gvh')a.insertAdjacentHTML('beforeend',h);else a.insertAdjacentHTML('afterend',h)}catch(e){}}
 /* Solde */
 async function walletTab(el){const w=await gapi('mkWallet',{},true);
   el.innerHTML=`<div class="gvgrid" style="margin-top:12px"><div class="gvk big" style="grid-column:1/3"><span>Disponible pour retrait</span><b style="font-size:1.7rem">${fF(w.available)}</b></div>

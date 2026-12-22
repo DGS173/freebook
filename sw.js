@@ -1,7 +1,7 @@
 /* GANCHEHO : service worker.
    À CHAQUE nouvelle version de l'application, changez le numéro ci-dessous (v1.6 -> v1.7...) :
    les clients voient alors « Mise à jour disponible ». */
-const VERSION = "tg-v2.4.1";
+const VERSION = "tg-v2.5";
 const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "gv2.js"];
 
 self.addEventListener("install", e => {
@@ -72,7 +72,11 @@ self.addEventListener("notificationclick", e => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || "", self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(l => {
-    for (const c of l) if ("focus" in c) { c.postMessage({ open: "notif" }); return c.focus(); }
+    const chat = /[?&]chat=/.test(url);
+    for (const c of l) if ("focus" in c) {
+      if (chat && "navigate" in c) { try { return c.navigate(url).then(x => (x || c).focus()).catch(() => self.clients.openWindow(url)); } catch (e) {} }
+      c.postMessage({ open: "notif" }); return c.focus();
+    }
     return self.clients.openWindow(url);
   }));
 });
