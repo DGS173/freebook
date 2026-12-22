@@ -9,6 +9,21 @@ const tz={timeZone:'Africa/Porto-Novo'};
 const fdt=t=>{try{return new Date(t).toLocaleString('fr-FR',Object.assign({dateStyle:'short',timeStyle:'short'},tz))}catch(e){return''}};
 const fhm=t=>{try{return new Date(t).toLocaleTimeString('fr-FR',Object.assign({hour:'2-digit',minute:'2-digit'},tz))}catch(e){return''}};
 const say=(t,k)=>{if(typeof toast==='function')toast(t,k);else alert(t)};
+/* ---------- Mise à jour de l'application (réglages + Market) ---------- */
+async function appUpdate(btn){
+  if(btn&&btn.dataset.busy)return;if(btn){btn.dataset.busy='1';btn.style.opacity='.6'}
+  say('Recherche de la dernière version…');
+  let remote='';
+  try{
+    const t=await (await fetch('sw.js',{cache:'reload'})).text();const m=t.match(/VERSION\s*=\s*"([^"]+)"/);remote=m?m[1]:'';
+    await Promise.all(['index.html','market.html','gv2.js'].map(u=>fetch(u,{cache:'reload'}).catch(()=>0)));
+  }catch(e){}
+  try{sessionStorage.setItem('tg_upd',remote||'ok')}catch(e){}
+  try{const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()))}catch(e){}
+  try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='tg-meta').map(k=>caches.delete(k)))}catch(e){}
+  setTimeout(()=>location.reload(),350)}
+window.appUpdate=appUpdate;
+try{const u=sessionStorage.getItem('tg_upd');if(u){sessionStorage.removeItem('tg_upd');setTimeout(()=>say('✅ Application à jour'+(u!=='ok'?' · '+u.replace(/^tg-/,'').toUpperCase():''),'ok'),900)}}catch(e){}
 async function gapi(a,d,quiet){
   try{const r=await fetch(API_,{method:'POST',body:JSON.stringify(Object.assign({a,token:tk()},d||{}))});const j=await r.json();if(!j.ok)throw new Error(j.error||'Erreur');return j}
   catch(e){const m=e.message==='Failed to fetch'?'Connexion impossible. Vérifiez votre réseau.':e.message;if(!quiet)say(m,'bad');throw new Error(m)}}
@@ -517,7 +532,8 @@ ${row(vf?'🛡️':'🪪',vf?'Compte vérifié':'Vérifier mon identité',vf?'Re
 ${row('🆘','Aide et réclamations','Assistant, réclamation, réponses de l’équipe',"GV.help()")}
 ${CFG&&CFG.cfg&&CFG.cfg.delivery?row('🛵',u&&u.rider==='approved'?'Espace livreur':'Devenir livreur','Livrez des colis et gagnez de l’argent',"GV.rider()"):''}
 <button class="bx" id="gmu" style="display:flex;width:100%;text-align:left;gap:12px;align-items:center;border:0;font:inherit;color:inherit;cursor:pointer"><span style="font-size:1.5rem">🔔</span><span style="flex:1"><b>Annonces boostées</b><br><span class="mut" id="gmt">${(CFG&&CFG.muted)?'Désactivées : touchez pour les réactiver':'Activées : touchez pour les couper'}</span></span></button>
-${row('💰','Ma tontine T-GANCHEHO','Votre épargne quotidienne',"location.href='index.html'")}`;
+${row('💰','Ma tontine T-GANCHEHO','Votre épargne quotidienne',"location.href='index.html'")}
+${row('🔄','Mettre à jour l’application','Récupérer la dernière version',"appUpdate(this)")}`;
   $('#gmu').onclick=async()=>{const on=!(CFG&&CFG.muted);await gapi('boostMute',{on});CFG.muted=on;$('#gmt').textContent=on?'Désactivées : touchez pour les réactiver':'Activées : touchez pour les couper';say(on?'Vous ne recevrez plus d’annonces boostées.':'Annonces boostées réactivées.','ok')};
   maybeSurvey()}
 
@@ -644,6 +660,30 @@ window._gvai=async function(){if(!S.ph.length){toast('Ajoutez d’abord une phot
   if(!j.ok){S.ph.shift();reP();$('#ain').innerHTML=`<div class="note bad"><b>Photo non acceptée</b><div class="mut">${esc(j.reason)}</div></div>`;ME.aiUsed=(ME.aiUsed||0)+1;return}
   if(!$('#pti').value.trim())$('#pti').value=j.title;$('#pde').value=j.descr;ME.aiUsed=ME.aiMax-j.left;
   $('#ain').innerHTML=`<div class="note ok"><b>Description proposée</b><div class="mut">Relisez-la et corrigez ce qui est faux. Il vous reste ${j.left} assistance(s) IA aujourd’hui.</div></div>`;toast('Description proposée : relisez-la avant de publier.','ok')}
+/* --- Solde vendeur visible sur toutes les pages du Market (bandeau sous le titre) --- */
+const BK='gvbal';
+const bKey=()=>tk().slice(-10);
+const bRead=()=>{try{const o=JSON.parse(localStorage.getItem(BK)||'null');return o&&o.k===bKey()?o:null}catch(e){return null}};
+const bSave=o=>{try{localStorage.setItem(BK,JSON.stringify(Object.assign({k:bKey()},o)))}catch(e){}};
+function bPaint(){const hero=document.querySelector('#app .hero'),old=document.getElementById('gvbs');
+  const c=bRead();
+  if(!hero||!tk()||!c||!c.s||document.getElementById('sl')){if(old)old.remove();return}
+  const html=`<span style="font-size:1.1rem">💰</span><span style="flex:1"><span style="opacity:.85;font-size:.78rem">Mon solde vendeur</span><br><b style="font-size:1.05rem">${fF(c.a)}</b></span><span style="background:rgba(255,255,255,.2);padding:6px 12px;border-radius:999px;font-size:.82rem;font-weight:700">Retirer ›</span>`;
+  if(old){if(old.innerHTML!==html)old.innerHTML=html;return}
+  const b=document.createElement('button');b.id='gvbs';b.type='button';b.innerHTML=html;
+  b.style.cssText='display:flex;width:100%;gap:10px;align-items:center;text-align:left;border:0;font:inherit;color:#fff;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 12px;margin:10px 0 0;cursor:pointer';
+  b.onclick=()=>{S.stab='wal';go('v=sell')};
+  const r1=hero.querySelector('.row1');(r1||hero.firstChild).insertAdjacentElement('afterend',b)}
+let bBusy=false;
+async function bRefresh(){if(bBusy||!tk())return;const c=bRead(),now=Date.now();
+  if(c&&now-c.t<(c.s?20000:600000)){bPaint();return}
+  bBusy=true;
+  try{const w=await gapi('mkWallet',{},true);bSave({s:1,a:w.available,t:Date.now()})}
+  catch(e){const m=String(e.message||'');bSave(/boutique|vendeur|shop/i.test(m)||!c?{s:0,a:0,t:Date.now()}:Object.assign({},c,{t:Date.now()}))}
+  bBusy=false;bPaint()}
+let bT=0;const app=document.getElementById('app');
+if(app)new MutationObserver(()=>{clearTimeout(bT);bT=setTimeout(()=>{bPaint();bRefresh()},60)}).observe(app,{childList:true});
+window.addEventListener('storage',e=>{if(e.key==='tg')bRefresh()});
 }/* fin IS_MK */
 
 /* ---------- API publique ---------- */
