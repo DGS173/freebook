@@ -47,6 +47,8 @@ const css=`
 .gvch{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
 .gvmsg{max-width:82%;padding:8px 11px;border-radius:16px;background:var(--gc);box-shadow:0 1px 4px rgba(0,0,0,.08);word-wrap:break-word;white-space:pre-wrap;align-self:flex-start}
 .gvmsg.me{align-self:flex-end;background:#d6f1e6;color:#10261d}
+#hb .gvmsg{max-width:94%}
+.gvimg{display:block;width:100%;max-width:240px;border-radius:12px;margin-bottom:4px;min-height:70px;background:rgba(0,0,0,.08);cursor:zoom-in}.gvfile{display:block;width:100%;text-align:left;border:0;background:rgba(0,0,0,.07);border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;color:inherit;cursor:pointer;margin-bottom:4px}.gvfile small{display:block;font-weight:400;opacity:.7;text-align:left;margin:0}
 .gvmsg small{display:block;text-align:right;font-size:.7rem;opacity:.75;margin-top:2px}
 .gvtick{letter-spacing:-3px;margin-left:3px}.gvtick.r{color:#1a73e8;font-weight:800}
 .gvin{display:flex;gap:8px;padding:8px 10px;background:var(--gc);border-top:1px solid var(--gl)}
@@ -102,20 +104,37 @@ async function myUser(){if(MY)return MY;try{MY=(await gapi('me',{},true)).user}c
 function needLogin(){if(tk())return false;say('Connectez-vous d’abord pour utiliser cette fonction.','bad');setTimeout(()=>{location.href='index.html'},900);return true}
 
 /* ---------- messagerie privée ---------- */
+const FCACHE={};
+function reshrink(d,max,qual){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',qual))};im.onerror=()=>ok(d);im.src=d})}
+async function pickAttach(kind){ // kind : 'cam' | 'gal' | 'pdf'
+  if(kind==='pdf'){const f=await pickPdf();return f?{kind:'pdf',name:f.name,data:f.data}:null}
+  let d=await pickPhoto(kind==='cam'?'environment':'');if(!d)return null;
+  if(d.length>400000)d=await reshrink(d,900,.6);if(d.length>400000)d=await reshrink(d,700,.5);
+  if(d.length>410000){say('Cette photo est trop lourde. Choisissez-en une plus petite.','bad');return null}
+  return{kind:'img',name:'photo.jpg',data:d}}
+async function chatFileGet(thread,id){if(FCACHE[id])return FCACHE[id];const j=await gapi('chatFile',{thread,id},true);FCACHE[id]=j;return j}
 function openChat(thread,title,opts){opts=opts||{};
   if(needLogin())return;
   const win=(CFG&&CFG.cfg&&CFG.cfg.chatEdit)||2;
-  const w=panel(title||'Messages',`<div class="gvm" style="text-align:center;margin-bottom:8px">🔒 Conversation privée. Un message ne peut pas être supprimé ; vous pouvez le corriger pendant ${win} min.</div><div class="gvch" id="gvm"></div>`,{foot:`<form class="gvin" id="gvf"><textarea id="gvt" rows="1" maxlength="1000" placeholder="Écrivez votre message…"></textarea><button type="submit" aria-label="Envoyer">➤</button></form>`});
-  const box=q('#gvm',w),ta=q('#gvt',w);let sig='',stop=false,edit=0,role='';
+  const w=panel(title||'Messages',`<div class="gvm" style="text-align:center;margin-bottom:8px">🔒 Conversation privée. Un message ne peut pas être supprimé ; vous pouvez le corriger pendant ${win} min.</div><div class="gvch" id="gvm"></div>`,{foot:`<form class="gvin" id="gvf"><button type="button" id="gva" aria-label="Joindre une photo ou un fichier" style="background:var(--gl);color:var(--gp);width:44px">📎</button><textarea id="gvt" rows="1" maxlength="1000" placeholder="Écrivez votre message…"></textarea><button type="submit" aria-label="Envoyer">➤</button></form>`});
+  const box=q('#gvm',w),ta=q('#gvt',w);let sig='',stop=false,role='';
+  const fileHtml=f=>f.kind==='pdf'?`<button type="button" class="gvfile" data-fid="${esc(f.id)}" data-k="pdf" data-n="${esc(f.name)}">📄 ${esc(f.name)}<small>Appuyer pour ouvrir</small></button>`:`<img class="gvimg" data-fid="${esc(f.id)}" data-k="img" alt="Photo envoyée" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`;
+  const hydrate=()=>{box.querySelectorAll('img[data-fid]').forEach(im=>{if(im.dataset.ok)return;im.dataset.ok=1;chatFileGet(thread,im.dataset.fid).then(f=>{im.src=f.data;im.onclick=()=>{const sh=sheet(`<h1>Photo</h1><img src="${f.data}" alt="" style="width:100%;border-radius:12px"><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Fermer</button>`)}}).catch(()=>{im.alt='Photo indisponible'})});
+    box.querySelectorAll('button[data-fid]').forEach(b=>{b.onclick=async()=>{try{const f=await chatFileGet(thread,b.dataset.fid),bin=atob(f.data.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);const u=URL.createObjectURL(new Blob([a],{type:'application/pdf'})),l=document.createElement('a');l.href=u;l.target='_blank';l.download=b.dataset.n||'document.pdf';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){say(e.message,'bad')}}})};
   const draw=list=>{const s=JSON.stringify(list);if(s===sig)return;sig=s;const atEnd=box.parentNode.scrollHeight-box.parentNode.scrollTop-box.parentNode.clientHeight<90;
-    box.innerHTML=list.length?list.map(m=>`<div class="gvmsg ${m.mine?'me':''}" ${m.mine&&m.canEdit?`data-e="${m.id}"`:''}>${esc(m.body)}<small>${fhm(m.t)}${m.edited?' · modifié':''}${m.mine?`<span class="gvtick ${m.read?'r':''}">${m.read?'✓✓':'✓'}</span>`:''}${m.mine&&m.canEdit?' · <u>Modifier</u>':''}</small></div>`).join(''):'<div class="gvm" style="text-align:center;margin:30px 0">Aucun message. Écrivez le premier 👋</div>';
-    if(atEnd||!sig.length)box.parentNode.scrollTop=box.parentNode.scrollHeight;
-    box.querySelectorAll('[data-e]').forEach(e=>e.onclick=()=>{const m=list.find(x=>x.id==e.dataset.e);if(!m)return;
+    box.innerHTML=list.length?list.map(m=>`<div class="gvmsg ${m.mine?'me':''}" ${m.mine&&m.canEdit?`data-e="${m.id}"`:''}>${m.file?fileHtml(m.file):''}${m.body?esc(m.body):''}<small>${fhm(m.t)}${m.edited?' · modifié':''}${m.mine?`<span class="gvtick ${m.read?'r':''}">${m.read?'✓✓':'✓'}</span>`:''}</small></div>`).join(''):'<div class="gvm" style="text-align:center">Aucun message. Écrivez le premier 👋</div>';
+    if(atEnd||!sig.length)box.parentNode.scrollTop=box.parentNode.scrollHeight;hydrate();
+    box.querySelectorAll('[data-e]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('[data-fid]'))return;const m=list.find(x=>x.id==e.dataset.e);if(!m)return;
       const sh=sheet(`<h1>Modifier mon message</h1><textarea id="gve" rows="3" maxlength="1000">${esc(m.body)}</textarea><button class="gvbtn" id="gvok">Enregistrer</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
       q('#gvok',sh).onclick=function(){busy(this,async()=>{await gapi('chatEdit',{id:m.id,text:q('#gve',sh).value});sh.remove();await load()})}})};
   async function load(){try{const j=await gapi('chatList',{thread},true);role=j.role;draw(j.msgs)}catch(e){if(!stop){box.innerHTML=`<div class="gvx d">${esc(e.message)}</div>`;stop=true}}}
-  q('#gvf',w).onsubmit=async ev=>{ev.preventDefault();const t=ta.value.trim();if(!t)return;ta.value='';
+  q('#gvf',w).onsubmit=async ev=>{ev.preventDefault();const t=ta.value.trim();if(!t)return;ta.value='';ta.style.height='auto';
     try{await gapi('chatSend',{thread,text:t,productId:opts.productId||0});await load()}catch(e){ta.value=t}};
+  q('#gva',w).onclick=()=>{const m=sheet(`<h1>Joindre un fichier</h1><p class="gvm">Photo, capture d’écran ou document PDF.</p><button class="gvbtn" data-a="cam">📷 Prendre une photo</button><button class="gvbtn g" data-a="gal">🖼️ Photo ou capture d’écran de la galerie</button><button class="gvbtn g" data-a="pdf">📄 Document PDF</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
+    m.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const f=await pickAttach(b.dataset.a);if(!f)return;m.remove();
+      const pv=f.kind==='img'?`<img src="${f.data}" alt="" style="width:100%;max-height:50vh;object-fit:contain;border-radius:12px;background:#000">`:`<div class="gvx">📄 <b>${esc(f.name)}</b></div>`;
+      const sh=sheet(`<h1>Envoyer ce fichier ?</h1>${pv}<textarea id="gvc2" rows="2" maxlength="1000" placeholder="Ajouter un message (facultatif)"></textarea><button class="gvbtn" id="gvs2">Envoyer</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
+      q('#gvs2',sh).onclick=function(){busy(this,async()=>{await gapi('chatSend',{thread,text:q('#gvc2',sh).value.trim(),productId:opts.productId||0,file:{data:f.data,name:f.name}});sh.remove();await load();box.parentNode.scrollTop=box.parentNode.scrollHeight})}})};
   ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(110,ta.scrollHeight)+'px'});
   load();w._timer=setInterval(()=>{if(!document.hidden&&!stop)load()},4000);return w}
 async function openInbox(){if(needLogin())return;await boot();
@@ -125,38 +144,71 @@ async function openInbox(){if(needLogin())return;await boot();
     q('.gvc',w).querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openChat(j.threads[b.dataset.i].thread,j.threads[b.dataset.i].who))}
   catch(e){q('.gvc',w).innerHTML=`<div class="gvx d">${esc(e.message)}</div>`}}
 
-/* ---------- vérification d'identité ---------- */
+/* ---------- vérification d'identité (parcours guidé) ---------- */
+(function(){const st=document.createElement('style');st.textContent=`.gvst{display:flex;gap:4px;margin:2px 0 14px}.gvst i{flex:1;text-align:center;font-style:normal;font-size:.7rem;color:var(--gm);position:relative;padding-top:20px}.gvst i:before{content:attr(data-n);position:absolute;top:0;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:var(--gl);color:var(--gm);font-weight:800;font-size:.72rem;line-height:20px}.gvst i.on:before{background:var(--gp);color:#fff}.gvst i.ok:before{content:"✓";background:var(--go,#1f9d63);color:#fff}.gvst i.on,.gvst i.ok{color:var(--gt,#10261d);font-weight:700}
+.gvdoc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:2px solid var(--gl);background:var(--gc);border-radius:14px;padding:11px 12px;margin:7px 0;font:inherit;color:inherit;cursor:pointer}.gvdoc.on{border-color:var(--gp);background:#e9f6f1}.gvdoc b{display:block}.gvdoc span.i{font-size:1.7rem}.gvdoc small{color:var(--gm)}
+.gvfr{position:relative;margin:8px 0;border-radius:14px;background:#0f1d19;aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;overflow:hidden}.gvfr img{width:100%;height:100%;object-fit:contain}.gvfr svg{width:100%;height:100%}
+.gvtip{margin:6px 0;padding:0;list-style:none;font-size:.88rem}.gvtip li{padding:3px 0 3px 24px;position:relative}.gvtip li:before{content:"✔";position:absolute;left:0;color:var(--go,#1f9d63);font-weight:800}.gvtip li.no:before{content:"✖";color:#c0392b}
+.gvtl{border-left:3px solid var(--gl);margin:10px 0 4px 8px;padding-left:14px}.gvtl div{position:relative;padding:6px 0;font-size:.92rem}.gvtl div:before{content:"";position:absolute;left:-21px;top:11px;width:11px;height:11px;border-radius:50%;background:var(--gl)}.gvtl div.ok:before{background:var(--go,#1f9d63)}.gvtl div.on:before{background:#f0b52f}.gvsm{display:flex;gap:10px;align-items:center;margin:8px 0}.gvsm img{width:74px;height:54px;object-fit:cover;border-radius:8px;background:#000}`;document.head.appendChild(st)})();
+const ID_DOCS={cni:{i:'🪪',n:'Carte nationale d’identité',s:'Recto et verso',back:1},passport:{i:'📘',n:'Passeport',s:'Page avec votre photo',back:0},permis:{i:'🚗',n:'Permis de conduire',s:'Recto et verso',back:1}};
+const ID_SVG={doc:'<svg viewBox="0 0 300 200"><rect x="40" y="35" width="220" height="130" rx="12" fill="#e9f6f1" opacity=".16"/><g fill="none" stroke="#6fe0b5" stroke-width="5" stroke-linecap="round"><path d="M40 62V47a12 12 0 0112-12h15"/><path d="M233 35h15a12 12 0 0112 12v15"/><path d="M260 138v15a12 12 0 01-12 12h-15"/><path d="M67 165H52a12 12 0 01-12-12v-15"/></g><circle cx="90" cy="85" r="18" fill="#fff" opacity=".35"/><rect x="125" y="72" width="110" height="9" rx="4" fill="#fff" opacity=".3"/><rect x="125" y="92" width="80" height="9" rx="4" fill="#fff" opacity=".3"/><rect x="62" y="125" width="170" height="9" rx="4" fill="#fff" opacity=".25"/></svg>',
+selfie:'<svg viewBox="0 0 300 200"><ellipse cx="150" cy="100" rx="58" ry="76" fill="none" stroke="#6fe0b5" stroke-width="5" stroke-dasharray="10 8"/><circle cx="150" cy="82" r="24" fill="#fff" opacity=".3"/><path d="M100 168c6-30 28-44 50-44s44 14 50 44" fill="#fff" opacity=".25"/></svg>'};
+function idImgCheck(d){return new Promise(ok=>{const im=new Image();im.onload=()=>{let w='';if(Math.max(im.width,im.height)<640)w='La photo est petite : rapprochez-vous pour que le texte soit lisible.';try{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.drawImage(im,0,0,48,48);const p=x.getImageData(0,0,48,48).data;let s=0;for(let i=0;i<p.length;i+=4)s+=(p[i]+p[i+1]+p[i+2])/3;s/=2304;if(s<45)w='La photo est trop sombre : placez-vous près d’une fenêtre ou d’une lampe.';else if(s>238)w='La photo est trop claire (reflet ou flash) : évitez le reflet sur la pièce.'}catch(e){}ok(w)};im.onerror=()=>ok('');im.src=d})}
 async function openId(){if(needLogin())return;
   const w=panel('Vérifier mon identité','<div class="gvm">Chargement…</div>');const c=q('.gvc',w);
   let s;try{s=await gapi('idStatus',{},true)}catch(e){c.innerHTML=`<div class="gvx d">${esc(e.message)}</div>`;return}
-  if(s.verified||s.status==='approved'){c.innerHTML=`<div class="gvx ok" style="text-align:center"><div style="font-size:3rem">🛡️</div><span class="gvsh">✔ Compte vérifié</span><p>Votre identité est confirmée${s.name?' au nom de <b>'+esc(s.name)+'</b>':''}.<br>Vous pouvez retirer l’argent de vos ventes et booster vos annonces.</p><p class="gvm">Le nom et la date de naissance ne peuvent plus être modifiés.</p></div>`;return}
-  if(s.status==='pending'){c.innerHTML='<div class="gvx w" style="text-align:center"><div style="font-size:2.6rem">⏳</div><b>Dossier en cours d’examen</b><p class="gvm">Nous vérifions vos photos. Vous recevrez une notification dès que c’est terminé.</p></div>';return}
-  let A=null,Bm=null;
-  c.innerHTML=`${s.status==='rejected'?`<div class="gvx d"><b>Dossier refusé</b><div class="gvm">${esc(s.note||'Photos illisibles : recommencez.')}</div></div>`:''}
-<div class="gvx"><b>Pourquoi vérifier mon identité ?</b><p class="gvm" style="margin:6px 0 0">Pour retirer l’argent de vos ventes, booster vos annonces et gagner la confiance des clients (badge vert « Compte vérifié »). Votre nom n’est pas affiché sur le Market : seul le nom de votre boutique l’est.</p></div>
-<span class="gvl">1. Pièce d’identité (carte nationale, passeport ou permis)</span><button class="gvbtn g" id="ia">📷 Prendre / choisir la photo de la pièce</button><div id="ia2"></div>
-<span class="gvl">2. Selfie : votre visage, bien éclairé</span><button class="gvbtn g" id="ib">🤳 Prendre mon selfie</button><div id="ib2"></div>
-<div class="gvx" style="font-size:.86rem">🔒 Vos photos sont vues uniquement par l’équipe GANCHEHO pour cette vérification. Elles ne sont jamais affichées publiquement. Elles sont effacées si le dossier est refusé.</div>
-<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ic" style="width:auto;margin-top:5px"><span class="gvm">J’accepte que GANCHEHO conserve ces photos pour vérifier mon identité.</span></label>
-<button class="gvbtn" id="isd">Envoyer mon dossier</button>`;
-  const prev=(id,d)=>{q(id,c).innerHTML=`<img src="${d}" alt="" style="width:100%;max-height:200px;object-fit:contain;border-radius:12px;background:#000">`};
-  q('#ia',c).onclick=async()=>{const d=await pickPhoto();if(d){A=d;prev('#ia2',d)}};
-  q('#ib',c).onclick=async()=>{const d=await pickPhoto('user');if(d){Bm=d;prev('#ib2',d)}};
-  q('#isd',c).onclick=function(){busy(this,async()=>{if(!A||!Bm){say('Ajoutez la photo de la pièce et votre selfie.','bad');return}if(!q('#ic',c).checked){say('Cochez la case pour accepter.','bad');return}
-    await gapi('idSubmit',{front:A,selfie:Bm});say('Dossier envoyé. Réponse sous peu.','ok');w.close();MY=null})}}
+  const dn=ID_DOCS[s.doc]?ID_DOCS[s.doc].n:'pièce d’identité';
+  if(s.verified||s.status==='approved'){c.innerHTML=`<div class="gvx ok" style="text-align:center"><div style="font-size:3rem">🛡️</div><span class="gvsh">✔ Compte vérifié</span><p>Votre identité est confirmée${s.name?' au nom de <b>'+esc(s.name)+'</b>':''}.</p><p class="gvm">Vous pouvez retirer l’argent de vos ventes et booster vos annonces. Le badge vert « Compte vérifié » est visible sur votre boutique.</p></div>`;return}
+  if(s.status==='pending'){c.innerHTML=`<div class="gvx w"><div style="text-align:center;font-size:2.4rem">⏳</div><h2 style="text-align:center;margin:4px 0">Dossier en cours d’examen</h2><div class="gvtl"><div class="ok">Dossier envoyé${s.at?' · '+esc(fdt(s.at)):''}</div><div class="on">Examen par l’équipe de vérification</div><div>Résultat par notification</div></div><p class="gvm">Délai habituel : moins de 24 heures. Vous n’avez rien d’autre à faire. Vos documents (${esc(dn)} et selfie) ne sont visibles que par l’équipe de vérification.</p></div>`;return}
+  const S={doc:'',name:'',birth:'',front:'',back:'',selfie:'',step:0,warn:{}};
+  const STEPS=['Pièce','Photos','Selfie','Envoi'];
+  const bar=()=>`<div class="gvst">${STEPS.map((t,i)=>`<i data-n="${i+1}" class="${i<S.step?'ok':i===S.step?'on':''}">${t}</i>`).join('')}</div>`;
+  const nav=(back)=>back?`<button class="gvbtn g" id="idb">← Retour</button>`:'';
+  const prevImg=(d,lab,fn)=>`<div class="gvfr">${d?`<img src="${d}" alt="">`:ID_SVG[fn]}</div>${S.warn[lab]?`<div class="gvx w" style="font-size:.88rem">⚠ ${esc(S.warn[lab])}</div>`:''}`;
+  function r0(){const dd=ID_DOCS[S.doc];c.innerHTML=`${bar()}${s.status==='rejected'?`<div class="gvx d"><b>Dossier précédent refusé</b><div class="gvm">${esc(s.note||'Photos illisibles : recommencez.')}</div></div>`:''}
+<h2 style="margin:0 0 4px">Quelle pièce utilisez-vous ?</h2><p class="gvm" style="margin:0 0 6px">Pour retirer l’argent de vos ventes, booster vos annonces et obtenir le badge « Compte vérifié ».</p>
+${Object.keys(ID_DOCS).map(k=>`<button type="button" class="gvdoc ${S.doc===k?'on':''}" data-k="${k}"><span class="i">${ID_DOCS[k].i}</span><span><b>${ID_DOCS[k].n}</b><small>${ID_DOCS[k].s}</small></span></button>`).join('')}
+<span class="gvl">Nom et prénom (comme sur la pièce)</span><input id="idn" autocomplete="name" maxlength="80" placeholder="Ex. KOUASSI Jean" value="${esc(S.name)}">
+<span class="gvl">Date de naissance</span><input id="idd" type="date" max="${new Date().toISOString().slice(0,10)}" value="${esc(S.birth)}">
+<button class="gvbtn" id="idnx">Continuer</button>`;
+    c.querySelectorAll('.gvdoc').forEach(b=>b.onclick=()=>{S.name=q('#idn',c).value;S.birth=q('#idd',c).value;S.doc=b.dataset.k;r0()});
+    q('#idnx',c).onclick=()=>{S.name=q('#idn',c).value.trim();S.birth=q('#idd',c).value;if(!S.doc)return say('Choisissez le type de pièce.','bad');if(S.name.length<3||!/\s/.test(S.name))return say('Écrivez votre nom et prénom comme sur la pièce.','bad');if(!S.birth)return say('Indiquez votre date de naissance.','bad');S.step=1;r1()}}
+  function r1(){const dd=ID_DOCS[S.doc];c.innerHTML=`${bar()}<h2 style="margin:0 0 4px">Photographiez votre ${esc(dd.n.toLowerCase())}</h2>
+<span class="gvl">${dd.back?'Recto (côté photo)':'Page avec votre photo'}</span>${prevImg(S.front,'front','doc')}<button class="gvbtn ${S.front?'g':''}" id="p1">${S.front?'↻ Reprendre la photo':'📷 Photographier la pièce'}</button>
+${dd.back?`<span class="gvl">Verso</span>${prevImg(S.back,'back','doc')}<button class="gvbtn ${S.back?'g':''}" id="p2">${S.back?'↻ Reprendre la photo':'📷 Photographier le verso'}</button>`:''}
+<ul class="gvtip"><li>Posez la pièce à plat, sur un fond uni</li><li>Les 4 coins et tout le texte doivent être visibles</li><li>Bonne lumière, sans reflet ni flash</li><li class="no">Pas de photo floue, coupée ou d’une capture d’écran</li></ul>
+<button class="gvbtn" id="idnx">Continuer</button>${nav(1)}`;
+    const pk=(id,key)=>{const el=q(id,c);if(el)el.onclick=async()=>{const d=await pickPhoto('environment');if(!d)return;S[key]=d;S.warn[key]=await idImgCheck(d);r1()}};pk('#p1','front');pk('#p2','back');
+    q('#idb',c).onclick=()=>{S.step=0;r0()};
+    q('#idnx',c).onclick=()=>{if(!S.front)return say('Ajoutez la photo de votre pièce.','bad');if(dd.back&&!S.back)return say('Ajoutez aussi le verso.','bad');S.step=2;r2()}}
+  function r2(){c.innerHTML=`${bar()}<h2 style="margin:0 0 4px">Prenez un selfie</h2><p class="gvm" style="margin:0">Nous comparons votre visage à la photo de la pièce.</p>${prevImg(S.selfie,'selfie','selfie')}<button class="gvbtn ${S.selfie?'g':''}" id="p3">${S.selfie?'↻ Reprendre le selfie':'🤳 Prendre mon selfie'}</button>
+<ul class="gvtip"><li>Visage entier, de face, bien éclairé</li><li>Sans lunettes de soleil, casquette ou masque</li><li>Une seule personne sur la photo</li></ul><button class="gvbtn" id="idnx">Continuer</button>${nav(1)}`;
+    q('#p3',c).onclick=async()=>{const d=await pickPhoto('user');if(!d)return;S.selfie=d;S.warn.selfie=await idImgCheck(d);r2()};
+    q('#idb',c).onclick=()=>{S.step=1;r1()};q('#idnx',c).onclick=()=>{if(!S.selfie)return say('Ajoutez votre selfie.','bad');S.step=3;r3()}}
+  function r3(){const dd=ID_DOCS[S.doc],sm=(d,l,go)=>`<div class="gvsm"><img src="${d}" alt=""><div style="flex:1"><b>${l}</b></div><button type="button" class="gvbtn g sm" style="width:auto;margin:0" data-go="${go}">Modifier</button></div>`;
+    c.innerHTML=`${bar()}<h2 style="margin:0 0 4px">Vérifiez avant d’envoyer</h2>
+<div class="gvx"><div><b>${esc(S.name)}</b><div class="gvm">${esc(dd.n)} · né(e) le ${esc(S.birth.split('-').reverse().join('/'))}</div></div><button type="button" class="gvbtn g sm" style="width:auto;margin:6px 0 0" data-go="0">Modifier mes informations</button></div>
+${sm(S.front,dd.back?'Pièce · recto':'Pièce · page photo',1)}${S.back?sm(S.back,'Pièce · verso',1):''}${sm(S.selfie,'Selfie',2)}
+<div class="gvx" style="font-size:.86rem">🔒 Vos photos sont vues uniquement par l’équipe de vérification GANCHEHO, jamais par le public ni par les vendeurs. Si le dossier est refusé, elles sont supprimées.</div>
+<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ic" style="width:auto;margin-top:5px"><span class="gvm">Je confirme que ces documents sont les miens et que les informations sont exactes. J’accepte que GANCHEHO les utilise pour vérifier mon identité.</span></label>
+<button class="gvbtn" id="isd">Envoyer mon dossier</button>${nav(1)}`;
+    c.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.step=+b.dataset.go;[r0,r1,r2][S.step]()});q('#idb',c).onclick=()=>{S.step=2;r2()};
+    q('#isd',c).onclick=function(){if(!q('#ic',c).checked){say('Cochez la case pour confirmer.','bad');return}
+      busy(this,async()=>{await gapi('idSubmit',{docType:S.doc,name:S.name,birth:S.birth,front:S.front,back:S.back||'',selfie:S.selfie});MY=null;c.innerHTML=`<div class="gvx ok" style="text-align:center"><div style="font-size:3rem">✅</div><h2 style="margin:4px 0">Dossier envoyé</h2><p class="gvm">Notre équipe l’examine, en général en moins de 24 heures. Vous recevrez une notification avec le résultat.</p><button class="gvbtn" id="idc">Fermer</button></div>`;q('#idc',c).onclick=()=>w.close()})}}
+  r0()}
 
 /* ---------- aide : assistant + réclamations ---------- */
 function openHelp(ref0){if(needLogin())return;
-  const w=panel('Aide et réclamations',`<div class="gvx"><b>🤖 Assistant GANCHEHO</b><div class="gvch" id="hb" style="margin-top:8px"></div><div id="hq" style="margin:6px 0"></div><form id="hf" style="display:flex;gap:8px"><input id="ht" placeholder="Votre message" style="margin:0"><button class="gvbtn" style="width:60px;margin:0">➤</button></form></div>
+  const w=panel('Aide et réclamations',`<div class="gvx"><b>🤖 Assistant GANCHEHO</b><div class="gvch" id="hb" style="margin-top:8px"></div><div id="hq" style="margin:6px 0"></div><form id="hf" style="display:flex;gap:8px"><input id="ht" placeholder="Posez votre question…" maxlength="400" style="margin:0"><button class="gvbtn" style="width:60px;margin:0">➤</button></form></div>
 <button class="gvbtn g" id="hn">⚠ Ouvrir une réclamation</button><h2>Mes réclamations</h2><div id="hl"><div class="gvm">Chargement…</div></div>`);
-  const bx=q('#hb',w);let ref=ref0||'';
-  const add=(t,me)=>{bx.insertAdjacentHTML('beforeend',`<div class="gvmsg ${me?'me':''}">${esc(t)}</div>`);bx.lastChild.scrollIntoView({block:'nearest'})};
-  const chips=l=>{q('#hq',w).innerHTML=l.map(t=>`<button type="button" class="gvbtn g sm">${esc(t)}</button>`).join('');q('#hq',w).querySelectorAll('button').forEach((b,i)=>b.onclick=()=>ask(l[i]))};
-  async function ask(t){add(t,1);let d={q:t};
-    if(!ref){const m=/[A-Za-z]{3}-[A-Za-z0-9]{6,}/.exec(t);if(!m){add('Donnez-moi d’abord le code de votre achat (par exemple MKT-… ou CRD-…), visible dans « Mes achats ».');return}ref=m[0].toUpperCase();d={q:''}}
-    d.ref=ref;try{const j=await gapi('assist',d,true);add(j.reply);if(j.askRef)ref='';chips(j.escalate?['Ouvrir une réclamation']:['Où est mon colis ?','Quand serai-je livré ?']);
-      if(j.escalate){q('#hq button',w).onclick=()=>newTicket(ref)}}catch(e){add(e.message)}}
-  add('Bonjour 👋 Je suis l’assistant GANCHEHO. Donnez-moi d’abord le code de votre achat (MKT-… ou CRD-…) : je ne peux parler que de vos propres achats.');
+  const bx=q('#hb',w);let ref=ref0||'',hist=[],wait=false;
+  const ASK=['Comment fonctionne la tontine ?','Quels sont les frais du Market ?','Comment vendre un article ?','Comment marche la livraison ?','Comment vérifier mon compte ?'];
+  const add=(t,me)=>{hist.push({me:!!me,t});bx.insertAdjacentHTML('beforeend',`<div class="gvmsg ${me?'me':''}">${esc(t)}</div>`);bx.lastChild.scrollIntoView({block:'nearest'})};
+  const chips=l=>{const h=q('#hq',w);h.innerHTML=(l||[]).map(t=>`<button type="button" class="gvbtn g sm" style="display:inline-block;width:auto;margin:3px 4px 3px 0">${esc(t)}</button>`).join('');h.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(/réclamation/i.test(l[i]))newTicket(ref);else ask(l[i])})};
+  async function ask(t){if(wait)return;wait=true;add(t,1);const m=/\b(?:MKT|CRD|PAY|BST)-[A-Za-z0-9]{4,}\b/i.exec(t);if(m)ref=m[0].toUpperCase();
+    bx.insertAdjacentHTML('beforeend','<div class="gvmsg" id="hty">✍️ …</div>');q('#hty',w).scrollIntoView({block:'nearest'});
+    try{const j=await gapi('assist',{q:t,ref,hist:hist.slice(-7,-1)},true);q('#hty',w).remove();add(j.reply);chips(j.suggest)}catch(e){const y=q('#hty',w);if(y)y.remove();add(e.message);chips(ASK)}finally{wait=false}}
+  add('Bonjour 👋 Je suis l’assistant GANCHEHO. Posez-moi vos questions sur la tontine, le Market, les frais, la livraison, la vérification d’identité… Si vous me donnez le code d’un achat (MKT-… ou CRD-…), je vous dis où il en est.');chips(ASK);
   q('#hf',w).onsubmit=e=>{e.preventDefault();const t=q('#ht',w).value.trim();if(t){q('#ht',w).value='';ask(t)}};
   if(ref0)ask(ref0);
   q('#hn',w).onclick=()=>newTicket(ref);
