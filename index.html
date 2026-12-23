@@ -428,7 +428,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.29 · 23/12/2026';
+const APP_VERSION='2.30 · 23/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -571,9 +571,9 @@ function guideH(){
   const C=[['Choisissez un produit','Les annonces avec « Payez à crédit » affichent le prix dès X F par jour.'],['Touchez « Acheter à crédit »','Vous la trouvez en bas de la page du produit.'],['Choisissez la durée','De 15 à 120 jours.'],['Voyez votre montant par jour','Ou fixez le vôtre : 250 F, ou 500 F et plus par jour.'],['Indiquez votre adresse de livraison','Puis touchez « Commencer le crédit ». Votre argent est gardé jusqu’à la livraison.'],['Votre carte est créée','31 cases au maximum : une case par jour.'],['Signez vos cases','Touchez une case, puis payez en Mobile Money. Quand toutes les cases sont payées, le vendeur livre le produit. Une case en retard coûte 25 F de pénalité.']];
   const L=(a,k)=>a.map((x,i)=>`<div class="gds"><div class="tx"><span class="n">${i+1}</span><b>${x[0]}</b><div class="mut">${x[1]}</div></div><div class="fr"><img src="g-${k}${i+1}.jpg" alt="${x[0]}" loading="lazy"></div></div>`).join('');
   return `<h2 id="guides">Guides pas à pas</h2><div class="box"><div class="gdt"><button id="gdb" class="on" onclick="gdTab('b')">Créer ma boutique</button><button id="gdc" onclick="gdTab('c')">Payer à crédit</button></div>
-<div id="gdpb"><video class="gdv" controls playsinline preload="none" poster="g-b1.jpg" src="video-creer-boutique.mp4"></video>${L(B,'b')}<div class="row2" style="margin-top:8px"><a class="b" href="market.html?v=sell">Ouvrir ma boutique</a></div></div>
-<div id="gdpc" style="display:none"><video class="gdv" controls playsinline preload="none" poster="g-c2.jpg" src="video-payer-credit.mp4"></video>${L(C,'c')}<div class="row2" style="margin-top:8px"><a class="b" href="market.html">Voir les produits à crédit</a></div></div></div>
-<video class="gdv" controls playsinline preload="none" src="video-publicite.mp4" style="margin-top:12px"></video><p class="mut" style="text-align:center;margin:0 0 6px">GANCHEHO en 30 secondes</p><video class="gdv" controls playsinline preload="none" src="video-vendre-a-credit.mp4" style="margin-top:12px"></video><p class="mut" style="text-align:center;margin:0 0 6px">Vendre à crédit : comment ça marche</p>`}
+<div id="gdpb"><video class="gdv" controls playsinline preload="none" poster="poster-creer-boutique.jpg" src="video-creer-boutique.mp4?v=2.29"></video>${L(B,'b')}<div class="row2" style="margin-top:8px"><a class="b" href="market.html?v=sell">Ouvrir ma boutique</a></div></div>
+<div id="gdpc" style="display:none"><video class="gdv" controls playsinline preload="none" poster="poster-payer-credit.jpg" src="video-payer-credit.mp4?v=2.29"></video>${L(C,'c')}<div class="row2" style="margin-top:8px"><a class="b" href="market.html">Voir les produits à crédit</a></div></div></div>
+<video class="gdv" controls playsinline preload="none" poster="poster-publicite.jpg" src="video-publicite.mp4?v=2.29" style="margin-top:12px"></video><p class="mut" style="text-align:center;margin:0 0 6px">GANCHEHO en 45 secondes</p><video class="gdv" controls playsinline preload="none" poster="poster-vendre-a-credit.jpg" src="video-vendre-a-credit.mp4?v=2.29" style="margin-top:12px"></video><p class="mut" style="text-align:center;margin:0 0 6px">Vendre à crédit : comment ça marche</p>`}
 /* vidéos : une seule à la fois, et pause automatique dès qu'on fait défiler ou qu'on quitte la page */
 const gdIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio<.3&&!e.target.paused)e.target.pause()}),{threshold:[0,.3,.6]}):null;
 document.addEventListener('play',e=>{const v=e.target;if(!v||!v.classList||!v.classList.contains('gdv'))return;document.querySelectorAll('video.gdv').forEach(x=>{if(x!==v)x.pause()});if(gdIO)gdIO.observe(v)},true);
@@ -1189,6 +1189,6 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="gv2.js?v=2.29"></script>
+<script src="gv2.js?v=2.30"></script>
 </body>
 </html>
