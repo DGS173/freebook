@@ -1,7 +1,7 @@
 /* GANCHEHO : service worker.
    À CHAQUE nouvelle version de l'application, changez le numéro ci-dessous (v1.6 -> v1.7...) :
    les clients voient alors « Mise à jour disponible ». */
-const VERSION = "tg-v2.22";
+const VERSION = "tg-v2.23";
 const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "gv2.js"];
 
 self.addEventListener("install", e => {

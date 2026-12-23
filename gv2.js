@@ -463,6 +463,7 @@ window.route=async function(){const p=new URLSearchParams(location.search);
   if(p.get('chat')){const th=p.get('chat'),wn=p.get('w')||'Messages';p.delete('chat');p.delete('w');const rest=p.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:''));
     await window.route();if(!needLogin()){await boot();openChat(th,wn)}return}
   if(p.get('boost'))return pageBoost(p.get('boost'));
+  if(p.get('chn'))return pageChan(p.get('chn'));
   if(p.get('v')==='orders')return pageOrders();
   if(p.get('v')==='me')return pageMe();
   if(p.get('p'))return window.pageProduct(p.get('p'));
@@ -554,6 +555,22 @@ async function pageBoost(ref){R(shell('<div class="empty"><i>⏳</i>Vérificatio
     if(b.status==='active'||b.status==='ended'||i===13){R(shell(`<div class="bx" style="margin-top:16px;text-align:center"><div style="font-size:3rem">${b.status==='active'?'🚀':'⏳'}</div><h1>${b.status==='active'?'Annonce boostée !':'Paiement en attente'}</h1><p>${b.status==='active'?`Votre annonce passe en tête du Market jusqu’au ${fdt(b.ends)}.`:'Le paiement n’est pas encore confirmé. S’il a été débité, le boost démarrera automatiquement dans quelques minutes.'}</p><a class="b" href="?v=sell" onclick="S.stab='bst';go('v=sell');return false">Retour à mon espace vendeur</a></div>`,''));return}
     await new Promise(r=>setTimeout(r,3000))}}
 
+
+/* --- Canal WhatsApp : abonnement vendeur --- */
+async function chanCard(box){if(!box)return;let c;try{c=await gapi('chanInfo',{},true)}catch(e){return}
+  if(!c.open)return;
+  box.innerHTML=`<div class="note" style="border-color:#25a244"><b>📣 Canal WhatsApp GANCHEHO — ${fF(c.price)} / an</b><div class="mut">Abonnez-vous : notre équipe relaie vos annonces chaque jour sur le canal WhatsApp suivi par les acheteurs. ${c.ends?'<br><b>Abonnement actif jusqu’au '+fdt(c.ends)+'.</b>':'Les acheteurs rejoignent le canal gratuitement.'}</div>${c.url?`<a class="g sm" style="display:inline-block;margin-top:8px" href="${esc(c.url)}" target="_blank" rel="noopener">Ouvrir le canal</a> `:''}${c.ends&&Date.parse(c.ends)-Date.now()>30*864e5?'<div class="mut" style="margin-top:6px">Renouvellement possible 30 jours avant la fin.</div>':`<button class="b sm" style="margin:8px 0 0" id="chb">${c.ends?'Prolonger d’un an':'S’abonner'}</button>`}</div>`;
+  const cb=q('#chb',box);if(cb)cb.onclick=()=>{if(!ME.uverified){say('L’abonnement est réservé aux vendeurs vérifiés.','bad');GV.id();return}
+    const sh=sheet(`<h1>Canal WhatsApp GANCHEHO</h1><p class="gvm">${fF(c.price)} pour ${c.days} jours. Chaque jour, une de vos annonces actives est relayée par notre équipe sur le canal (publication manuelle, pas de promesse de ventes). Paiement par Mobile Money.</p><button class="gvbtn gold" id="chk" data-wait="Ouverture du paiement…">Payer ${fF(c.price)}</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
+    q('#chk',sh).onclick=function(){busy(this,async()=>{const slow=setTimeout(()=>say('Connexion lente… le paiement s’ouvre, patientez sans toucher à nouveau.'),7000);try{const r=await gapi('chanStart',{});
+      let t={};try{const res=await fetch(WK,{method:'POST',body:JSON.stringify({order_id:r.ref,nom:ME.shop.name,pays:'BJ'})});t=await res.json().catch(()=>({}))}catch(e){say('Le service de paiement ne répond pas.','bad');return}
+      if(!t.checkout_url){say(t.error||'Le paiement n’a pas pu démarrer. Réessayez dans un instant.','bad');return}location.href=t.checkout_url}finally{clearTimeout(slow)}})}}}
+async function pageChan(ref){R(shell('<div class="empty"><i>⏳</i>Vérification du paiement de l’abonnement…</div>',''));
+  for(let i=0;i<14;i++){try{await fetch(WK+'verifier',{method:'POST',body:JSON.stringify({order_id:ref})})}catch(e){}
+    let b;try{b=await gapi('chanCheck',{ref},true)}catch(e){R(shell(`<div class="empty"><i>😕</i>${esc(e.message)}</div>`,''));return}
+    if(b.status==='active'||i===13){R(shell(`<div class="bx" style="margin-top:16px;text-align:center"><div style="font-size:3rem">${b.status==='active'?'📣':'⏳'}</div><h1>${b.status==='active'?'Abonnement activé !':'Paiement en attente'}</h1><p>${b.status==='active'?`Vos annonces seront relayées chaque jour sur le canal WhatsApp GANCHEHO jusqu’au ${fdt(b.ends)}.`:'Le paiement n’est pas encore confirmé. S’il a été débité, l’abonnement s’activera automatiquement dans quelques minutes.'}</p><a class="b" href="?v=sell" onclick="S.stab='bst';go('v=sell');return false">Retour à mon espace vendeur</a></div>`,''));return}
+    await new Promise(r=>setTimeout(r,3000))}}
+
 /* --- Mes achats --- */
 const OS={saving:['w','Cotisation en cours'],ready:['ok','Prêt à livrer'],paid:['ok','Payée · en préparation'],delivered:['ok','Livrée'],dispute:['d','Problème signalé']};
 async function pageOrders(){document.title='Mes achats · Market GANCHEHO';
@@ -638,10 +655,12 @@ async function saversTab(el){const j=await gapi('mkSavers',{},true);
 
 /* Boost */
 async function boostTab(el){const [b]=await Promise.all([gapi('mkBoosts',{},true)]),act=ME.products.filter(p=>p.status==='active'&&!p.priv);
-  el.innerHTML=`<div class="note" style="margin-top:12px"><b>🚀 Mettez une annonce à la une</b><div class="mut">${fF(b.price)} pour ${b.hours} h : votre annonce passe en tête du Market (zone « Boosté »), et les utilisateurs reçoivent une alerte. Maximum ${b.max} boosts par jour (aujourd’hui : ${b.today}/${b.max}). Réservé aux comptes vérifiés.</div></div>
+  el.innerHTML=`<div class="note" style="margin-top:12px"><b>🚀 Mettez une annonce à la une</b><div class="mut">${fF(b.price)} pour ${b.hours} h : votre annonce passe en tête du Market (zone « Boosté »), les utilisateurs reçoivent une alerte${b.channel?' et notre équipe la relaie sur le canal WhatsApp GANCHEHO':''}. Objectif : au moins ${b.minViews} vues pendant le boost (nous faisons tout pour y arriver, sans pouvoir le garantir). Maximum ${b.max} boosts par jour (aujourd’hui : ${b.today}/${b.max}). Réservé aux comptes vérifiés.</div></div>
+<div id="chc"></div>
 ${ME.uverified?'':verifyBanner()}
-${b.boosts.length?`<h2>Mes boosts</h2>${b.boosts.map(x=>`<div class="bx" style="display:flex;justify-content:space-between"><span><b>${esc(x.title)}</b><br><span class="mut">jusqu’au ${fdt(x.ends)}</span></span><span class="st ${x.status==='active'?'ok':''}" style="align-self:center;flex:none">${x.status==='active'?'En cours':'Terminé'}</span></div>`).join('')}`:''}
+${b.boosts.length?`<h2>Mes boosts</h2>${b.boosts.map(x=>`<div class="bx" style="display:flex;justify-content:space-between"><span style="flex:1;min-width:0"><b>${esc(x.title)}</b><br><span class="mut">${x.status==='active'?'jusqu’au '+fdt(x.ends):'terminé le '+fdt(x.ends)}</span><br><span class="mut"><b>${x.views||0}</b> / ${b.minViews} vues</span><div style="height:6px;border-radius:6px;background:var(--line);margin-top:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.round((x.views||0)*100/Math.max(1,b.minViews)))}%;background:${(x.views||0)>=b.minViews?'#1b8a4b':'#c9a227'}"></div></div>${x.status!=='active'&&(x.views||0)<b.minViews?'<div class="mut" style="margin-top:4px">Objectif non atteint : vous pouvez relancer cette annonce.</div>':''}</span><span class="st ${x.status==='active'?'ok':''}" style="align-self:center;flex:none;margin-left:8px">${x.status==='active'?'En cours':'Terminé'}</span></div>`).join('')}`:''}
 <h2>Choisir une annonce</h2>${act.length?act.map(p=>`<div class="bx" style="display:flex;gap:10px;align-items:center"><div style="width:52px;height:52px;border-radius:10px;background:var(--line) center/cover;flex:none;background-image:url('${esc(cover(p))}')"></div><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.title)}</b></div><button class="b sm" style="margin:0" data-bp="${p.id}">🚀 Booster</button></div>`).join(''):'<div class="empty"><i>📦</i>Publiez d’abord une annonce visible par tous.</div>'}`;
+  chanCard(q('#chc',el));
   el.querySelectorAll('[data-bp]').forEach(btn=>btn.onclick=()=>{if(!ME.uverified){say('Le boost est réservé aux vendeurs vérifiés.','bad');GV.id();return}
     const p=ME.products.find(x=>x.id==btn.dataset.bp),sh=sheet(`<h1>Booster « ${esc(p.title)} »</h1><p class="gvm">${fF(b.price)} · ${b.hours} h. Votre annonce apparaît en tête, et les utilisateurs qui n’ont pas coupé les alertes reçoivent une notification. Paiement par Mobile Money.</p><button class="gvbtn gold" id="bk" data-wait="Ouverture du paiement…">Payer ${fF(b.price)}</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
     q('#bk',sh).onclick=function(){busy(this,async()=>{const slow=setTimeout(()=>say('Connexion lente… le paiement s’ouvre, patientez sans toucher à nouveau.'),7000);try{const r=await gapi('mkBoostStart',{productId:p.id});
