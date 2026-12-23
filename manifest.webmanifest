@@ -1,7 +1,7 @@
 {
   "name": "GANCHEHO",
   "short_name": "GANCHEHO",
-  "description": "Épargnez un peu chaque jour, retirez votre épargne à la fin de votre carte.",
+  "description": "Épargnez chaque jour, achetez à crédit et vendez en ligne. Argent protégé jusqu’à la livraison.",
   "lang": "fr",
   "start_url": "./?source=pwa",
   "scope": "./",

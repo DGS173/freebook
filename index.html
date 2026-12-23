@@ -12,7 +12,16 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GANCHEHO"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>GANCHEHO</title>
+<title>GANCHEHO · Épargne, achat à crédit et boutique en ligne au Bénin</title>
+<meta name="description" content="GANCHEHO : épargnez un peu chaque jour, achetez à crédit et ouvrez votre boutique gratuite. Argent protégé jusqu’à la livraison, paiement par Mobile Money MTN, Moov et Celtiis.">
+<link rel="canonical" href="https://tgancheho.pages.dev/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GANCHEHO"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="GANCHEHO · Épargne, achat à crédit et boutique en ligne au Bénin"><meta property="og:description" content="GANCHEHO : épargnez un peu chaque jour, achetez à crédit et ouvrez votre boutique gratuite. Argent protégé jusqu’à la livraison, paiement par Mobile Money MTN, Moov et Celtiis."><meta property="og:url" content="https://tgancheho.pages.dev/">
+<meta property="og:image" content="https://tgancheho.pages.dev/og-gancheho.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="GANCHEHO : épargnez, achetez à crédit, vendez en ligne">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="GANCHEHO · Épargne, achat à crédit et boutique en ligne au Bénin"><meta name="twitter:description" content="GANCHEHO : épargnez un peu chaque jour, achetez à crédit et ouvrez votre boutique gratuite. Argent protégé jusqu’à la livraison, paiement par Mobile Money MTN, Moov et Celtiis."><meta name="twitter:image" content="https://tgancheho.pages.dev/og-gancheho.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://tgancheho.pages.dev/#org", "name": "Deogratias Solution Décor", "brand": {"@type": "Brand", "name": "GANCHEHO"}, "url": "https://tgancheho.pages.dev/", "logo": "https://tgancheho.pages.dev/icon-512.png", "address": {"@type": "PostalAddress", "addressLocality": "Abomey-Calavi", "addressCountry": "BJ"}, "areaServed": "BJ"}, {"@type": "WebSite", "@id": "https://tgancheho.pages.dev/#site", "url": "https://tgancheho.pages.dev/", "name": "GANCHEHO", "inLanguage": "fr", "publisher": {"@id": "https://tgancheho.pages.dev/#org"}}, {"@type": "WebApplication", "name": "GANCHEHO", "url": "https://tgancheho.pages.dev/", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS, Web", "inLanguage": "fr", "description": "Épargne quotidienne, achats à crédit et boutiques en ligne avec paiement Mobile Money.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "XOF"}, "publisher": {"@id": "https://tgancheho.pages.dev/#org"}}]}</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet"></noscript>
@@ -259,7 +268,7 @@ body.priv .bal,body.priv .bal b{filter:blur(16px)}
 </style>
 </head>
 <body>
-<div id="app"></div><div id="tw" aria-live="polite"></div><div id="md"></div>
+<noscript><main style="max-width:560px;margin:0 auto;padding:20px;font-family:system-ui,sans-serif"><h1>GANCHEHO</h1><p>Épargnez un peu chaque jour avec une carte de 31 cases, achetez à crédit jour après jour et ouvrez votre boutique en ligne gratuitement. Votre argent est protégé jusqu’à la livraison et vos ventes sont versées sur votre compte Mobile Money (MTN, Moov, Celtiis).</p><p><a href="market.html">Découvrir le Market GANCHEHO</a></p><p>Cette application a besoin de JavaScript pour fonctionner.</p></main></noscript><div id="app"></div><div id="tw" aria-live="polite"></div><div id="md"></div>
 <script>
 const API='https://soncopaytontine.lapatience195.workers.dev/';
 const WA='2290190637844';
@@ -428,7 +437,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.30 · 23/12/2026';
+const APP_VERSION='2.31 · 23/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -1189,6 +1198,6 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="gv2.js?v=2.30"></script>
+<script src="gv2.js?v=2.31"></script>
 </body>
 </html>
