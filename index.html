@@ -427,7 +427,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.13 · 23/12/2026';
+const APP_VERSION='2.14 · 23/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -1073,7 +1073,7 @@ function resume(n){const c=card(),p=(c.pendPays||[]).find(x=>String(x.cases).spl
   S.pay={ref:p.ref,amount:p.amount,cases:String(p.cases).split(',').map(Number),late:0};S.v='pay';render()}
 async function payCancel(){await api('payCancel',{ref:S.pay.ref});await load();go('card',{cid:S.cid});toast('Paiement annulé. Vos cases sont de nouveau libres.','ok')}
 async function payNow(){const j=S.pay,u=S.me.user;let t={},st=0;
-  try{const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},
+  try{const r=await fetch(WORKER,{method:'POST',
     body:JSON.stringify({order_id:j.ref,nom:u.name,pays:CC[u.country]||''})});
     st=r.status;t=await r.json().catch(()=>({}))}
   catch(e){toast('Le service de paiement ne répond pas. Réessayez dans un instant.','bad');return}
@@ -1081,7 +1081,7 @@ async function payNow(){const j=S.pay,u=S.me.user;let t={},st=0;
   location.href=t.checkout_url}
 /* Retour du paiement : on attend la confirmation automatique */
 async function waitPaid(ref){S.v='main';S.tab='cards';await load();toast('Vérification de votre paiement…');
-  for(let i=0;i<40;i++){try{await fetch(WORKER+'verifier',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:ref})})}catch(e){}
+  for(let i=0;i<40;i++){try{await fetch(WORKER+'verifier',{method:'POST',body:JSON.stringify({order_id:ref})})}catch(e){}
     try{const j=await api('payStatus',{ref});
     if(j.status==='confirmed'){await load();toast('Paiement confirmé. Vos cases sont signées.','ok');sound('ok');return}
     if(j.status==='rejected'){toast('Paiement refusé.','bad');return}}catch(e){return}
@@ -1188,6 +1188,6 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="gv2.js?v=2.13"></script>
+<script src="gv2.js?v=2.14"></script>
 </body>
 </html>

@@ -27,7 +27,9 @@ try{const u=sessionStorage.getItem('tg_upd');if(u){sessionStorage.removeItem('tg
 async function gapi(a,d,quiet){
   try{const r=await fetch(API_,{method:'POST',body:JSON.stringify(Object.assign({a,token:tk()},d||{}))});const j=await r.json();if(!j.ok)throw new Error(j.error||'Erreur');return j}
   catch(e){const m=e.message==='Failed to fetch'?'Connexion impossible. Vérifiez votre réseau.':e.message;if(!quiet)say(m,'bad');throw new Error(m)}}
-async function busy(btn,fn){if(btn.dataset.gb)return;btn.dataset.gb=1;btn.disabled=true;try{await fn()}catch(e){}finally{delete btn.dataset.gb;btn.disabled=false}}
+const spinStart_=btn=>{const h=btn.innerHTML,mk=btn.offsetWidth<96?'<span class="gsp" style="margin:0"></span>':'<span class="gsp"></span>Patientez…';btn.innerHTML=mk;return()=>{if(btn.innerHTML===mk)btn.innerHTML=h}};
+async function busy(btn,fn){if(btn.dataset.gb)return;btn.dataset.gb=1;btn.disabled=true;const un=spinStart_(btn);try{await fn()}catch(e){}finally{delete btn.dataset.gb;btn.disabled=false;un()}}
+window.spinStart_=spinStart_;
 
 /* ---------- styles ---------- */
 const css=`
@@ -48,6 +50,7 @@ const css=`
 .gvbtn:disabled{opacity:.55}
 .gvc input,.gvc textarea,.gvc select,.gvs input,.gvs textarea,.gvs select{width:100%;font:inherit;padding:11px 12px;border-radius:12px;border:1.5px solid var(--gl);background:var(--gc);color:inherit;margin:4px 0 8px}
 .gvl{display:block;font-weight:700;font-size:.86rem;margin-top:8px}
+.gsp{display:inline-block;width:1em;height:1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:.5em;vertical-align:-.15em;animation:gsp .7s linear infinite}@keyframes gsp{to{transform:rotate(360deg)}}
 .gvchip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.76rem;font-weight:700;background:#e6f3ee;color:#0a5a52}
 .gvchip.w{background:#fff3d6;color:#8a5a00}.gvchip.d{background:#fde4df;color:#a42a16}.gvchip.ok{background:#dff5e8;color:#11683c}
 .gvsh{display:inline-flex;align-items:center;gap:6px;background:#dff5e8;color:#11683c;font-weight:800;border-radius:99px;padding:3px 11px;font-size:.82rem}
@@ -510,7 +513,7 @@ ${dc?'<div class="note ok">📄 Après le paiement, le lien de téléchargement 
     if(sv&&p.measures&&String($('#om').value||'').trim().length<3){toast('Indiquez vos mesures.','bad');return}
     const j=await api('mkOrderCreate',{productId:p.id,qty:qn,name,phone,address:$('#oa')?$('#oa').value:'',opt:sv?opt:undefined,measures:sv?$('#om').value:undefined});
     try{localStorage.setItem('mkLast',j.ref)}catch(e){}
-    let t={};try{const r=await fetch(WK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:j.ref,nom:name||'Client',pays:dc?'BJ':CO[ci][2]})});t=await r.json().catch(()=>({}))}catch(e){toast('Le service de paiement ne répond pas.','bad');return}
+    let t={};try{const r=await fetch(WK,{method:'POST',body:JSON.stringify({order_id:j.ref,nom:name||'Client',pays:dc?'BJ':CO[ci][2]})});t=await r.json().catch(()=>({}))}catch(e){toast('Le service de paiement ne répond pas.','bad');return}
     if(!t.checkout_url){toast(t.error||'Le paiement n’a pas pu démarrer.','bad');return}
     location.href=t.checkout_url})}};
 
@@ -524,7 +527,7 @@ async function download(ref){const j=await gapi('mkDocLink',{ref});window.open(j
 
 /* --- retour du paiement d'un boost --- */
 async function pageBoost(ref){R(shell('<div class="empty"><i>⏳</i>Vérification du paiement du boost…</div>',''));
-  for(let i=0;i<14;i++){try{await fetch(WK+'verifier',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:ref})})}catch(e){}
+  for(let i=0;i<14;i++){try{await fetch(WK+'verifier',{method:'POST',body:JSON.stringify({order_id:ref})})}catch(e){}
     let b;try{b=await gapi('boostCheck',{ref},true)}catch(e){R(shell(`<div class="empty"><i>😕</i>${esc(e.message)}</div>`,''));return}
     if(b.status==='active'||b.status==='ended'||i===13){R(shell(`<div class="bx" style="margin-top:16px;text-align:center"><div style="font-size:3rem">${b.status==='active'?'🚀':'⏳'}</div><h1>${b.status==='active'?'Annonce boostée !':'Paiement en attente'}</h1><p>${b.status==='active'?`Votre annonce passe en tête du Market jusqu’au ${fdt(b.ends)}.`:'Le paiement n’est pas encore confirmé. S’il a été débité, le boost démarrera automatiquement dans quelques minutes.'}</p><a class="b" href="?v=sell" onclick="S.stab='bst';go('v=sell');return false">Retour à mon espace vendeur</a></div>`,''));return}
     await new Promise(r=>setTimeout(r,3000))}}
@@ -619,9 +622,9 @@ ${b.boosts.length?`<h2>Mes boosts</h2>${b.boosts.map(x=>`<div class="bx" style="
 <h2>Choisir une annonce</h2>${act.length?act.map(p=>`<div class="bx" style="display:flex;gap:10px;align-items:center"><div style="width:52px;height:52px;border-radius:10px;background:var(--line) center/cover;flex:none;background-image:url('${esc(cover(p))}')"></div><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.title)}</b></div><button class="b sm" style="margin:0" data-bp="${p.id}">🚀 Booster</button></div>`).join(''):'<div class="empty"><i>📦</i>Publiez d’abord une annonce visible par tous.</div>'}`;
   el.querySelectorAll('[data-bp]').forEach(btn=>btn.onclick=()=>{if(!ME.uverified){say('Le boost est réservé aux vendeurs vérifiés.','bad');GV.id();return}
     const p=ME.products.find(x=>x.id==btn.dataset.bp),sh=sheet(`<h1>Booster « ${esc(p.title)} »</h1><p class="gvm">${fF(b.price)} · ${b.hours} h. Votre annonce apparaît en tête, et les utilisateurs qui n’ont pas coupé les alertes reçoivent une notification. Paiement par Mobile Money.</p><button class="gvbtn gold" id="bk">Payer ${fF(b.price)}</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
-    q('#bk',sh).onclick=function(){busy(this,async()=>{const r=await gapi('mkBoostStart',{productId:p.id});
-      let t={};try{const res=await fetch(WK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:r.ref,nom:ME.shop.name,pays:'BJ'})});t=await res.json().catch(()=>({}))}catch(e){say('Le service de paiement ne répond pas.','bad');return}
-      if(!t.checkout_url){const m=t.error||'Le paiement n’a pas pu démarrer.';say(m,'bad');let e=q('#bke',sh);if(!e){e=document.createElement('p');e.id='bke';e.className='gvm';e.style.cssText='color:#a42a16;font-weight:600';q('#bk',sh).before(e)}e.textContent=m+' Réessayez dans un instant ; si cela continue, contactez l’assistance.';return}location.href=t.checkout_url})}})}
+    q('#bk',sh).onclick=function(){busy(this,async()=>{const slow=setTimeout(()=>say('Connexion lente… le paiement s’ouvre, patientez sans toucher à nouveau.'),7000);try{const r=await gapi('mkBoostStart',{productId:p.id});
+      let t={};try{const res=await fetch(WK,{method:'POST',body:JSON.stringify({order_id:r.ref,nom:ME.shop.name,pays:'BJ'})});t=await res.json().catch(()=>({}))}catch(e){say('Le service de paiement ne répond pas.','bad');return}
+      if(!t.checkout_url){const m=t.error||'Le paiement n’a pas pu démarrer.';say(m,'bad');let e=q('#bke',sh);if(!e){e=document.createElement('p');e.id='bke';e.className='gvm';e.style.cssText='color:#a42a16;font-weight:600';q('#bk',sh).before(e)}e.textContent=m+' Réessayez dans un instant ; si cela continue, contactez l’assistance.';return}location.href=t.checkout_url}finally{clearTimeout(slow)}})}})}
 
 /* Commandes : service, mesures, message, retrait livreur */
 async function ordExtras(){

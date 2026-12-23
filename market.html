@@ -108,7 +108,7 @@ async function api(a,d={},quiet){
   catch(e){const m=e.message==='Failed to fetch'?'Connexion impossible. Vérifiez votre réseau.':e.message;if(!quiet)toast(m,'bad');throw new Error(m)}
 }
 function toast(t,k){const e=document.createElement('div');e.className='toast '+(k||'');e.textContent=t;$('#tw').appendChild(e);setTimeout(()=>e.remove(),4200)}
-async function B(btn,fn){if(btn.dataset.busy)return;btn.dataset.busy=1;btn.disabled=true;try{await fn()}catch(e){}finally{delete btn.dataset.busy;btn.disabled=false}}
+async function B(btn,fn){if(btn.dataset.busy)return;btn.dataset.busy=1;btn.disabled=true;const un=window.spinStart_?window.spinStart_(btn):()=>{};try{await fn()}catch(e){}finally{delete btn.dataset.busy;btn.disabled=false;un()}}
 const imgU=x=>/^https?:/.test(x)?x:API+'img/'+x;
 const cover=p=>p.photos&&p.photos[0]?imgU(p.photos[0]):'';
 async function needCats(){if(!CATS.length){try{HOME=HOME||await api('mkHome',{},true);CATS=HOME.cats}catch(e){}}}
@@ -235,7 +235,7 @@ function buyOnline(){const {p,s}=S.pr;let q=1,ci=0;
     const phone='+'+c[1]+' '+loc;
     const j=await api('mkOrderCreate',{productId:p.id,qty:q,name:$('#on').value,phone,address:$('#oa').value});
     try{localStorage.setItem('mkLast',j.ref)}catch(e){}
-    let t={};try{const r=await fetch(WK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:j.ref,nom:$('#on').value,pays:c[2]})});t=await r.json().catch(()=>({}))}catch(e){toast('Le service de paiement ne répond pas.','bad');return}
+    let t={};try{const r=await fetch(WK,{method:'POST',body:JSON.stringify({order_id:j.ref,nom:$('#on').value,pays:c[2]})});t=await r.json().catch(()=>({}))}catch(e){toast('Le service de paiement ne répond pas.','bad');return}
     if(!t.checkout_url){toast(t.error||'Le paiement n’a pas pu démarrer.','bad');return}
     location.href=t.checkout_url})}}
 function report(kind,target){const sh=document.createElement('div');sh.className='sheet';
@@ -260,7 +260,7 @@ function shareShop(){const s=S.shop,u=pageUrl('b='+s.slug);const sh=document.cre
 /* ---------- suivi d'une commande en ligne ---------- */
 async function pageOrder(ref){R(shell('<div class="empty"><i>⏳</i>Vérification du paiement…</div>',''));
   const ST={pending:['w','En attente de paiement'],paid:['ok','Payée · le vendeur prépare la livraison'],delivered:['ok','Livrée'],cancelled:['d','Annulée'],dispute:['w','Problème signalé']};
-  for(let i=0;i<14;i++){try{await fetch(WK+'verifier',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:ref})})}catch(e){}
+  for(let i=0;i<14;i++){try{await fetch(WK+'verifier',{method:'POST',body:JSON.stringify({order_id:ref})})}catch(e){}
     let o;try{o=await api('mkOrderStatus',{ref},true)}catch(e){R(shell(`<div class="empty"><i>😕</i>${esc(e.message)}</div>`,''));return}
     if(o.status!=='pending'||i===13){const s=ST[o.status]||['',o.status];
       R(shell(`<div class="bx" style="margin-top:16px"><h1>Votre commande</h1><span class="st ${s[0]}">${esc(s[1])}</span><p><b>${esc(o.title)}</b> × ${o.qty}<br>${F(o.total)} · ${esc(o.shop)}</p><p class="mut">Référence ${esc(o.ref)}</p>
@@ -349,7 +349,7 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
   toast(st==='active'?'Annonce publiée.':'Annonce enregistrée.','ok');ME=await api('mkMyShop');dash('prod')}
 
 </script>
-<script src="gv2.js?v=2.13"></script>
+<script src="gv2.js?v=2.14"></script>
 <script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
