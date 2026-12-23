@@ -93,7 +93,7 @@ label.l{font-weight:600;font-size:.88rem;display:block;margin-top:6px}
 <div id="tw"></div>
 <script>
 const API='https://soncopaytontine.lapatience195.workers.dev/';
-const WK=API; // worker (paiement Soncopay)
+const WK=API; // worker (paiement)
 const MKT_OWN_PAGE='market.html';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -188,7 +188,7 @@ async function pageProduct(id){R(shell(skel(2),'')); await needCats();
 ${md?`<div class="note ok" style="margin-top:10px"><b>Payez à crédit dès ${F(md)} par jour</b><div class="mut">Vous choisissez le montant par jour et la durée. Votre argent est gardé par GANCHEHO jusqu’à la livraison.</div></div>`:''}</div>
 ${p.descr?`<div class="bx"><b>Description</b><p style="white-space:pre-line;margin:.4em 0 0">${esc(p.descr)}</p></div>`:''}
 <a class="bx" href="?b=${esc(s.slug)}" onclick="go('b=${esc(s.slug)}');return false" style="display:flex;gap:12px;align-items:center;color:var(--ink)"><div class="shc" style="width:56px"><div class="av" style="width:52px;height:52px;margin:0;${s.logo?`background-image:url('${esc(imgU(s.logo))}')`:''}">${s.logo?'':esc(s.name[0])}</div></div><div style="flex:1"><b>${esc(s.name)}${s.verified?' <span class="vb">✔ Vérifiée</span>':''}</b><div class="mut">${esc(s.city||'')} · Voir la boutique</div></div><span>›</span></a>
-<div class="bx"><b>Comment acheter ?</b><div class="mut" style="margin-top:4px">${p.credit?'• <b>À crédit</b> : vous cotisez chaque jour sur votre carte T-GANCHEHO, le vendeur livre quand la cotisation est complète.<br>':''}${p.cod?'• <b>À la livraison</b> : vous convenez avec le vendeur sur WhatsApp et payez à la réception.<br>':''}${p.wa||p.type==='service'?'💬 <b>WhatsApp</b> : vous discutez directement avec le vendeur.<br>':''}${p.online?'📲 <b>En ligne</b> : paiement Mobile Money sécurisé par Soncopay.':''}</div></div>
+<div class="bx"><b>Comment acheter ?</b><div class="mut" style="margin-top:4px">${p.credit?'• <b>À crédit</b> : vous cotisez chaque jour sur votre carte T-GANCHEHO, le vendeur livre quand la cotisation est complète.<br>':''}${p.cod?'• <b>À la livraison</b> : vous convenez avec le vendeur sur WhatsApp et payez à la réception.<br>':''}${p.wa||p.type==='service'?'💬 <b>WhatsApp</b> : vous discutez directement avec le vendeur.<br>':''}${p.online?'📲 <b>En ligne</b> : paiement Mobile Money sécurisé.':''}</div></div>
 <div class="row"><button class="g sm" style="flex:1" onclick="report('product',${p.id})">⚠ Signaler cette annonce</button></div>
 ${j.related.length?`<h2>Vous aimerez aussi</h2><div class="hs">${j.related.map(card).join('')}</div>`:''}
 <div class="bar"><div>${modes.length?modes.slice(0,2).join(''):'<button class="g" disabled>Indisponible</button>'}</div></div>
@@ -222,7 +222,7 @@ function buyOnline(){const {p,s}=S.pr;let q=1,ci=0;
 <label class="l">Votre nom</label><input id="on" autocomplete="name" placeholder="Nom et prénom">
 <label class="l">Téléphone (WhatsApp)</label><div class="phone"><button type="button" class="cob" id="cob"><span class="fl">${flag(CO[0][2])}</span> +${CO[0][1]} ▾</button><input id="op" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Ex. : 01 97 00 00 00"></div>
 <label class="l">Adresse de livraison</label><textarea id="oa" rows="2" placeholder="Ville, quartier, repère"></textarea>
-<div class="note">Vous payez par Mobile Money (Soncopay). Le vendeur est prévenu et vous livre. Un problème ? Il peut être signalé depuis le suivi de commande.</div>
+<div class="note">Vous payez par Mobile Money. Le vendeur est prévenu et vous livre. Un problème ? Il peut être signalé depuis le suivi de commande.</div>
 <button class="b" id="ob">Continuer vers le paiement</button><button class="g" onclick="this.closest('.sheet').remove()">Annuler</button></div>`;
   document.body.appendChild(sh);
   const upd=()=>{$('#qv').textContent=q;$('#qt').textContent=F(p.price*q);$('#qm').disabled=q<=1;$('#qp').disabled=q>=mx};
@@ -338,7 +338,7 @@ function prodForm(id){const p=id?ME.products.find(x=>x.id===id):null;S.ed=p?p.id
 <label style="display:flex;gap:10px;margin:10px 0" id="mc"><input type="checkbox" id="m1" style="width:auto;margin:3px 0" ${p&&p.credit?'checked':''}><span><b>À crédit</b><br><span class="mut">Le client cotise chaque jour sur T-GANCHEHO (produits de 2 000 F et plus). Vous livrez quand c’est payé, argent protégé.${pay?'':' <b style="color:var(--bad)">Compte de versement requis.</b>'}</span></span></label>
 <label style="display:flex;gap:10px;margin:10px 0" id="md"><input type="checkbox" id="m2" style="width:auto;margin:3px 0" ${p&&p.cod?'checked':''}><span><b>Paiement à la livraison</b><br><span class="mut">Le client commande sur WhatsApp et paie à la réception.</span></span></label>
 <label style="display:flex;gap:10px;margin:10px 0"><input type="checkbox" id="m3" style="width:auto;margin:3px 0" ${!p||p.wa?'checked':''}><span><b>Commande WhatsApp</b><br><span class="mut">Le client vous écrit directement sur WhatsApp.</span></span></label>
-${ME.shop.online?`<label style="display:flex;gap:10px;margin:10px 0" id="mo2"><input type="checkbox" id="m4" style="width:auto;margin:3px 0" ${p&&p.online?'checked':''}><span><b>Paiement en ligne</b><br><span class="mut">Mobile Money via Soncopay, versé sous 72 h après livraison.</span></span></label>`:`<div class="mut">Vous voulez le paiement en ligne direct ? Contactez T-GANCHEHO pour l’activer.</div>`}</div>
+${ME.shop.online?`<label style="display:flex;gap:10px;margin:10px 0" id="mo2"><input type="checkbox" id="m4" style="width:auto;margin:3px 0" ${p&&p.online?'checked':''}><span><b>Paiement en ligne</b><br><span class="mut">Mobile Money, versé sous 72 h après livraison.</span></span></label>`:`<div class="mut">Vous voulez le paiement en ligne direct ? Contactez T-GANCHEHO pour l’activer.</div>`}</div>
 <div class="note">Interdit : documents, vidéos, produits illégaux.</div>
 <button class="b" onclick="B(this,()=>saveProd('active'))">Publier</button><button class="g" onclick="B(this,()=>saveProd('hidden'))">Enregistrer sans publier</button>`,'sell'));setT(S.pt);reP()}
 function setT(t){S.pt=t;document.querySelectorAll('#ty button').forEach((b,i)=>b.classList.toggle('on',(i===0)===(t==='produit')));$('#pxp').style.display=t==='service'?'none':'';
@@ -349,7 +349,7 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
   toast(st==='active'?'Annonce publiée.':'Annonce enregistrée.','ok');ME=await api('mkMyShop');dash('prod')}
 
 </script>
-<script src="gv2.js?v=2.12"></script>
+<script src="gv2.js?v=2.13"></script>
 <script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

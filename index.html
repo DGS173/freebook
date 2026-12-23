@@ -427,7 +427,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.12 · 23/12/2026';
+const APP_VERSION='2.13 · 23/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -625,7 +625,7 @@ function aboutH(){
 <h2>Comment ça marche</h2><div class="box">
 ${st(1,'Créez votre compte','Choisissez votre pays, saisissez votre téléphone et votre e-mail. Un code de vérification vous est envoyé par e-mail.')}
 ${st(2,'Ouvrez votre carte','Donnez-lui un nom et un projet si vous le souhaitez, choisissez votre montant par jour (250 F, ou 500 F et plus) et la durée : 1, 3, 6 ou 12 mois. Une carte de 31 cases correspond à un mois.')}
-${st(3,'Signez vos cases','Touchez une ou plusieurs cases et payez par Mobile Money avec Soncopay. La case passe au vert dès que le paiement est confirmé.')}
+${st(3,'Signez vos cases','Touchez une ou plusieurs cases et payez par Mobile Money. La case passe au vert dès que le paiement est confirmé.')}
 ${st(4,'Retirez votre épargne','Quand les 31 cases d’une carte sont signées, demandez le retrait. Il est confirmé par un code reçu par e-mail.')}</div>
 <h2>Votre carte</h2>${sheet(demo,'Votre nom',false)}
 <p class="mut" style="text-align:center">Exemple de carte : les cases signées passent au vert, la case du jour est entourée d’or.</p>
@@ -633,7 +633,7 @@ ${st(4,'Retirez votre épargne','Quand les 31 cases d’une carte sont signées,
 <p class="mut" style="margin:4px 2px">Carte à 250 F par jour : frais de carte de 75 F (offerts sur 12 mois).</p>
 <div class="box"><b>Exemple chiffré</b><div class="mut">Carte de 1 mois à 500 F par jour : vous cotisez 31 × 500 = 15 500 F. Commission : 1 jour de cotisation (500 F). Frais de carte : 100 F, une seule fois. Vous retirez <b>14 900 F</b>. Exemple indicatif.</div></div>
 <h2>Votre sécurité</h2><div class="box">
-<div class="mut">• Votre e-mail est vérifié par un code à l’inscription.<br>• Les paiements passent par Soncopay, avec Mobile Money.<br>• Protégez votre compte avec un code PIN, Google Authenticator ou l’empreinte digitale.<br>• Chaque retrait demande un code envoyé à votre e-mail.</div></div>
+<div class="mut">• Votre e-mail est vérifié par un code à l’inscription.<br>• Les paiements se font par Mobile Money, de façon sécurisée.<br>• Protégez votre compte avec un code PIN, Google Authenticator ou l’empreinte digitale.<br>• Chaque retrait demande un code envoyé à votre e-mail.</div></div>
 <h2>Parrainage</h2><div class="box"><div class="mut">Invitez vos proches avec votre code : vous gagnez <b>50 F</b> quand un ami active sa première carte, et lui reçoit <b>25 F</b>. Ce bonus sert à payer vos cases.</div></div>
 <h2>Questions fréquentes</h2>${faq.map(q=>`<details class="box faq"><summary>${q[0]}</summary><p class="mut">${q[1]}</p></details>`).join('')}
 <div class="box" style="text-align:center"><b>Besoin d’aide ?</b><div class="mut">Notre assistance répond sur WhatsApp.</div>
@@ -1063,7 +1063,7 @@ async function sign(b){const c=card(),j=await api('sign',{cardId:c.id,cases:S.se
 function payH(){const j=S.pay,c=card();return `${head('Paiement',`go('card',{cid:${c.id}})`)}<div class="box">
 <div class="mut">Montant à payer</div><div class="big">${F(j.amount)}</div>
 <div class="mut">${j.cases?j.cases.length+' case'+(j.cases.length>1?'s':'')+' · ':''}Référence ${esc(j.ref)}${j.late?' · dont '+F(j.late*pen())+' de pénalité de retard':''}</div>
-<p class="mut">Le montant est déjà calculé : vous n’avez rien à saisir. Vous payez en toute sécurité avec Soncopay (Mobile Money), et vos cases passent au vert automatiquement dès que le paiement est confirmé.</p>
+<p class="mut">Le montant est déjà calculé : vous n’avez rien à saisir. Vous payez en toute sécurité par Mobile Money, et vos cases passent au vert automatiquement dès que le paiement est confirmé.</p>
 <button class="b" onclick="B(this,payNow)">Payer ${F(j.amount)}</button></div>
 <button class="g" onclick="B(this,()=>load().then(()=>go('card',{cid:${c.id}})))">Retour à ma carte</button>
 <button class="g" onclick="B(this,payCancel)">Annuler ce paiement</button>
@@ -1079,7 +1079,7 @@ async function payNow(){const j=S.pay,u=S.me.user;let t={},st=0;
   catch(e){toast('Le service de paiement ne répond pas. Réessayez dans un instant.','bad');return}
   if(!t.checkout_url){toast(t.error||('Le paiement n’a pas pu démarrer (code '+st+').'),'bad');return}
   location.href=t.checkout_url}
-/* Retour de Soncopay : on attend la confirmation automatique */
+/* Retour du paiement : on attend la confirmation automatique */
 async function waitPaid(ref){S.v='main';S.tab='cards';await load();toast('Vérification de votre paiement…');
   for(let i=0;i<40;i++){try{await fetch(WORKER+'verifier',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:ref})})}catch(e){}
     try{const j=await api('payStatus',{ref});
@@ -1188,6 +1188,6 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="gv2.js?v=2.12"></script>
+<script src="gv2.js?v=2.13"></script>
 </body>
 </html>
