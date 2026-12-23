@@ -1,7 +1,7 @@
 /* GANCHEHO : service worker.
    À CHAQUE nouvelle version de l'application, changez le numéro ci-dessous (v1.6 -> v1.7...) :
    les clients voient alors « Mise à jour disponible ». */
-const VERSION = "tg-v2.20";
+const VERSION = "tg-v2.21";
 const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "gv2.js"];
 
 self.addEventListener("install", e => {
@@ -48,8 +48,16 @@ async function lire() {
   if (api && sub) {
     try {
       const after = Number(await metaGet("last")) || 0, afterb = Number(await metaGet("lastb")) || 0;
-      const r = await fetch(api, { method: "POST", body: JSON.stringify({ a: "pushPeek", endpoint: sub.endpoint, after, afterb }) });
-      const j = await r.json();
+      /* le téléphone vient de se réveiller : le réseau peut mettre quelques secondes à revenir, on réessaie */
+      const peek = async (a, b) => {
+        for (let t = 0; t < 3; t++) {
+          try { const r = await fetch(api, { method: "POST", body: JSON.stringify({ a: "pushPeek", endpoint: sub.endpoint, after: a, afterb: b }) }); const x = await r.json(); if (x && x.notes) return x; } catch (e) {}
+          await new Promise(ok => setTimeout(ok, 1500 * (t + 1)));
+        }
+        return { notes: [], bc: [] };
+      };
+      let j = await peek(after, afterb);
+      if (!(j.notes || []).length && !(j.bc || []).length && after) j = await peek(0, afterb); // rien de neuf : on reprend les messages des 15 dernières minutes
       let max = after;
       for (const n of (j.notes || [])) {
         max = Math.max(max, n.id);
