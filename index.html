@@ -337,10 +337,11 @@ function tone(f,t0,d,v,ty){const a=ac();if(!a)return;const o=a.createOscillator(
   g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v||.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
 const SND_NO={};
 function sound(k){if(!sndOn())return;
-  const f={notif:'notif2.mp3',win:'win.mp3'}[k]; // fichiers facultatifs placés à côté de index.html ; sinon le son généré est utilisé
+  const f={notif:'notif-marimba.mp3',pay:'paiement-cloche.mp3',win:'win.mp3'}[k]; // fichiers facultatifs placés à côté de index.html ; sinon le son généré est utilisé
   if(f&&!SND_NO[k]){try{const a=new Audio(f);a.volume=.9;a.onerror=()=>{SND_NO[k]=1;gen(k)};const p=a.play();if(p&&p.catch)p.catch(()=>{});return}catch(e){}}
   gen(k)}
 function gen(k){try{
+  if(k==='pay')k='ok';
   if(k==='win'){[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,i*.13,.55,.15,'triangle'));tone(1568,.7,1,.11);tone(2093,.85,.9,.07)}
   else if(k==='ok'){tone(880,0,.25,.13);tone(1318.5,.12,.45,.13)}
   else{tone(659.25,0,.22,.14);tone(987.77,.15,.28,.14);tone(1318.5,.3,.5,.12)}}catch(e){}}
@@ -427,7 +428,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.27 · 23/12/2026';
+const APP_VERSION='2.28 · 23/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -464,7 +465,7 @@ function afterLoad(){const m=S.me;if(!m)return;
   const k='tgnlast',last=localStorage.getItem(k),ev=m.events||[],max=ev.reduce((a,e)=>e.t>a?e.t:a,'');
   if(last===null){localStorage.setItem(k,max||'0')}
   else{ev.slice().reverse().forEach(e=>{if(e.t>last){
-      if(e.k==='pay'&&e.s==='confirmed')notify('Paiement confirmé',`${e.n} case${e.n>1?'s':''} signée${e.n>1?'s':''} · ${F(e.amount)}`,'p'+e.t);
+      if(e.k==='pay'&&e.s==='confirmed'){sound('pay');notify('Paiement confirmé',`${e.n} case${e.n>1?'s':''} signée${e.n>1?'s':''} · ${F(e.amount)}`,'p'+e.t)}
       if(e.k==='wd'&&e.s==='paid')notify('Retrait envoyé',F(e.amount)+' ont été envoyés sur votre Mobile Money.','w'+e.t)}});
     if(max>last)localStorage.setItem(k,max)}
   const day='tgrem'+new Date().toISOString().slice(0,10),td=todo();
@@ -1083,7 +1084,7 @@ async function payNow(){const j=S.pay,u=S.me.user;let t={},st=0;
 async function waitPaid(ref){S.v='main';S.tab='cards';await load();toast('Vérification de votre paiement…');
   for(let i=0;i<40;i++){try{await fetch(WORKER+'verifier',{method:'POST',body:JSON.stringify({order_id:ref})})}catch(e){}
     try{const j=await api('payStatus',{ref});
-    if(j.status==='confirmed'){await load();toast('Paiement confirmé. Vos cases sont signées.','ok');sound('ok');return}
+    if(j.status==='confirmed'){await load();toast('Paiement confirmé. Vos cases sont signées.','ok');sound('pay');return}
     if(j.status==='rejected'){toast('Paiement refusé.','bad');return}}catch(e){return}
     await new Promise(r=>setTimeout(r,3000))}
   toast('Paiement en cours de traitement. Il apparaîtra dans votre historique dès confirmation.')}
@@ -1188,6 +1189,6 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="gv2.js?v=2.27"></script>
+<script src="gv2.js?v=2.28"></script>
 </body>
 </html>
