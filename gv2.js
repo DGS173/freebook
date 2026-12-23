@@ -284,11 +284,14 @@ ${sm(S.front,dd.back?'Pièce · recto':S.doc==='cip'?'CIP · face photo':'Pièce
   r0()}
 
 /* ---------- aide : assistant + réclamations ---------- */
-const TAWK_ID=''; /* identifiant du chat en direct Tawk.to : « idPropriété/idWidget » (vide = désactivé) */
-function tawkOpen(){if(!TAWK_ID)return false;const T=window.Tawk_API=window.Tawk_API||{};
-  if(T.maximize){try{T.showWidget();T.maximize()}catch(e){}return true}
-  window.Tawk_LoadStart=new Date();T.onLoad=()=>{try{T.showWidget();T.maximize()}catch(e){}};T.onChatMinimized=()=>{try{T.hideWidget()}catch(e){}};
-  const s=document.createElement('script');s.async=true;s.src='https://embed.tawk.to/'+TAWK_ID;s.charset='UTF-8';s.setAttribute('crossorigin','*');document.head.appendChild(s);return true}
+const TAWK_ID='6b2b6df4fa351344424adfb3/default'; /* chat en direct Tawk.to : « idPropriété/idWidget » (vide = désactivé) */
+function tawkOpen(info){if(!TAWK_ID)return false;const T=window.Tawk_API=window.Tawk_API||{};
+  const feed=()=>{try{T.setAttributes({name:String(info&&info.name||'').slice(0,60),source:'assistant GANCHEHO',resume:String(info&&info.resume||'').slice(-900)},()=>{})}catch(e){}};
+  if(T.maximize&&window._tawkReady){feed();try{T.showWidget();T.maximize()}catch(e){}return true}
+  if(info&&info.name)T.visitor={name:String(info.name).slice(0,60)};
+  window.Tawk_LoadStart=new Date();T.onLoad=()=>{window._tawkReady=1;feed();try{T.showWidget();T.maximize()}catch(e){}};T.onChatMinimized=()=>{try{T.hideWidget()}catch(e){}};
+  if(!document.getElementById('tawkjs')){const s=document.createElement('script');s.id='tawkjs';s.async=true;s.src='https://embed.tawk.to/'+TAWK_ID;s.charset='UTF-8';s.setAttribute('crossorigin','*');document.head.appendChild(s)}
+  return true}
 function openHelp(ref0){if(needLogin())return;
   const lk='border:0;background:none;color:var(--gp);font:inherit;font-weight:700;padding:8px 2px;cursor:pointer';
   const w=panel('Aide',`<div class="gvx" style="padding:0;overflow:hidden">
@@ -306,12 +309,14 @@ function openHelp(ref0){if(needLogin())return;
   const chips=l0=>{const l=(l0||[]).filter(t=>!/r[ée]clamation/i.test(t)).slice(0,3);const h=q('#hq',w);h.innerHTML=l.map(t=>`<button type="button" style="${chipCss}">${esc(t)}</button>`).join('');h.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>ask(l[i]))};
   const prev=()=>{q('#hp',w).innerHTML=pend?`<div class="gvm" style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><img src="${pend}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:8px"><span style="flex:1">Capture jointe</span><button type="button" id="hx" style="${lk};padding:4px">Retirer</button></div>`:'';const x=q('#hx',w);if(x)x.onclick=()=>{pend='';prev()}};
   q('#hc',w).onclick=async()=>{const f=await pickPhoto();if(f){pend=f;prev()}};
-  const team=()=>{if(!tawkOpen())newTicket(ref)};
+  const info=()=>({name:(typeof S!=='undefined'&&S&&S.me&&S.me.name)||(typeof ME!=='undefined'&&ME&&ME.shop&&ME.shop.name)||'',resume:hist.map(m=>(m.me?'Client : ':'Assistant : ')+m.t).join('\n')});
+  const live=()=>{if(!tawkOpen(info()))return false;say('Le chat en direct s’ouvre… un membre de l’équipe vous répond ici.');if(!window._tawkReady)setTimeout(()=>{if(!window._tawkReady)say('Le chat en direct ne s’est pas ouvert. Touchez « Ou laisser un message ».','bad')},15000);return true};
+  const team=()=>{if(!live())newTicket(ref)};
   const esc2=()=>{const h=q('#he',w);if(h.firstChild)return;
-    h.innerHTML=`<div style="margin:2px 14px 10px;padding:12px;border-radius:14px;background:var(--gs,#eef6f2)"><b>Une personne peut vous aider</b><div class="gvm" style="margin:2px 0 10px">Je transmets cette conversation à l’équipe GANCHEHO.</div><button type="button" class="gvbtn" id="he1" style="margin:0">Envoyer à l’équipe</button>${TAWK_ID?`<button type="button" id="he2" style="${lk};display:block;margin:6px auto 0">Discuter en direct</button>`:''}</div>`;
+    h.innerHTML=`<div style="margin:2px 14px 10px;padding:12px;border-radius:14px;background:var(--gs,#eef6f2)"><b>Une personne peut vous aider</b><div class="gvm" style="margin:2px 0 10px">${TAWK_ID?'Discutez en direct avec l’équipe GANCHEHO : elle voit votre conversation avec l’assistant.':'Je transmets cette conversation à l’équipe GANCHEHO.'}</div>${TAWK_ID?`<button type="button" class="gvbtn" id="he2" style="margin:0">Discuter avec l’équipe</button><button type="button" id="he1" style="${lk};display:block;margin:6px auto 0">Ou laisser un message</button>`:`<button type="button" class="gvbtn" id="he1" style="margin:0">Envoyer à l’équipe</button>`}</div>`;
     q('#he1',w).onclick=function(){busy(this,async()=>{const qs=hist.filter(m=>m.me).map(m=>m.t),sub='Aide : '+(qs[0]||'conversation').slice(0,60),body=hist.map(m=>(m.me?'Client : ':'Assistant : ')+m.t).join('\n').slice(-950);
       await gapi('ticketNew',{ref,subject:sub,body:body.length<10?body+' (conversation avec l’assistant)':body});say('Envoyé à l’équipe. Réponse dans « Mes réclamations ».','ok');q('#he',w).innerHTML='';if(w._reload)w._reload()})};
-    const b2=q('#he2',w);if(b2)b2.onclick=tawkOpen;bx.scrollTop=bx.scrollHeight};
+    const b2=q('#he2',w);if(b2)b2.onclick=()=>{if(!live())newTicket(ref)};bx.scrollTop=bx.scrollHeight};
   async function ask(t,im){if(wait)return;wait=true;add(im?(t?t+' · ':'')+'Capture jointe':t,1);nq++;const m=/\b(?:MKT|CRD|PAY|BST)-[A-Za-z0-9]{4,}\b/i.exec(t);if(m)ref=m[0].toUpperCase();
     q('#hq',w).innerHTML='';bx.insertAdjacentHTML('beforeend','<div class="gvmsg" id="hty" style="opacity:.6">…</div>');bx.scrollTop=bx.scrollHeight;
     try{const j=await gapi('assist',{q:t,ref,hist:hist.slice(-7,-1),img:im||'',n:nq},true);q('#hty',w).remove();add(j.reply);chips(j.suggest);if(nq>=5)esc2()}catch(e){const y=q('#hty',w);if(y)y.remove();add(e.message);chips(ASK)}finally{wait=false}}
