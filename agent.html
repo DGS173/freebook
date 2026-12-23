@@ -42,6 +42,9 @@ details pre{white-space:pre-wrap;margin:6px 0 0;font:inherit;font-size:.88rem;co
 .qr{display:flex;gap:6px;overflow-x:auto;margin:8px 0;padding-bottom:2px}.qr button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--pri);border-radius:99px;padding:7px 12px;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;white-space:nowrap}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .err{color:var(--bad);font-weight:600}
+.nt{font-size:.8rem;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
+.cht{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin:10px 0}.cht h3{margin:.9em 0 .2em;font-size:1rem}.cht p{margin:.2em 0 .6em}
+.ck{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.ck input{width:22px;height:22px;margin:2px 0;flex:none}
 #tw{position:fixed;top:calc(10px + env(safe-area-inset-top));left:0;right:0;z-index:60;display:flex;justify-content:center;pointer-events:none;padding:0 12px}
 .toast{max-width:520px;width:100%;background:#14261e;color:#fff;padding:13px 16px;border-radius:14px;font-weight:600;border-left:5px solid #ff7b66}
 </style>
@@ -81,13 +84,13 @@ function login(msg){stopAll();let email='';
 /* ---------- accueil : liste ---------- */
 async function home(){stopAll();CUR=null;
   $('#app').innerHTML=`<div class="top"><div class="nm"><b id="nm"></b><span class="mut" id="sub"></span></div><button class="sw" id="sw" aria-pressed="false"><i></i><span id="swt">Hors ligne</span></button><button class="g" id="qt" style="width:auto;margin:0;padding:8px 12px">Quitter</button></div>
-  <div class="tabs"><button id="t1">Mes discussions</button><button id="t2">File d’attente</button></div><div id="ls"></div>`;
+  <div id="pb"></div><div class="tabs"><button id="t1">Mes discussions</button><button id="t2">File d’attente</button></div><div id="ls"></div><p class="nt">Les discussions sont enregistrées et peuvent être relues par la direction pour la qualité du service.</p>`;
   $('#nm').textContent=NAME;
   $('#qt').onclick=()=>{if(confirm('Se déconnecter ? Vous passerez hors ligne.'))logout()};
   $('#sw').onclick=function(){busy(this,async()=>{await setOnline(!ONLINE)})};
   $('#t1').onclick=()=>{TAB='mine';paintList()};$('#t2').onclick=()=>{TAB='queue';paintList()};
-  try{const m=await api('agentMe');ONLINE=m.online;NAME=m.name;$('#nm').textContent=NAME}catch(e){return}
-  paintSw();await refresh();
+  try{const m=await api('agentMe');ONLINE=m.online;NAME=m.name;$('#nm').textContent=NAME;if(!m.charter){charter();return}}catch(e){return}
+  paintSw();pushBtn();await refresh();
   timers.list=setInterval(()=>{if(!document.hidden)refresh()},5000);beat()}
 function paintSw(){const s=$('#sw');if(!s)return;s.classList.toggle('on',ONLINE);s.setAttribute('aria-pressed',ONLINE);$('#swt').textContent=ONLINE?'Disponible':'Hors ligne';
   const sub=$('#sub');if(sub)sub.textContent=ONLINE?'Les clients peuvent vous écrire.':'Passez « Disponible » pour recevoir des discussions.'}
@@ -113,7 +116,7 @@ async function openChat(id){stopAll();CUR=id;seen={};
 async function loadChat(first){try{const j=await api('agentThread',{id:CUR});
     $('#cn').textContent=j.client;$('#cs').textContent=j.mine?'Cette discussion est à vous':'Pas encore prise';
     if(first)$('#cx').innerHTML=j.context?`<details><summary class="mut">Conversation du client avec l’assistant</summary><pre>${esc(j.context)}</pre></details>`:'';
-    const box=$('#ms');let add=false;j.msgs.forEach(m=>{if(seen[m.id])return;seen[m.id]=1;add=true;if(!first&&m.w==='client')beep();box.insertAdjacentHTML('beforeend',`<div class="m ${m.w==='agent'?'a':''}">${esc(m.t)}</div>`)});
+    const box=$('#ms');let add=false;j.msgs.forEach(m=>{if(seen[m.id])return;seen[m.id]=1;add=true;if(!first&&m.w==='client')beep();box.insertAdjacentHTML('beforeend',`<div class="m ${m.w==='agent'?'a':''}">${esc(m.t)}${m.w==='agent'&&m.who&&m.who!==NAME?`<small>${esc(m.who)}</small>`:''}</div>`)});
     if(add||first)box.scrollTop=box.scrollHeight;
     const ac=$('#ac');const sig=j.mine?'m':'q';if(ac.dataset.s!==sig){ac.dataset.s=sig;
       if(j.mine){ac.innerHTML=`<div class="qr">${QR.map((t,i)=>`<button data-i="${i}">${esc(t.replace('{nom}',NAME).slice(0,34))}…</button>`).join('')}</div><textarea id="tx" rows="2" maxlength="1000" placeholder="Votre réponse"></textarea><div class="row"><button class="b" id="sd">Envoyer</button><button class="g" id="cl">Terminer</button></div>`;
@@ -123,6 +126,33 @@ async function loadChat(first){try{const j=await api('agentThread',{id:CUR});
       }else{ac.innerHTML=`<p class="mut">Cette discussion attend un conseiller.${ONLINE?'':' Passez « Disponible » (page précédente) pour pouvoir la prendre.'}</p><button class="b" id="tk">Prendre cette discussion</button>`;
         $('#tk').onclick=function(){busy(this,async()=>{await api('agentTake',{id:CUR});ac.dataset.s='';await loadChat(false)})}}}
   }catch(e){if(/introuvable/i.test(e.message)||/terminée/i.test(e.message)){toast('Cette discussion n’est plus disponible.');home()}}}
+
+/* ---------- charte du conseiller ---------- */
+async function charter(){stopAll();
+  $('#app').innerHTML='<h1>Charte du conseiller</h1><p class="mut">Lisez attentivement, puis signez. Vous ne pourrez recevoir de discussions qu’après votre signature.</p><div id="ch">Chargement…</div>';
+  let c;try{c=await api('agentCharter')}catch(e){return}
+  if(c.accepted){home();return}
+  $('#ch').innerHTML=`<div class="cht">${c.items.map((t,i)=>`<h3>${i+1}. ${esc(t[0])}</h3><p>${esc(t[1])}</p>`).join('')}</div>
+  <label class="ck"><input type="checkbox" id="ag"><span>J’ai lu la charte, je l’ai comprise et je m’engage à la respecter.</span></label>
+  <input id="sn" autocomplete="name" placeholder="Votre nom et prénom (signature)" maxlength="60"><div class="err" id="ce"></div>
+  <button class="b" id="sg">Signer la charte</button><button class="g" id="cq">Quitter</button>`;
+  $('#cq').onclick=()=>logout();
+  $('#sg').onclick=function(){busy(this,async()=>{$('#ce').textContent='';try{await api('agentAccept',{name:$('#sn').value.trim(),agree:$('#ag').checked});toast('Charte signée. Merci.');home()}catch(e){$('#ce').textContent=e.message}})}}
+/* ---------- alertes sur le téléphone, même quand la page est fermée ---------- */
+const u8=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function pushState(){try{if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return 'na';if(Notification.permission==='denied')return 'denied';const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();return(Notification.permission==='granted'&&sub)?'on':'off'}catch(e){return 'na'}}
+async function pushBtn(){const h=$('#pb');if(!h)return;const st=await pushState();
+  if(st==='on'||st==='na'){h.innerHTML=st==='na'?'<p class="nt">Pour recevoir des alertes même page fermée, ouvrez cette page dans Chrome ou Safari (et sur iPhone : « Ajouter à l’écran d’accueil »).</p>':'';return}
+  if(st==='denied'){h.innerHTML='<p class="nt">Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur pour être alerté quand un client attend.</p>';return}
+  h.innerHTML='<button class="g" id="pn" style="margin:0 0 8px">Activer les alertes sur ce téléphone</button>';
+  $('#pn').onclick=function(){busy(this,async()=>{try{
+    const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Alertes non autorisées.');pushBtn();return}
+    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    try{(await caches.open('tg-meta')).put('api',new Response(API))}catch(e){}
+    const k=(await api('pushKey')).key,key=Uint8Array.from(atob((k+'='.repeat((4-k.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    let sub=await reg.pushManager.getSubscription();if(sub&&sub.options&&sub.options.applicationServerKey&&u8(sub.options.applicationServerKey)!==k){await sub.unsubscribe();sub=null}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    await api('agentPushOn',{endpoint:sub.endpoint});toast('Alertes activées.');pushBtn()}catch(e){toast(e.message||'Impossible d’activer les alertes.')}})}}
 
 if(AGT)home();else login();
 })();
