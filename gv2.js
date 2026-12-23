@@ -431,15 +431,18 @@ ${m.status==='accepted'?`<label class="gvl">Code de retrait donné par le vendeu
     c.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>busy(b,async()=>{await gapi('riderPickup',{id:Number(b.dataset.pk),code:q('[data-pc="'+b.dataset.pk+'"]',c).value});say('Retrait confirmé.','ok');load()}));
     c.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>busy(b,async()=>{await gapi('riderDeliver',{id:Number(b.dataset.dl),code:q('[data-dc="'+b.dataset.dl+'"]',c).value});say('Livraison confirmée. Faites-vous payer par le client.','ok');load()}))}
   load();w._timer=setInterval(()=>{if(!document.hidden&&!stack.some(x=>x!==w&&x.classList.contains('gvp')&&x.parentNode)&&!document.querySelector('.gvs'))load()},9000)}
-function applyRider(w,me){const c=q('.gvc',w);let A=null,Bm=null;
-  c.innerHTML=`${me&&me.status==='rejected'?`<div class="gvx d"><b>Dossier refusé</b><div class="gvm">${esc(me.note||'Photos illisibles.')}</div></div>`:''}<div class="gvx"><b>🛵 Devenir livreur GANCHEHO</b><p class="gvm" style="margin:6px 0 0">Livrez les colis des clients du Market. Le client vous paie à l’arrivée ; vous pouvez discuter du prix avec lui selon la distance. Votre pièce d’identité et un selfie sont vérifiés avant de commencer.</p></div>
+async function applyRider(w,me){const c=q('.gvc',w);
+  let s;try{s=await gapi('idStatus',{},true)}catch(e){c.innerHTML=`<div class="gvx d">${esc(e.message)}</div>`;return}
+  const ok=!!(s.verified||s.status==='approved'),pend=s.status==='pending';
+  const bar=n=>`<div class="gvst">${['Identité','Candidature','Validation'].map((t,i)=>`<i data-n="${i+1}" class="${i<n?'ok':i===n?'on':''}">${t}</i>`).join('')}</div>`;
+  const head=`${me&&me.status==='rejected'?`<div class="gvx d"><b>Dossier refusé</b><div class="gvm">${esc(me.note||'Vous pouvez refaire une candidature.')}</div></div>`:''}<div class="gvx"><b>🛵 Devenir livreur GANCHEHO</b><p class="gvm" style="margin:6px 0 0">Livrez les colis des clients du Market. Le client vous paie à l’arrivée ; vous pouvez discuter du prix avec lui selon la distance.</p></div>`;
+  if(!ok){c.innerHTML=`${bar(0)}${head}${pend?`<div class="gvx w"><div style="text-align:center;font-size:2.2rem">⏳</div><h2 style="text-align:center;margin:4px 0">Identité en cours d’examen</h2><p class="gvm" style="text-align:center">Votre pièce et votre selfie sont examinés. Vous pourrez ensuite envoyer votre candidature.</p></div>`:`<div class="gvx"><b>Étape 1 : vérifier votre identité</b><p class="gvm" style="margin:6px 0 0">Comme pour les vendeurs : scannez votre pièce d’identité avec la caméra, puis faites un selfie vivant. Votre nom et votre date de naissance sont lus automatiquement. La pièce doit être valide et originale.</p></div><button class="gvbtn" id="rid">🪪 Vérifier mon identité</button>`}<button class="gvbtn g" id="rrf">Actualiser</button>`;
+    const b=q('#rid',c);if(b)b.onclick=()=>GV.id();q('#rrf',c).onclick=()=>applyRider(w,me);return}
+  c.innerHTML=`${bar(1)}${head}<div class="gvx ok"><b>✔ Identité vérifiée</b>${s.name?`<div class="gvm">Au nom de <b>${esc(s.name)}</b></div>`:''}</div>
 <label class="gvl">Zone de livraison</label><input id="rz" maxlength="60" placeholder="Ex. Cotonou, Calavi, Porto-Novo">
 <label class="gvl">Moyen de transport</label><select id="rv"><option>Moto</option><option>Vélo</option><option>Voiture</option><option>Tricycle</option></select>
-<span class="gvl">Pièce d’identité</span><button class="gvbtn g" id="ra">📷 Photo de la pièce</button><div id="ra2"></div><span class="gvl">Selfie</span><button class="gvbtn g" id="rb">🤳 Mon selfie</button><div id="rb2"></div>
-<div class="gvx" style="font-size:.86rem">🔒 Photos vues uniquement par l’équipe GANCHEHO pour la vérification.</div><button class="gvbtn" id="rsd">Envoyer mon dossier</button>`;
-  const prev=(id,d)=>{q(id,c).innerHTML=`<img src="${d}" alt="" style="width:100%;max-height:180px;object-fit:contain;border-radius:12px;background:#000">`};
-  q('#ra',c).onclick=async()=>{const d=await pickPhoto();if(d){A=d;prev('#ra2',d)}};q('#rb',c).onclick=async()=>{const d=await pickPhoto('user');if(d){Bm=d;prev('#rb2',d)}};
-  q('#rsd',c).onclick=function(){busy(this,async()=>{if(!A||!Bm){say('Ajoutez la pièce et le selfie.','bad');return}await gapi('riderApply',{front:A,selfie:Bm,zone:q('#rz',c).value,vehicle:q('#rv',c).value});say('Dossier envoyé.','ok');w.close()})}}
+<div class="gvx" style="font-size:.86rem">🔒 Votre pièce et votre selfie restent visibles uniquement par l’équipe GANCHEHO. Après votre candidature, l’équipe valide votre profil de livreur.</div><button class="gvbtn" id="rsd">Envoyer ma candidature</button>`;
+  q('#rsd',c).onclick=function(){busy(this,async()=>{await gapi('riderApply',{zone:q('#rz',c).value,vehicle:q('#rv',c).value});say('Candidature envoyée. L’équipe vous répond vite.','ok');w.close()})}}
 
 /* =====================================================================
    MARKET GANCHEHO — écrans ajoutés (uniquement sur market.html)
