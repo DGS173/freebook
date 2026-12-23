@@ -308,7 +308,7 @@ function openHelp(ref0){if(needLogin())return;
   const head=(name,st,on)=>{q('#hN',w).textContent=name;q('#hS',w).innerHTML=`<i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${on?'#2bb673':'#d9a406'};margin-right:5px"></i>`+esc(st);q('#hG',w).textContent=name.charAt(0).toUpperCase()};
   const liveMsg=(t,me)=>{bx.insertAdjacentHTML('beforeend',`<div class="gvmsg ${me?'me':''}">${me?'':`<b style="display:block;font-size:.76rem;opacity:.7;margin-bottom:2px">${esc(agent)}</b>`}${esc(t)}</div>`);bx.scrollTop=bx.scrollHeight};
   const endLive=()=>{liveId=0;clearTimeout(poll);head('Assistant GANCHEHO','En ligne',1);q('#hc',w).style.display='';q('#hn',w).style.display='';q('#ht',w).placeholder='Écrivez votre message';chips(ASK)};
-  const paint=j=>{agent=j.agent||agent;(j.msgs||[]).forEach(m=>{if(seen[m.id])return;seen[m.id]=1;if(m.w==='agent'&&!joined){joined=true;sysLine(agent+' a rejoint la discussion');head(agent,'En ligne',1)}liveMsg(m.t,m.w==='me')});
+  let warned=0;const paint=j=>{agent=j.agent||agent;if(j.online===false&&!joined&&!warned&&liveId){warned=1;sysLine('Aucun conseiller n’est disponible pour le moment. Votre message est enregistré : la réponse arrivera aussi dans « Mes réclamations ».')}if(j.online&&!joined)warned=0;(j.msgs||[]).forEach(m=>{if(seen[m.id])return;seen[m.id]=1;if(m.w==='agent'&&!joined){joined=true;sysLine(agent+' a rejoint la discussion');head(agent,'En ligne',1)}liveMsg(m.t,m.w==='me')});
     if(j.status==='closed'&&liveId){sysLine('La discussion est terminée. Merci de votre patience.');endLive()}};
   const tick=async()=>{poll=0;if(!liveId||!document.body.contains(w))return;
     if(!document.hidden&&!sending){try{paint(await gapi('ticketThread',{id:liveId},true))}catch(e){}}
@@ -316,6 +316,7 @@ function openHelp(ref0){if(needLogin())return;
   const goLive=async()=>{if(liveId){q('#ht',w).focus();return}
     const qs=hist.filter(m=>m.me).map(m=>m.t),tr=hist.map(m=>(m.me?'Client : ':'Assistant : ')+m.t).join('\n').slice(-950);
     const j=await gapi('ticketLive',{ref,subject:qs[0]||'demande d’aide',body:tr});
+    if(j.unavailable){sysLine('Nos conseillers ne sont pas disponibles pour le moment.');esc2(true);return}
     liveId=j.id;agent=j.agent;joined=false;seen={};lastAt=Date.now();
     q('#he',w).innerHTML='';q('#hq',w).innerHTML='';q('#hc',w).style.display='none';q('#hn',w).style.display='none';q('#ht',w).placeholder='Écrivez à l’équipe';
     head('Équipe GANCHEHO','En attente d’un conseiller',0);
@@ -324,11 +325,15 @@ function openHelp(ref0){if(needLogin())return;
   const sendLive=async t=>{if(sending)return;sending=1;lastAt=Date.now();liveMsg(t,1);
     try{const j=await gapi('ticketSay',{id:liveId,text:t});seen[j.note]=1}catch(e){sysLine('Message non envoyé : '+e.message);if(/termin/i.test(e.message))endLive()}finally{sending=0}};
   const team=()=>{const b=q('#hn',w);busy(b,goLive)};
-  const esc2=()=>{const h=q('#he',w);if(h.firstChild||liveId)return;
-    h.innerHTML=`<div style="margin:2px 14px 10px;padding:12px;border-radius:14px;background:var(--gs,#eef6f2)"><b>Une personne peut vous aider</b><div class="gvm" style="margin:2px 0 10px">Discutez directement avec l’équipe GANCHEHO : elle voit votre conversation avec l’assistant.</div><button type="button" class="gvbtn" id="he2" style="margin:0" data-wait="Connexion à l’équipe…">Discuter avec l’équipe</button><button type="button" id="he1" style="${lk};display:block;margin:6px auto 0">Ou laisser un message</button></div>`;
-    q('#he1',w).onclick=function(){busy(this,async()=>{const qs=hist.filter(m=>m.me).map(m=>m.t),sub='Aide : '+(qs[0]||'conversation').slice(0,60),body=hist.map(m=>(m.me?'Client : ':'Assistant : ')+m.t).join('\n').slice(-950);
+  let escBusy=0;
+  const esc2=async force=>{const h=q('#he',w);if(liveId||escBusy)return;if(h.firstChild&&!force)return;escBusy=1;
+    let on=false;if(!force){try{on=!!(await gapi('ticketAvail',{},true)).live}catch(e){}}
+    escBusy=0;if(liveId)return;
+    const msg=async function(){busy(this,async()=>{const qs=hist.filter(m=>m.me).map(m=>m.t),sub='Aide : '+(qs[0]||'conversation').slice(0,60),body=hist.map(m=>(m.me?'Client : ':'Assistant : ')+m.t).join('\n').slice(-950);
       await gapi('ticketNew',{ref,subject:sub,body:body.length<10?body+' (conversation avec l’assistant)':body});say('Envoyé à l’équipe. Réponse dans « Mes réclamations ».','ok');q('#he',w).innerHTML='';if(w._reload)w._reload()})};
-    q('#he2',w).onclick=function(){busy(this,goLive)};bx.scrollTop=bx.scrollHeight};
+    h.innerHTML=on?`<div style="margin:2px 14px 10px;padding:12px;border-radius:14px;background:var(--gs,#eef6f2)"><b>Une personne peut vous aider</b><div class="gvm" style="margin:2px 0 10px">Discutez directement avec l’équipe GANCHEHO : elle voit votre conversation avec l’assistant.</div><button type="button" class="gvbtn" id="he2" style="margin:0" data-wait="Connexion à l’équipe…">Discuter avec l’équipe</button><button type="button" id="he1" style="${lk};display:block;margin:6px auto 0">Ou laisser un message</button></div>`
+      :`<div style="margin:2px 14px 10px;padding:12px;border-radius:14px;background:var(--gs,#eef6f2)"><b>Nos conseillers ne sont pas disponibles</b><div class="gvm" style="margin:2px 0 10px">Laissez-nous un message avec cette conversation : un conseiller vous répond dès son retour, dans « Mes réclamations ».</div><button type="button" class="gvbtn" id="he1" style="margin:0">Laisser un message à l’équipe</button></div>`;
+    q('#he1',w).onclick=msg;const b2=q('#he2',w);if(b2)b2.onclick=function(){busy(this,goLive)};bx.scrollTop=bx.scrollHeight};
   async function ask(t,im){if(wait)return;wait=true;add(im?(t?t+' · ':'')+'Capture jointe':t,1);nq++;const m=/\b(?:MKT|CRD|PAY|BST)-[A-Za-z0-9]{4,}\b/i.exec(t);if(m)ref=m[0].toUpperCase();
     q('#hq',w).innerHTML='';bx.insertAdjacentHTML('beforeend','<div class="gvmsg" id="hty" style="opacity:.6">…</div>');bx.scrollTop=bx.scrollHeight;
     try{const j=await gapi('assist',{q:t,ref,hist:hist.slice(-7,-1),img:im||'',n:nq},true);q('#hty',w).remove();add(j.reply);chips(j.suggest);if(nq>=5)esc2()}catch(e){const y=q('#hty',w);if(y)y.remove();add(e.message);chips(ASK)}finally{wait=false}}
