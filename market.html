@@ -152,9 +152,19 @@ async function pageHome(){document.title='Market GANCHEHO';
     $('#cts').innerHTML=CATS.map(c=>`<div class="cat" onclick="S.f.cat='${c[0]}';S.f.q='';go('s=&c=${c[0]}')"><i>${ICO[c[0]]||'🛍️'}</i>${esc(c[1].split(' & ')[0])}</div>`).join('');
     const hs=(t,a,l)=>l.length?`<h2>${t}${a?`<a href="${a[0]}" onclick="${a[1]};return false">Tout voir</a>`:''}</h2><div class="hs">${l.map(card).join('')}</div>`:'';
     const sh=HOME.shops.length?`<h2>Boutiques</h2><div class="hs">${HOME.shops.map(shopCard).join('')}</div>`:'';
-    const all=HOME.news.length?`<h2>Nouveautés</h2><div class="grid">${HOME.news.map(card).join('')}</div>`:`<div class="empty"><i>🛍️</i>Les premières annonces arrivent bientôt.<br><a href="?v=sell" onclick="go('v=sell');return false">Soyez le premier vendeur</a></div>`;
+    const all=HOME.news.length?`<h2>Nouveautés</h2><div class="grid" id="hg">${HOME.news.map(card).join('')}</div><div id="hmo"></div>`:`<div class="empty"><i>🛍️</i>Les premières annonces arrivent bientôt.<br><a href="?v=sell" onclick="go('v=sell');return false">Soyez le premier vendeur</a></div>`;
     $('#hm').innerHTML=hs('🔥 Promotions',['?s=&sort=promo',"S.f.sort='promo';go('s=&sort=promo')"],HOME.promos)+sh+all+`<p class="leg">Market GANCHEHO · achat à crédit, paiement à la livraison ou WhatsApp.<br>Les vidéos sont interdites ; les documents PDF sont vérifiés avant livraison.</p>`;
+    if(HOME.news.length>=12)homeMore(HOME.news.length,1);
   }catch(e){$('#hm').innerHTML='<div class="empty"><i>📡</i>Impossible de charger le Market.<br><a href="" onclick="HOME=null;route();return false">Réessayer</a></div>'}}
+
+/* La suite des annonces se charge toute seule quand on arrive en bas ; le bouton reste comme secours. */
+function autoMore(b){if(!b||!('IntersectionObserver' in window))return;const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();if(b.isConnected)b.click()}},{rootMargin:'700px'});io.observe(b)}
+async function homeMore(off,first){const el=$('#hmo');if(!el)return;
+  if(first){el.innerHTML=`<button class="g" onclick="B(this,()=>homeMore(${off}))">Voir plus</button>`;autoMore(el.firstChild);return}
+  try{const j=await api('mkSearch',{sort:'new',offset:off,limit:24},true);const g=$('#hg');if(!g||!$('#hmo'))return;
+    g.insertAdjacentHTML('beforeend',j.items.map(card).join(''));
+    $('#hmo').innerHTML=j.more?`<button class="g" onclick="B(this,()=>homeMore(${off+j.items.length}))">Voir plus</button>`:'';
+    if(j.more)autoMore($('#hmo').firstChild)}catch(e){const m=$('#hmo');if(m)m.innerHTML=`<button class="g" onclick="homeMore(${off})">Réessayer</button>`}}
 
 /* ---------- recherche ---------- */
 async function pageSearch(p){document.title='Explorer · Market GANCHEHO';
@@ -168,7 +178,7 @@ async function loadRes(off){const f=S.f;try{const j=await api('mkSearch',{q:f.q,
   const h=j.items.map(card).join('');
   if(!off)$('#res').innerHTML=j.items.length?`<div class="grid" id="gr">${h}</div><div id="mo"></div>`:`<div class="empty"><i>🔎</i>Aucun résultat. Essayez un autre mot ou retirez un filtre.</div>`;
   else $('#gr').insertAdjacentHTML('beforeend',h);
-  $('#mo')&&($('#mo').innerHTML=j.more?`<button class="g" onclick="B(this,()=>loadRes(${off+24}))">Voir plus</button>`:'')}
+  $('#mo')&&($('#mo').innerHTML=j.more?`<button class="g" onclick="B(this,()=>loadRes(${off+24}))">Voir plus</button>`:'');if(j.more&&$('#mo'))autoMore($('#mo').firstChild)}
   catch(e){$('#res').innerHTML='<div class="empty"><i>📡</i>Connexion impossible.</div>'}}
 
 /* ---------- fiche produit ---------- */
@@ -350,7 +360,7 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
   toast(st==='active'?'Annonce publiée.':'Annonce enregistrée.','ok');ME=await api('mkMyShop');dash('prod')}
 
 </script>
-<script src="gv2.js?v=2.21"></script>
+<script src="gv2.js?v=2.22"></script>
 <script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
