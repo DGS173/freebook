@@ -621,7 +621,7 @@ ${b.boosts.length?`<h2>Mes boosts</h2>${b.boosts.map(x=>`<div class="bx" style="
     const p=ME.products.find(x=>x.id==btn.dataset.bp),sh=sheet(`<h1>Booster « ${esc(p.title)} »</h1><p class="gvm">${fF(b.price)} · ${b.hours} h. Votre annonce apparaît en tête, et les utilisateurs qui n’ont pas coupé les alertes reçoivent une notification. Paiement par Mobile Money (Soncopay).</p><button class="gvbtn gold" id="bk">Payer ${fF(b.price)}</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
     q('#bk',sh).onclick=function(){busy(this,async()=>{const r=await gapi('mkBoostStart',{productId:p.id});
       let t={};try{const res=await fetch(WK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:r.ref,nom:ME.shop.name,pays:'BJ'})});t=await res.json().catch(()=>({}))}catch(e){say('Le service de paiement ne répond pas.','bad');return}
-      if(!t.checkout_url){say(t.error||'Le paiement n’a pas pu démarrer.','bad');return}location.href=t.checkout_url})}})}
+      if(!t.checkout_url){const m=t.error||'Le paiement n’a pas pu démarrer.';say(m,'bad');let e=q('#bke',sh);if(!e){e=document.createElement('p');e.id='bke';e.className='gvm';e.style.cssText='color:#a42a16;font-weight:600';q('#bk',sh).before(e)}e.textContent=m+' Réessayez dans un instant ; si cela continue, contactez l’assistance.';return}location.href=t.checkout_url})}})}
 
 /* Commandes : service, mesures, message, retrait livreur */
 async function ordExtras(){
