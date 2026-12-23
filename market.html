@@ -200,7 +200,7 @@ async function pageProduct(id){R(shell(skel(2),'')); await needCats();
 ${md?`<div class="note ok" style="margin-top:10px"><b>Payez à crédit dès ${F(md)} par jour</b><div class="mut">Vous choisissez le montant par jour et la durée. Votre argent est gardé par GANCHEHO jusqu’à la livraison.</div></div>`:''}</div>
 ${p.descr?`<div class="bx"><b>Description</b><p style="white-space:pre-line;margin:.4em 0 0">${esc(p.descr)}</p></div>`:''}
 <a class="bx" href="?b=${esc(s.slug)}" onclick="go('b=${esc(s.slug)}');return false" style="display:flex;gap:12px;align-items:center;color:var(--ink)"><div class="shc" style="width:56px"><div class="av" style="width:52px;height:52px;margin:0;${s.logo?`background-image:url('${esc(imgU(s.logo))}')`:''}">${s.logo?'':esc(s.name[0])}</div></div><div style="flex:1"><b>${esc(s.name)}${s.verified?' <span class="vb">✔ Vérifiée</span>':''}</b><div class="mut">${esc(s.city||'')} · Voir la boutique</div></div><span>›</span></a>
-<div class="bx"><b>Comment acheter ?</b><div class="mut" style="margin-top:4px">${p.credit?'• <b>À crédit</b> : vous cotisez chaque jour sur votre carte T-GANCHEHO, le vendeur livre quand la cotisation est complète.<br>':''}${p.cod?'• <b>À la livraison</b> : vous convenez avec le vendeur sur WhatsApp et payez à la réception.<br>':''}${p.wa||p.type==='service'?'💬 <b>WhatsApp</b> : vous discutez directement avec le vendeur.<br>':''}${p.online?'📲 <b>En ligne</b> : paiement Mobile Money sécurisé.':''}</div></div>
+<div class="bx"><b>Comment acheter ?</b><div class="mut" style="margin-top:4px">${p.credit?'• <b>À crédit</b> : vous cotisez chaque jour sur votre carte GANCHEHO, le vendeur livre quand la cotisation est complète.<br>':''}${p.cod?'• <b>À la livraison</b> : vous convenez avec le vendeur sur WhatsApp et payez à la réception.<br>':''}${p.wa||p.type==='service'?'💬 <b>WhatsApp</b> : vous discutez directement avec le vendeur.<br>':''}${p.online?'📲 <b>En ligne</b> : paiement Mobile Money sécurisé.':''}</div></div>
 <div class="row"><button class="g sm" style="flex:1" onclick="report('product',${p.id})">⚠ Signaler cette annonce</button></div>
 ${j.related.length?`<h2>Vous aimerez aussi</h2><div class="hs">${j.related.map(card).join('')}</div>`:''}
 <div class="bar"><div>${modes.length?modes.slice(0,2).join(''):'<button class="g" disabled>Indisponible</button>'}</div></div>
@@ -287,7 +287,7 @@ ${o.whatsapp?`<a class="b wa" target="_blank" rel="noopener" href="${esc(waLink(
 /* ---------- espace vendeur ---------- */
 async function pageSell(){document.title='Vendre · Market GANCHEHO';
   if(!TK()){R(shell(`<div class="bx" style="margin-top:16px"><h1>Ouvrez votre boutique</h1><p>Coiffeuse, restaurant, peintre, couturière, vendeur d’électroménager, neuf ou occasion : vendez à des clients près de chez vous.</p>
-<p class="mut">✔ Boutique gratuite avec lien à partager<br>✔ Jusqu’à 5 photos par produit<br>✔ Vente à crédit, à la livraison ou sur WhatsApp<br>✔ Les commandes arrivent sur votre WhatsApp</p><a class="b" href="index.html">Se connecter ou créer mon compte T-GANCHEHO</a><p class="mut">Revenez ensuite sur cette page pour créer votre boutique. Les vidéos sont interdites ; les documents PDF sont vérifiés avant livraison.</p></div>`,'sell'));return}
+<p class="mut">✔ Boutique gratuite avec lien à partager<br>✔ Jusqu’à 5 photos par produit<br>✔ Vente à crédit, à la livraison ou sur WhatsApp<br>✔ Les commandes arrivent sur votre WhatsApp</p><a class="b" href="index.html">Se connecter ou créer mon compte GANCHEHO</a><p class="mut">Revenez ensuite sur cette page pour créer votre boutique. Les vidéos sont interdites ; les documents PDF sont vérifiés avant livraison.</p></div>`,'sell'));return}
   R(shell('<div id="sl">'+skel(2)+'</div>','sell'));
   try{ME=await api('mkMyShop',{},true);CATS=ME.cats}catch(e){$('#sl').innerHTML=`<div class="empty"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></i>${esc(e.message)}<br><a href="index.html">Se reconnecter</a></div>`;return}
   if(!ME.shop)return shopForm();dash()}
@@ -351,10 +351,10 @@ function prodForm(id){const p=id?ME.products.find(x=>x.id===id):null;S.ed=p?p.id
 <div id="pxp"><div class="row"><div><label class="l">État</label><select id="pcd"><option value="neuf" ${p&&p.cond==='occasion'?'':'selected'}>Neuf</option><option value="occasion" ${p&&p.cond==='occasion'?'selected':''}>Occasion</option></select></div><div><label class="l">Stock (vide = illimité)</label><input id="pst" type="number" inputmode="numeric" min="0" value="${p&&p.stock>=0?p.stock:''}"></div></div></div>
 <label class="l">Description</label><textarea id="pde" rows="4" maxlength="1000" placeholder="Caractéristiques, garantie, délai de livraison…">${esc(p?p.descr:'')}</textarea></div>
 <div class="bx" id="pmd"><b>Comment vendez-vous ?</b><div class="mut">Choisissez une, deux ou toutes les options.</div>
-<label style="display:flex;gap:10px;margin:10px 0" id="mc"><input type="checkbox" id="m1" style="width:auto;margin:3px 0" ${p&&p.credit?'checked':''}><span><b>À crédit</b><br><span class="mut">Le client cotise chaque jour sur T-GANCHEHO (produits de 2 000 F et plus). Vous livrez quand c’est payé, argent protégé.${pay?'':' <b style="color:var(--bad)">Compte de versement requis.</b>'}</span></span></label>
+<label style="display:flex;gap:10px;margin:10px 0" id="mc"><input type="checkbox" id="m1" style="width:auto;margin:3px 0" ${p&&p.credit?'checked':''}><span><b>À crédit</b><br><span class="mut">Le client cotise chaque jour sur GANCHEHO (produits de 2 000 F et plus). Vous livrez quand c’est payé, argent protégé.${pay?'':' <b style="color:var(--bad)">Compte de versement requis.</b>'}</span></span></label>
 <label style="display:flex;gap:10px;margin:10px 0" id="md"><input type="checkbox" id="m2" style="width:auto;margin:3px 0" ${p&&p.cod?'checked':''}><span><b>Paiement à la livraison</b><br><span class="mut">Le client commande sur WhatsApp et paie à la réception.</span></span></label>
 <label style="display:flex;gap:10px;margin:10px 0"><input type="checkbox" id="m3" style="width:auto;margin:3px 0" ${!p||p.wa?'checked':''}><span><b>Commande WhatsApp</b><br><span class="mut">Le client vous écrit directement sur WhatsApp.</span></span></label>
-${ME.shop.online?`<label style="display:flex;gap:10px;margin:10px 0" id="mo2"><input type="checkbox" id="m4" style="width:auto;margin:3px 0" ${p&&p.online?'checked':''}><span><b>Paiement en ligne</b><br><span class="mut">Mobile Money, versé sous 72 h après livraison.</span></span></label>`:`<div class="mut">Vous voulez le paiement en ligne direct ? Contactez T-GANCHEHO pour l’activer.</div>`}</div>
+${ME.shop.online?`<label style="display:flex;gap:10px;margin:10px 0" id="mo2"><input type="checkbox" id="m4" style="width:auto;margin:3px 0" ${p&&p.online?'checked':''}><span><b>Paiement en ligne</b><br><span class="mut">Mobile Money, versé sous 72 h après livraison.</span></span></label>`:`<div class="mut">Vous voulez le paiement en ligne direct ? Contactez GANCHEHO pour l’activer.</div>`}</div>
 <div class="note">Interdit : documents, vidéos, produits illégaux.</div>
 <button class="b" onclick="B(this,()=>saveProd('active'))">Publier</button><button class="g" onclick="B(this,()=>saveProd('hidden'))">Enregistrer sans publier</button>`,'sell'));setT(S.pt);reP()}
 function setT(t){S.pt=t;document.querySelectorAll('#ty button').forEach((b,i)=>b.classList.toggle('on',(i===0)===(t==='produit')));$('#pxp').style.display=t==='service'?'none':'';
@@ -365,7 +365,7 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
   toast(st==='active'?'Annonce publiée.':'Annonce enregistrée.','ok');ME=await api('mkMyShop');dash('prod')}
 
 </script>
-<script src="gv2.js?v=2.28"></script>
+<script src="gv2.js?v=2.29"></script>
 <script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

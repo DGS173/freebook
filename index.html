@@ -176,7 +176,7 @@ svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .spin{position:relative;color:transparent!important;pointer-events:none}
 .spin::after{content:'';position:absolute;inset:0;margin:auto;width:22px;height:22px;border:3px solid var(--on);border-right-color:transparent;border-radius:50%;animation:rot .7s linear infinite}
 .g.spin::after{border-color:var(--pri);border-right-color:transparent}
-/* ---- Carte T-GANCHEHO ---- */
+/* ---- Carte GANCHEHO ---- */
 .tcw{container-type:inline-size;margin:12px 0}
 .tc{position:relative;background:#fff repeating-linear-gradient(135deg,rgba(10,79,74,.04) 0 .25cqw,transparent .25cqw 1.4cqw);color:#111;border-radius:2.4cqw;overflow:hidden;box-shadow:0 8px 24px rgba(10,60,50,.22),0 0 0 .3cqw #0a4f4a;padding:1.6cqw 0 0;font-family:'Times New Roman',Times,serif}
 .tc::before{content:'';position:absolute;inset:.9cqw;border:.25cqw solid rgba(240,181,47,.75);border-radius:1.8cqw;pointer-events:none}
@@ -428,7 +428,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.28 · 23/12/2026';
+const APP_VERSION='2.29 · 23/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -496,7 +496,7 @@ function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=
 function hijri(d){try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}).formatToParts(d),g=t=>+(p.find(x=>x.type===t)||{}).value;return{d:g('day'),m:g('month')}}catch(e){return null}}
 const FIX={
 '01-01':{th:'ny',e:['🎆','🎇','🥂','✨'],t:'🎆 Bonne année {y} !',b:'Nous sommes déjà dans une nouvelle année : commencez vos projets dès aujourd’hui !',m:'Toute l’équipe GANCHEHO vous souhaite une année {y} remplie de santé, de paix et de réussite. Nous sommes déjà dans une nouvelle année : c’est le moment de commencer vos projets, une case après l’autre.'},
-'01-10':{co:'Bénin',th:'gen',e:['🎉','✨','🥁'],t:'Bonne fête du Vodoun !',b:'Fête nationale des religions endogènes au Bénin.',m:'En ce 10 janvier, Fête nationale des religions endogènes, T-GANCHEHO souhaite une belle journée à toutes les familles du Bénin.'},
+'01-10':{co:'Bénin',th:'gen',e:['🎉','✨','🥁'],t:'Bonne fête du Vodoun !',b:'Fête nationale des religions endogènes au Bénin.',m:'En ce 10 janvier, Fête nationale des religions endogènes, GANCHEHO souhaite une belle journée à toutes les familles du Bénin.'},
 '05-01':{th:'gen',e:['🎉','💪','✨'],t:'Bonne fête du Travail !',b:'Votre épargne est le fruit de votre travail.',m:'Bonne fête du Travail ! Votre épargne est le fruit de votre travail : bravo, et continuez case après case.'},
 '08-01':{co:'Bénin',th:'gen',e:['🇧🇯','🎉','✨'],t:'Bonne fête de l’Indépendance !',b:'Joyeuse fête nationale à tous les Béninois.',m:'Joyeuse fête de l’Indépendance à tous les Béninois ! Ensemble, construisons un avenir solide, un petit pas chaque jour.'},
 '08-15':{th:'gen',e:['🎉','✨','🕊️'],t:'Bonne fête de l’Assomption !',b:'Belle journée à vous et à votre famille.',m:'Bonne fête de l’Assomption à vous et à votre famille. Merci pour votre confiance.'},
@@ -550,7 +550,7 @@ function nouveauH(){
 <div class="row2"><a class="b" href="market.html">Ouvrir le Market</a><a class="g" href="market.html?v=sell">Créer ma boutique</a></div>
 <div id="ads" style="display:none"><h2>Dernières annonces</h2><div class="ads" id="adsl"></div><p style="text-align:center;margin:0"><a href="market.html?s=">Voir toutes les annonces →</a></p></div>
 <h2>Ce que vous pouvez faire</h2><div class="fgrid">
-${ft('🛒','Acheter à crédit','Choisissez un produit et payez un peu chaque jour avec votre carte T-GANCHEHO. Votre argent est gardé jusqu’à la livraison.')}
+${ft('🛒','Acheter à crédit','Choisissez un produit et payez un peu chaque jour avec votre carte GANCHEHO. Votre argent est gardé jusqu’à la livraison.')}
 ${ft('💬','Commander sur WhatsApp','Votre commande arrive directement sur le WhatsApp du vendeur, qui vous répond.')}
 ${ft('🚚','Payer à la livraison','Pour les vendeurs qui le proposent : vous payez quand vous recevez votre produit.')}
 ${ft('📲','Payer en ligne','Paiement par Mobile Money (MTN, Moov, Celtiis) chez les boutiques activées.')}
@@ -564,7 +564,7 @@ ${stp(4,'Partagez votre lien','Un lien et un QR code à envoyer sur WhatsApp et 
 <div class="who"><span>💇 Coiffeuse</span><span>🍽️ Bar et restaurant</span><span>🎨 Peintre</span><span>🔌 Électroménager</span><span>📱 Neuf ou occasion</span><span>🛠️ Services</span><span>👜 Sacs & bijoux</span><span>🏍️ Motos</span><span>🚗 Voitures</span><span>🔊 Sonorisation</span><span>🍲 Plats & menus</span></div>
 <p class="mut" style="margin:8px 0 0">Les vidéos sont interdites ; les documents PDF sont vérifiés avant livraison. Chaque annonce peut être signalée.</p></div>
 ${guideH()}
-<h2>Vendez près de chez vous, plus vite et en confiance</h2><div class="box"><div class="mut">• Indiquez votre ville : vos clients voient d’où vous vendez.<br>• Trois façons de vendre : à crédit avec la tontine, à la livraison ou sur WhatsApp.<br>• Vente à crédit : l’argent du client est gardé jusqu’à la livraison, puis versé au vendeur.<br>• Paiement en ligne : le vendeur est payé sous 72 h après la livraison (sur activation de la boutique).<br>• Un problème ? Le client peut le signaler, et l’équipe T-GANCHEHO intervient.</div></div>
+<h2>Vendez près de chez vous, plus vite et en confiance</h2><div class="box"><div class="mut">• Indiquez votre ville : vos clients voient d’où vous vendez.<br>• Trois façons de vendre : à crédit avec la tontine, à la livraison ou sur WhatsApp.<br>• Vente à crédit : l’argent du client est gardé jusqu’à la livraison, puis versé au vendeur.<br>• Paiement en ligne : le vendeur est payé sous 72 h après la livraison (sur activation de la boutique).<br>• Un problème ? Le client peut le signaler, et l’équipe GANCHEHO intervient.</div></div>
 <div class="row2"><a class="b" href="market.html?v=sell">Ouvrir ma boutique</a></div></div>`}
 function guideH(){
   const B=[['Touchez « Vendre »','Dans le Market, en haut à droite.'],['Remplissez les infos','Nom, activité, ville, numéro WhatsApp et présentation.'],['Ajoutez votre compte de paiement','Réseau Mobile Money, numéro et nom du titulaire. Puis touchez « Créer ma boutique ».'],['Boutique créée','Touchez « + Nouvelle annonce ».'],['Photos, titre et prix','Jusqu’à 5 photos, catégorie, prix, promotion et stock.'],['Choisissez comment vendre','À crédit, à la livraison ou sur WhatsApp. Puis touchez « Publier ».'],['Votre produit est en ligne','Touchez « Partager le lien ».'],['Partagez votre lien et votre QR code','Sur WhatsApp, Facebook, ou en un scan.'],['Vos clients commandent','Votre boutique publique montre vos produits, vos prix et votre ville.']];
@@ -583,7 +583,7 @@ async function adsLoad(){try{const j=await api('mkHome',{},true),L=(j.news||[]).
   const img=x=>/^https?:/.test(x)?x:API+'img/'+x;
   $('#adsl').innerHTML=L.map(p=>`<a class="ad" href="market.html?p=${p.id}"><div class="im" style="background-image:url('${esc(img((p.photos||[])[0]||''))}')"></div><div class="t">${esc(p.title)}<b>${F(p.price)}${p.old>p.price?`<span class="o">${F(p.old)}</span>`:''}</b></div></a>`).join('');$('#ads').style.display='block'}catch(e){}}
 function authH(){return `<div class="bar2" style="justify-content:flex-end">${instBtn()}</div>
-<div class="hero"><div class="logo">G</div><h1>GANCHEHO</h1><p class="mut">Épargnez un peu chaque jour avec T-GANCHEHO. Achetez et vendez avec Market GANCHEHO.</p></div>
+<div class="hero"><div class="logo">G</div><h1>GANCHEHO</h1><p class="mut">Épargnez un peu chaque jour avec GANCHEHO. Achetez et vendez avec Market GANCHEHO.</p></div>
 ${festH()}
 <div class="wel"><button class="b" onclick="go('login')">Se connecter</button><button class="g" onclick="S.step=1;go('register')">Créer un compte</button></div>
 ${nouveauH()}
@@ -674,7 +674,7 @@ function sheet(c,name,open){
     g+=`<button class="${k}${S.sel.includes(n)?' sel':''}${n===c.todayCase?' today':''}" ${dis?'disabled':''} onclick="${k==='pend'?'resume('+n+')':'pick('+n+')'}" aria-label="Case ${n}">${n}</button>`}
   const nb=c.paid.length;
   return `<div class="tcw"><div class="tc">
-<div class="tc-h"><b>T-GANCHEHO</b><small>CARTE DE COTISATION · N° ${String(c.id).padStart(4,'0')}</small></div><div class="tc-gold"></div>
+<div class="tc-h"><b>GANCHEHO</b><small>CARTE DE COTISATION · N° ${String(c.id).padStart(4,'0')}</small></div><div class="tc-gold"></div>
 <div class="tc-no" onclick="cp('${cardNo(c)}')" title="Copier le numéro"><i></i><span>${cardNo(c)}</span></div>
 <div class="tc-i">Siège : Calavi<br>N° IFU : 0202333944884<br>Tél. ${TEL}</div>
 <div class="tc-div"><i></i><b></b><i></i></div>
@@ -718,7 +718,7 @@ async function drawReceipt(o,code){
   g.save();rr(30,30,W-60,H-60,28);g.clip();
   const gr=g.createLinearGradient(0,30,W,230);gr.addColorStop(0,'#06403b');gr.addColorStop(1,'#13806f');g.fillStyle=gr;g.fillRect(30,30,W-60,200);g.fillStyle='#f0b52f';g.fillRect(30,230,W-60,8);
   g.fillStyle='#0a4f4a';g.fillRect(30,H-60,W-60,30);g.restore();
-  g.textAlign='center';g.fillStyle='#fff';g.font='800 62px '+FONT;g.fillText('T-GANCHEHO',W/2,124);
+  g.textAlign='center';g.fillStyle='#fff';g.font='800 62px '+FONT;g.fillText('GANCHEHO',W/2,124);
   g.fillStyle='#f0b52f';g.font='700 25px '+FONT;if('letterSpacing' in g)g.letterSpacing='6px';g.fillText(pay?'REÇU DE PAIEMENT':'REÇU DE RETRAIT',W/2,178);if('letterSpacing' in g)g.letterSpacing='0px';
   g.fillStyle='#17874f';g.beginPath();g.arc(W/2,318,46,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=9;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(W/2-20,318);g.lineTo(W/2-5,334);g.lineTo(W/2+22,302);g.stroke();
   g.fillStyle='#17874f';g.font='700 30px '+FONT;g.fillText(pay?'Paiement confirmé':'Retrait envoyé',W/2,410);
@@ -733,7 +733,7 @@ async function drawReceipt(o,code){
   const by=top+rows.length*RH+24;g.fillStyle='#fff7e0';rr(70,by,W-140,130,18);g.fill();g.strokeStyle='#f0b52f';g.lineWidth=2;rr(70,by,W-140,130,18);g.stroke();
   g.textAlign='center';g.fillStyle='#8a6a14';g.font='700 21px '+FONT;if('letterSpacing' in g)g.letterSpacing='3px';g.fillText('CODE DE VÉRIFICATION',W/2,by+40);if('letterSpacing' in g)g.letterSpacing='0px';
   g.fillStyle='#14261e';g.font='700 52px ui-monospace,Menlo,Consolas,monospace';if('letterSpacing' in g)g.letterSpacing='6px';g.fillText(fmtCode(code),W/2,by+100);if('letterSpacing' in g)g.letterSpacing='0px';
-  g.fillStyle='#5d7068';g.font='500 21px '+FONT;g.fillText('Reçu généré par T-GANCHEHO · à vérifier dans l’application',W/2,by+176);g.fillText('Profil › Vérifier un reçu',W/2,by+206);
+  g.fillStyle='#5d7068';g.font='500 21px '+FONT;g.fillText('Reçu généré par GANCHEHO · à vérifier dans l’application',W/2,by+176);g.fillText('Profil › Vérifier un reçu',W/2,by+206);
   g.fillText('Siège : Calavi · Tél. '+TEL,W/2,by+246);
   return cv}
 async function rcOpen(kind,ref){const j=await api('receipt',{kind,ref});S.rc=Object.assign({code:j.code},j.receipt);S.rcv=null;rcShow(true)}
@@ -741,12 +741,12 @@ async function rcShow(first){const o=S.rc;if(!o)return;
   if(first){$('#md').innerHTML=`<div class="ov"><div class="mdl sc rcv"><h2>Reçu</h2><p class="mut">Préparation du reçu…</p></div></div>`;
     try{S.rcv=await drawReceipt(o,o.code)}catch(e){S.rcv=null}}
   if(!S.rcv){$('#md').innerHTML=`<div class="ov"><div class="mdl sc"><h2>Reçu</h2><p>Le reçu n’a pas pu être préparé sur cet appareil.</p><button class="b" onclick="rcClose()">Fermer</button></div></div>`;return}
-  $('#md').innerHTML=`<div class="ov" onclick="if(event.target===this)rcClose()"><div class="mdl sc rcv"><h2>${o.kind==='pay'?'Reçu de paiement':'Reçu de retrait'}</h2><img src="${S.rcv.toDataURL('image/png')}" alt="Reçu T-GANCHEHO">
+  $('#md').innerHTML=`<div class="ov" onclick="if(event.target===this)rcClose()"><div class="mdl sc rcv"><h2>${o.kind==='pay'?'Reçu de paiement':'Reçu de retrait'}</h2><img src="${S.rcv.toDataURL('image/png')}" alt="Reçu GANCHEHO">
 <div class="row" style="margin-top:12px"><button class="b" onclick="rcShare()">Partager</button><button class="g" onclick="rcSave()">Télécharger</button></div><button class="g" onclick="B(this,rcMail)">Recevoir par e-mail (PDF)</button><button class="g" onclick="rcClose()">Fermer</button></div></div>`}
-const rcName=()=>'Recu T-GANCHEHO '+fmtCode(S.rc.code)+'.png';
+const rcName=()=>'Recu GANCHEHO '+fmtCode(S.rc.code)+'.png';
 const rcBlob=()=>new Promise(r=>S.rcv.toBlob(r,'image/png'));
 async function rcShare(){try{const b=await rcBlob(),f=new File([b],rcName(),{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Reçu T-GANCHEHO',text:'Reçu T-GANCHEHO · code '+fmtCode(S.rc.code)});return}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Reçu GANCHEHO',text:'Reçu GANCHEHO · code '+fmtCode(S.rc.code)});return}
   rcSave()}catch(e){if(e&&e.name!=='AbortError')rcSave()}}
 async function rcSave(){const b=await rcBlob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=rcName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 async function rcMail(){const o=S.rc,j=await api('receiptMail',{kind:o.kind,ref:o.ref});toast('Reçu envoyé à '+j.to+' (regardez aussi les courriers indésirables).','ok')}
@@ -784,7 +784,7 @@ function payOpen(ref){const e=(S.me.events||[]).find(x=>x.k==='pay'&&x.ref===ref
   pdShow()}
 const grp=cs=>{const m={};cs.forEach(c=>{const k=c.planId||'c'+c.id;(m[k]=m[k]||[]).push(c)});return Object.values(m).map(a=>a.sort((x,y)=>(x.monthNo||0)-(y.monthNo||0)))};
 const bank=(c,copy)=>{const pc=Math.round(c.paid.length*100/c.days),u=S.me.user;
-  return `<div class="bk${c.status==='completed'?' done':''}"><div class="bk1"><span class="bkl">T-GANCHEHO</span><span class="bkst">${ST[c.status]||c.status}</span></div>
+  return `<div class="bk${c.status==='completed'?' done':''}"><div class="bk1"><span class="bkl">GANCHEHO</span><span class="bkst">${ST[c.status]||c.status}</span></div>
 <div><div class="bkc"></div></div>
 <div class="bkn"${copy?` onclick="cp('${cardNo(c)}')" title="Copier le numéro"`:''}>${cardNo(c)}</div>
 <div class="bk2"><div><small>TITULAIRE</small><b>${esc(u.name)}</b></div><div><small>COTISATION</small><b>${F(c.daily)}</b></div></div>
@@ -822,7 +822,7 @@ const unread=()=>S.me.events.filter(e=>e.t>seen()).length;
 function mainH(){const m=S.me,u=m.user,n=nBadge();
 const T={wallet:walletH,cards:cardsH,wds:wdsH,hist:histH,ref:refH};
 const items=[['wallet','Portefeuille','wallet'],['cards','Cartes','cards'],['wds','Retraits','wd'],['hist','Historique','hist'],['ref','Parrainage','gift']];
-return `<div class="bar2"><button class="av" onclick="go('profile')" aria-label="Mon profil">${esc(ini(u.name))}</button><div class="brand">T-GANCHEHO</div>
+return `<div class="bar2"><button class="av" onclick="go('profile')" aria-label="Mon profil">${esc(ini(u.name))}</button><div class="brand">GANCHEHO</div>
 <button class="bell" onclick="openNotif()" aria-label="Notifications">${IC.bell}${n?`<i>${n>9?'9+':n}</i>`:''}</button></div>
 ${S.off?'<div class="offl">Hors ligne : dernières données enregistrées. Reconnectez-vous à Internet pour signer ou retirer.</div>':''}${T[S.tab]()}
 <nav class="nav"><div>${items.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="tab('${t[0]}')">${IC[t[2]]}<span>${t[1]}</span></button>`).join('')}</div></nav>`}
@@ -860,7 +860,7 @@ function mcreditH(){if(!S.cr){S.v='main';return mainH()}const c=S.cr,p=c.p,pl=c.
 <label class="l">Ou choisissez le montant par jour (250 F, ou 500 F et plus)</label><input id="crd" type="number" inputmode="numeric" min="250" step="50" placeholder="Ex. 1 000" value="${c.daily||''}" onchange="crDaily(this.value)">
 ${c.err?`<p class="mkn" style="border-color:var(--bad)">${esc(c.err)}</p>`:pl?`<div class="mkn"><b>${F(pl.daily)} par jour pendant ${pl.days} jours</b><div class="mut">Total : ${F(pl.total)}${pl.round?' (prix '+F(p.creditPrice||p.price)+' + arrondi '+F(pl.round)+')':''}. ${pl.cards>1?pl.cards+' cartes se suivent (31 cases maximum chacune).':'Une carte de '+pl.days+' cases est créée pour vous.'}</div></div>`:''}
 <label class="l">Adresse de livraison (ville, quartier, repère)</label><textarea id="cra" rows="2" maxlength="200" placeholder="Ex. Calavi, quartier Zoca, près du marché">${esc(c.addr||'')}</textarea></div>
-<div class="mkn"><b>Votre argent est protégé.</b><div class="mut">T-GANCHEHO garde vos versements jusqu’à la livraison du produit. Vous signez une case par jour ; une case en retard coûte ${F(pen())} de pénalité.</div></div>
+<div class="mkn"><b>Votre argent est protégé.</b><div class="mut">GANCHEHO garde vos versements jusqu’à la livraison du produit. Vous signez une case par jour ; une case en retard coûte ${F(pen())} de pénalité.</div></div>
 <button class="b" ${pl&&!c.err?'':'disabled'} onclick="B(this,crGo)">Commencer le crédit</button>`}
 function cardsH(){const act=shown().filter(c=>c.status!=='closed'),G=grp(act);
 return `<h1>Mes cartes <span class="mut">(${G.length}/5)</span></h1>${G.flat().map(row).join('')||'<p class="mut">Vous n’avez pas encore de carte active. Une carte apparaît ici après son premier paiement.</p>'}
@@ -1189,6 +1189,6 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="gv2.js?v=2.28"></script>
+<script src="gv2.js?v=2.29"></script>
 </body>
 </html>
