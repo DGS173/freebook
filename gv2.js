@@ -284,18 +284,10 @@ ${sm(S.front,dd.back?'Pièce · recto':S.doc==='cip'?'CIP · face photo':'Pièce
   r0()}
 
 /* ---------- aide : assistant + réclamations ---------- */
-const TAWK_ID='6b2b6df4fa351344424adfb3/default'; /* chat en direct Tawk.to : « idPropriété/idWidget » (vide = désactivé) */
-function tawkOpen(info){if(!TAWK_ID)return false;const T=window.Tawk_API=window.Tawk_API||{};
-  const feed=()=>{try{T.setAttributes({name:String(info&&info.name||'').slice(0,60),source:'assistant GANCHEHO',resume:String(info&&info.resume||'').slice(-900)},()=>{})}catch(e){}};
-  if(T.maximize&&window._tawkReady){feed();try{T.showWidget();T.maximize()}catch(e){}return true}
-  if(info&&info.name)T.visitor={name:String(info.name).slice(0,60)};
-  window.Tawk_LoadStart=new Date();T.onLoad=()=>{window._tawkReady=1;feed();try{T.showWidget();T.maximize()}catch(e){}};T.onChatMinimized=()=>{try{T.hideWidget()}catch(e){}};
-  if(!document.getElementById('tawkjs')){const s=document.createElement('script');s.id='tawkjs';s.async=true;s.src='https://embed.tawk.to/'+TAWK_ID;s.charset='UTF-8';s.setAttribute('crossorigin','*');document.head.appendChild(s)}
-  return true}
 function openHelp(ref0){if(needLogin())return;
   const lk='border:0;background:none;color:var(--gp);font:inherit;font-weight:700;padding:8px 2px;cursor:pointer';
   const w=panel('Aide',`<div class="gvx" style="padding:0;overflow:hidden">
-<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--gl)"><span style="width:34px;height:34px;border-radius:11px;background:var(--gp);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">G</span><span style="flex:1"><b style="display:block;line-height:1.2">Assistant GANCHEHO</b><span class="gvm" style="font-size:.78rem"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#2bb673;margin-right:5px"></i>En ligne</span></span></div>
+<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--gl)"><span id="hG" style="width:34px;height:34px;border-radius:11px;background:var(--gp);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">G</span><span style="flex:1"><b id="hN" style="display:block;line-height:1.2">Assistant GANCHEHO</b><span class="gvm" id="hS" style="font-size:.78rem"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#2bb673;margin-right:5px"></i>En ligne</span></span></div>
 <div class="gvch" id="hb" style="padding:12px 14px;min-height:120px;max-height:48vh;overflow-y:auto"></div>
 <div id="he"></div>
 <div id="hq" style="display:flex;gap:6px;overflow-x:auto;padding:2px 14px 10px;scrollbar-width:none"></div>
@@ -310,18 +302,38 @@ function openHelp(ref0){if(needLogin())return;
   const prev=()=>{q('#hp',w).innerHTML=pend?`<div class="gvm" style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><img src="${pend}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:8px"><span style="flex:1">Capture jointe</span><button type="button" id="hx" style="${lk};padding:4px">Retirer</button></div>`:'';const x=q('#hx',w);if(x)x.onclick=()=>{pend='';prev()}};
   q('#hc',w).onclick=async()=>{const f=await pickPhoto();if(f){pend=f;prev()}};
   const info=()=>({name:(typeof S!=='undefined'&&S&&S.me&&S.me.name)||(typeof ME!=='undefined'&&ME&&ME.shop&&ME.shop.name)||'',resume:hist.map(m=>(m.me?'Client : ':'Assistant : ')+m.t).join('\n')});
-  const live=()=>{if(!tawkOpen(info()))return false;say('Le chat en direct s’ouvre… un membre de l’équipe vous répond ici.');if(!window._tawkReady)setTimeout(()=>{if(!window._tawkReady)say('Le chat en direct ne s’est pas ouvert. Touchez « Ou laisser un message ».','bad')},15000);return true};
-  const team=()=>{if(!live())newTicket(ref)};
-  const esc2=()=>{const h=q('#he',w);if(h.firstChild)return;
-    h.innerHTML=`<div style="margin:2px 14px 10px;padding:12px;border-radius:14px;background:var(--gs,#eef6f2)"><b>Une personne peut vous aider</b><div class="gvm" style="margin:2px 0 10px">${TAWK_ID?'Discutez en direct avec l’équipe GANCHEHO : elle voit votre conversation avec l’assistant.':'Je transmets cette conversation à l’équipe GANCHEHO.'}</div>${TAWK_ID?`<button type="button" class="gvbtn" id="he2" style="margin:0">Discuter avec l’équipe</button><button type="button" id="he1" style="${lk};display:block;margin:6px auto 0">Ou laisser un message</button>`:`<button type="button" class="gvbtn" id="he1" style="margin:0">Envoyer à l’équipe</button>`}</div>`;
+  /* ---- discussion en direct avec l’équipe, dans la même fenêtre ---- */
+  let liveId=0,agent='',joined=false,seen={},poll=0,lastAt=Date.now(),sending=0;
+  const sysLine=t=>{bx.insertAdjacentHTML('beforeend',`<div class="gvm" style="text-align:center;font-size:.8rem;margin:10px 0">${esc(t)}</div>`);bx.scrollTop=bx.scrollHeight};
+  const head=(name,st,on)=>{q('#hN',w).textContent=name;q('#hS',w).innerHTML=`<i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${on?'#2bb673':'#d9a406'};margin-right:5px"></i>`+esc(st);q('#hG',w).textContent=name.charAt(0).toUpperCase()};
+  const liveMsg=(t,me)=>{bx.insertAdjacentHTML('beforeend',`<div class="gvmsg ${me?'me':''}">${me?'':`<b style="display:block;font-size:.76rem;opacity:.7;margin-bottom:2px">${esc(agent)}</b>`}${esc(t)}</div>`);bx.scrollTop=bx.scrollHeight};
+  const endLive=()=>{liveId=0;clearTimeout(poll);head('Assistant GANCHEHO','En ligne',1);q('#hc',w).style.display='';q('#hn',w).style.display='';q('#ht',w).placeholder='Écrivez votre message';chips(ASK)};
+  const paint=j=>{agent=j.agent||agent;(j.msgs||[]).forEach(m=>{if(seen[m.id])return;seen[m.id]=1;if(m.w==='agent'&&!joined){joined=true;sysLine(agent+' a rejoint la discussion');head(agent,'En ligne',1)}liveMsg(m.t,m.w==='me')});
+    if(j.status==='closed'&&liveId){sysLine('La discussion est terminée. Merci de votre patience.');endLive()}};
+  const tick=async()=>{poll=0;if(!liveId||!document.body.contains(w))return;
+    if(!document.hidden&&!sending){try{paint(await gapi('ticketThread',{id:liveId},true))}catch(e){}}
+    if(liveId&&document.body.contains(w))poll=setTimeout(tick,Date.now()-lastAt<120000?3500:8000)};
+  const goLive=async()=>{if(liveId){q('#ht',w).focus();return}
+    const qs=hist.filter(m=>m.me).map(m=>m.t),tr=hist.map(m=>(m.me?'Client : ':'Assistant : ')+m.t).join('\n').slice(-950);
+    const j=await gapi('ticketLive',{ref,subject:qs[0]||'demande d’aide',body:tr});
+    liveId=j.id;agent=j.agent;joined=false;seen={};lastAt=Date.now();
+    q('#he',w).innerHTML='';q('#hq',w).innerHTML='';q('#hc',w).style.display='none';q('#hn',w).style.display='none';q('#ht',w).placeholder='Écrivez à l’équipe';
+    head('Équipe GANCHEHO','En attente d’un conseiller',0);
+    if(!j.existing){sysLine('Votre conversation est transmise à l’équipe. Un conseiller va vous rejoindre ici dans quelques instants.')}
+    tick()};
+  const sendLive=async t=>{if(sending)return;sending=1;lastAt=Date.now();liveMsg(t,1);
+    try{const j=await gapi('ticketSay',{id:liveId,text:t});seen[j.note]=1}catch(e){sysLine('Message non envoyé : '+e.message);if(/termin/i.test(e.message))endLive()}finally{sending=0}};
+  const team=()=>{const b=q('#hn',w);busy(b,goLive)};
+  const esc2=()=>{const h=q('#he',w);if(h.firstChild||liveId)return;
+    h.innerHTML=`<div style="margin:2px 14px 10px;padding:12px;border-radius:14px;background:var(--gs,#eef6f2)"><b>Une personne peut vous aider</b><div class="gvm" style="margin:2px 0 10px">Discutez directement avec l’équipe GANCHEHO : elle voit votre conversation avec l’assistant.</div><button type="button" class="gvbtn" id="he2" style="margin:0" data-wait="Connexion à l’équipe…">Discuter avec l’équipe</button><button type="button" id="he1" style="${lk};display:block;margin:6px auto 0">Ou laisser un message</button></div>`;
     q('#he1',w).onclick=function(){busy(this,async()=>{const qs=hist.filter(m=>m.me).map(m=>m.t),sub='Aide : '+(qs[0]||'conversation').slice(0,60),body=hist.map(m=>(m.me?'Client : ':'Assistant : ')+m.t).join('\n').slice(-950);
       await gapi('ticketNew',{ref,subject:sub,body:body.length<10?body+' (conversation avec l’assistant)':body});say('Envoyé à l’équipe. Réponse dans « Mes réclamations ».','ok');q('#he',w).innerHTML='';if(w._reload)w._reload()})};
-    const b2=q('#he2',w);if(b2)b2.onclick=()=>{if(!live())newTicket(ref)};bx.scrollTop=bx.scrollHeight};
+    q('#he2',w).onclick=function(){busy(this,goLive)};bx.scrollTop=bx.scrollHeight};
   async function ask(t,im){if(wait)return;wait=true;add(im?(t?t+' · ':'')+'Capture jointe':t,1);nq++;const m=/\b(?:MKT|CRD|PAY|BST)-[A-Za-z0-9]{4,}\b/i.exec(t);if(m)ref=m[0].toUpperCase();
     q('#hq',w).innerHTML='';bx.insertAdjacentHTML('beforeend','<div class="gvmsg" id="hty" style="opacity:.6">…</div>');bx.scrollTop=bx.scrollHeight;
     try{const j=await gapi('assist',{q:t,ref,hist:hist.slice(-7,-1),img:im||'',n:nq},true);q('#hty',w).remove();add(j.reply);chips(j.suggest);if(nq>=5)esc2()}catch(e){const y=q('#hty',w);if(y)y.remove();add(e.message);chips(ASK)}finally{wait=false}}
   add('Bonjour, comment puis-je vous aider ? Vous pouvez aussi joindre une capture d’écran.');chips(ASK);
-  q('#hf',w).onsubmit=e=>{e.preventDefault();const t=q('#ht',w).value.trim();if(t||pend){q('#ht',w).value='';const im=pend;pend='';prev();ask(t,im)}};
+  q('#hf',w).onsubmit=e=>{e.preventDefault();const t=q('#ht',w).value.trim();if(liveId){if(t){q('#ht',w).value='';sendLive(t)}return}if(t||pend){q('#ht',w).value='';const im=pend;pend='';prev();ask(t,im)}};
   if(ref0)ask(ref0);
   q('#hn',w).onclick=team;
   q('#hm',w).onclick=()=>{const l=q('#hl',w);l.hidden=!l.hidden;if(!l.hidden)l.scrollIntoView({block:'nearest'})};
