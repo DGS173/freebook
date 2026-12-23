@@ -337,7 +337,7 @@ function tone(f,t0,d,v,ty){const a=ac();if(!a)return;const o=a.createOscillator(
   g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v||.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
 const SND_NO={};
 function sound(k){if(!sndOn())return;
-  const f={notif:'notif.mp3',win:'win.mp3'}[k]; // fichiers facultatifs placés à côté de index.html ; sinon le son généré est utilisé
+  const f={notif:'notif2.mp3',win:'win.mp3'}[k]; // fichiers facultatifs placés à côté de index.html ; sinon le son généré est utilisé
   if(f&&!SND_NO[k]){try{const a=new Audio(f);a.volume=.9;a.onerror=()=>{SND_NO[k]=1;gen(k)};const p=a.play();if(p&&p.catch)p.catch(()=>{});return}catch(e){}}
   gen(k)}
 function gen(k){try{
@@ -427,7 +427,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.26 · 23/12/2026';
+const APP_VERSION='2.27 · 23/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -1188,6 +1188,6 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="gv2.js?v=2.26"></script>
+<script src="gv2.js?v=2.27"></script>
 </body>
 </html>

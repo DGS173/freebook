@@ -1,7 +1,7 @@
 /* GANCHEHO : service worker.
    À CHAQUE nouvelle version de l'application, changez le numéro ci-dessous (v1.6 -> v1.7...) :
    les clients voient alors « Mise à jour disponible ». */
-const VERSION = "tg-v2.26";
+const VERSION = "tg-v2.27";
 const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "gv2.js"];
 
 self.addEventListener("install", e => {
@@ -61,18 +61,18 @@ async function lire() {
       let max = after;
       for (const n of (j.notes || [])) {
         max = Math.max(max, n.id);
-        shown.push(self.registration.showNotification(n.title, { body: n.body, icon: ICON, badge: ICON, tag: "tg-n" + n.id, data: { url: n.url || ("?n=" + n.id) } }));
+        shown.push(self.registration.showNotification(n.title, { body: n.body, icon: ICON, badge: ICON, vibrate: [140, 70, 140], tag: "tg-n" + n.id, data: { url: n.url || ("?n=" + n.id) } }));
       }
       if (max > after) await metaSet("last", max);
       let maxb = afterb;
-      for (const n of (j.bc || [])) { maxb = Math.max(maxb, n.id); shown.push(self.registration.showNotification(n.title, { body: n.body, icon: ICON, badge: ICON, tag: "tg-b" + n.id, data: { url: n.url } })); }
+      for (const n of (j.bc || [])) { maxb = Math.max(maxb, n.id); shown.push(self.registration.showNotification(n.title, { body: n.body, icon: ICON, badge: ICON, vibrate: [140, 70, 140], tag: "tg-b" + n.id, data: { url: n.url } })); }
       if (maxb > afterb) await metaSet("lastb", maxb);
     } catch (e) {}
   }
   await Promise.all(shown);
   if (!shown.length) { // le navigateur exige une notification visible à chaque réveil : on n'en ajoute une que s'il n'y en a pas déjà
     const ex = await self.registration.getNotifications();
-    if (!ex.length) await self.registration.showNotification("GANCHEHO", { body: "Vous avez un nouveau message. Touchez pour l’ouvrir.", icon: ICON, badge: ICON, tag: "tg-generic", data: { url: "?n=1" } });
+    if (!ex.length) await self.registration.showNotification("GANCHEHO", { body: "Vous avez un nouveau message. Touchez pour l’ouvrir.", icon: ICON, badge: ICON, vibrate: [140, 70, 140], tag: "tg-generic", data: { url: "?n=1" } });
   }
 }
 self.addEventListener("push", e => { e.waitUntil(lire()); });
