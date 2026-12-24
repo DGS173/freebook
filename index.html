@@ -437,7 +437,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.33 · 25/12/2026';
+const APP_VERSION='2.34 · 25/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -1194,35 +1194,11 @@ const bootH=()=>`<div class="lock"><div class="logo">G</div>${S.err?'<p class="m
 function render(keep){const V={birthset:birthsetH,auth:authH,login:loginH,register:registerH,forgot:forgotH,forgot2:forgot2H,verify:verifyH,main:mainH,profile:profH,notif:notifH,new:newH,mcredit:mcreditH,card:cardH,pay:payH,wd:wdH,sec:secH,pin:pinH,pinset:pinsetH,pwd:pwdH,totp:totpH,ephone:ephoneH,eemail:eemailH,setv:setvH};
   const y=window.scrollY,pub=['auth','login','register','forgot','forgot2','verify','pinset','birthset'].includes(S.v);
   $('#app').innerHTML=(S.token&&S.locked)?lockH():(S.token&&!S.me&&!pub)?bootH():V[S.v]();addEyes();window.scrollTo(0,keep?y:0);if(S.v==='auth'&&!S.token)adsLoad()}
-/* ---- Ambiance de Noël : étoiles, neige et feux d'artifice doux pendant 24 h (du 25/12 à 0 h au 26/12 à 1 h, heure de l'appareil) ---- */
-const xmasOn=()=>{const d=new Date(),m=d.getMonth()+1,j=d.getDate();return m===12&&(j===25||(j===26&&d.getHours()<1))};
-let XM=null;
-function xmasFx(){
-  const on=xmasOn()&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if(!on){if(XM)XM.stop();return}
-  if(XM)return;
-  const cv=document.createElement('canvas');cv.id='xfx';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:45';document.body.appendChild(cv);
-  const ctx=cv.getContext('2d');if(!ctx){cv.remove();return}
-  let W=0,H=0;const fit=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};fit();addEventListener('resize',fit);
-  const cols=['#f6c445','#ffffff','#ef4444','#22c55e','#ffd98a'],P=[],S0=[];
-  for(let i=0;i<26;i++)S0.push({x:Math.random()*W,y:Math.random()*H,v:.35+Math.random()*.7,s:i%3===0?11+Math.random()*8:2+Math.random()*2.4,ph:Math.random()*6.28,star:i%3===0,c:i%3===0?'#f6c445':'#ffffff'});
-  const burst=(x,y)=>{const col=cols[Math.floor(Math.random()*cols.length)],n=46;for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.2,v=1.2+Math.random()*3.2;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*30,c:Math.random()<.3?'#ffffff':col})}};
-  const star=(x,y,r)=>{ctx.beginPath();for(let k=0;k<10;k++){const a=-1.5708+k*.6283,rr=k%2?r*.45:r;ctx[k?'lineTo':'moveTo'](x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()};
-  let fr=0,next=0,raf=0,last=0;
-  function loop(t){raf=requestAnimationFrame(loop);if(document.hidden||t-last<33)return;last=t;fr++;
-    if(!xmasOn()){XM.stop();return}
-    ctx.clearRect(0,0,W,H);
-    if(fr>=next){burst(W*(.12+Math.random()*.76),H*(.08+Math.random()*.38));next=fr+(fr<150?14:60+Math.floor(Math.random()*70))}
-    for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.985;p.l--;if(p.l<=0){P.splice(i,1);continue}ctx.globalAlpha=Math.min(.9,p.l/50);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2,0,6.283);ctx.fill()}
-    S0.forEach(s=>{s.y+=s.v;s.x+=Math.sin(fr/40+s.ph)*.35;if(s.y>H+20){s.y=-20;s.x=Math.random()*W}ctx.globalAlpha=s.star?.55+.35*Math.sin(fr/9+s.ph):.75;ctx.fillStyle=s.c;if(s.star)star(s.x,s.y,s.s);else{ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,6.283);ctx.fill()}});
-    ctx.globalAlpha=1}
-  XM={stop(){cancelAnimationFrame(raf);removeEventListener('resize',fit);cv.remove();XM=null}};
-  raf=requestAnimationFrame(loop)}
-xmasFx();setInterval(xmasFx,60000);
 const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="gv2.js?v=2.33"></script>
+<script src="xmas.js?v=2.34"></script>
+<script src="gv2.js?v=2.34"></script>
 </body>
 </html>
