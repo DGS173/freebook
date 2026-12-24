@@ -437,7 +437,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.31 · 23/12/2026';
+const APP_VERSION='2.32 · 24/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -945,7 +945,7 @@ ${SW(IC.eyeoff,'Masquer le solde en quittant',autoHide()?'Le solde se cache quan
 <div class="pfs">Aide</div>
 <div class="lst"><a class="lr" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai besoin d’aide avec GANCHEHO.')}" target="_blank" rel="noopener"><span class="ri">${IC.help}</span><div><b>Assistance WhatsApp</b><small>Une question ? Écrivez-nous</small></div><span class="ch">›</span></a>
 ${R(IC.receipt,'Vérifier un reçu','Contrôler qu’un reçu est authentique',"rcVerify()")}</div>
-${standalone()?'':`<div class="pfs">Application</div><div class="lst"><button class="lr" onclick="doInstall()"><span class="ri">${IC.dl}</span><div><b>Installer l’application</b><small>Accès rapide depuis votre écran d’accueil</small></div><span class="ch">›</span></button></div>`}
+${standalone()?'':`<div class="pfs">Application</div><div class="lst"><button class="lr" onclick="doInstall()"><span class="ri">${IC.dl}</span><div><b>Installer l’application</b><small>Accès rapide depuis votre écran d’accueil</small></div><span class="ch">›</span></button><a class="lr" href="telecharger.html" style="text-decoration:none;color:inherit"><span class="ri">${IC.dl}</span><div><b>Centre de téléchargement</b><small>Guide d’installation, code QR et partage</small></div><span class="ch">›</span></a></div>`}
 <div class="pfs">Version</div><div class="lst"><button class="lr" onclick="appUpdate(this)"><span class="ri">${IC.rf}</span><div><b>Mettre à jour l’application</b><small>Version ${APP_VERSION} · toucher pour récupérer la dernière</small></div><span class="ch">›</span></button></div>
 <button class="lout" onclick="out()">Se déconnecter</button>
 <p class="mut" style="text-align:center;font-size:.8rem">GANCHEHO · version ${APP_VERSION}</p>`}
@@ -1198,6 +1198,6 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="gv2.js?v=2.31"></script>
+<script src="gv2.js?v=2.32"></script>
 </body>
 </html>
