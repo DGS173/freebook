@@ -1,9 +1,16 @@
-/* Ambiance de Noël GANCHEHO : feux d'artifice (fusées, pivoines, saules dorés, éventails, anneaux), étoiles et neige.
-   Actif 24 h : du 25/12 à 0 h au 26/12 à 1 h (heure de l'appareil). Grand spectacle sombre à l'ouverture (une fois toutes les 2 h),
+/* Ambiance de fêtes GANCHEHO (Noël, Nouvel An) : feux d'artifice (fusées, pivoines, saules dorés, éventails, anneaux), étoiles et neige.
+   Actif à Noël (24 h) et au Nouvel An (10 jours), heure de l'appareil. Grand spectacle sombre à l'ouverture (une fois toutes les 2 h),
    puis feux plus discrets le reste de la journée. Ne gêne jamais les boutons (pointer-events: none). Coupé si l'appareil réduit les animations. */
 (function () {
   var X = null;
-  function active() { var d = new Date(), m = d.getMonth() + 1, j = d.getDate(); return m === 12 && (j === 25 || (j === 26 && d.getHours() < 1)); }
+  /* Noël : 25/12 0 h → 26/12 1 h.  Nouvel An : 31/12 dès 18 h → 10/01 (10 jours), avec l'année écrite en haut à chaque ouverture. */
+  function phase() {
+    var d = new Date(), m = d.getMonth() + 1, j = d.getDate(), h = d.getHours(), y = d.getFullYear();
+    if (m === 12 && (j === 25 || (j === 26 && h < 1))) return { k: 'noel' };
+    if ((m === 12 && j === 31 && h >= 18) || (m === 1 && j <= 10)) return { k: 'ny', y: m === 12 ? y + 1 : y };
+    return null;
+  }
+  function active() { return !!phase(); }
   function calm() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function tick() { if (!active() || calm()) { if (X) X.stop(); return; } if (!X) start(); }
 
@@ -21,15 +28,27 @@
     function fit() { W = cv.width = innerWidth; H = cv.height = innerHeight; sc = Math.max(.8, Math.min(1.6, W / 390)) * 1.35; }
     fit(); addEventListener('resize', fit);
 
-    var BR = ['#ff3b4f', '#ffd24a', '#ffffff', '#2ee06f', '#ff6ad5', '#5bb0ff', '#ff3b4f', '#ffd24a'];   /* sur fond sombre */
-    var DP = ['#e11d48', '#e6a100', '#16a34a', '#d946ef', '#2563eb', '#f97316', '#e11d48', '#e6a100'];   /* sur fond clair */
-    var R = [], P = [], FL = [], SN = [], fr = 0, nextL = 6, glow = 0, gcol = '#ff3b4f', gx = W / 2, raf = 0, last = 0, show = 0, timer = 0;
+    var PH = phase(), NY = PH && PH.k === 'ny';
+    var BR = NY ? ['#ffd24a', '#ffffff', '#5bb0ff', '#ff6ad5', '#ffd24a', '#ff3b4f', '#9b7bff', '#ffffff'] : ['#ff3b4f', '#ffd24a', '#ffffff', '#2ee06f', '#ff6ad5', '#5bb0ff', '#ff3b4f', '#ffd24a'];   /* sur fond sombre */
+    var DP = NY ? ['#e6a100', '#2563eb', '#d946ef', '#e11d48', '#7c3aed', '#e6a100', '#0ea5e9', '#f97316'] : ['#e11d48', '#e6a100', '#16a34a', '#d946ef', '#2563eb', '#f97316', '#e11d48', '#e6a100'];   /* sur fond clair */
+    var YR = [], R = [], P = [], FL = [], SN = [], fr = 0, nextL = 6, glow = 0, gcol = '#ff3b4f', gx = W / 2, raf = 0, last = 0, show = 0, timer = 0;
 
     /* grand spectacle sombre à l'ouverture, au plus une fois toutes les 2 h */
     try { var t0 = +localStorage.getItem('tgxs') || 0; if (Date.now() - t0 > 7200000) { localStorage.setItem('tgxs', String(Date.now())); show = 30 * 14; setTimeout(function () { dk.style.opacity = 1; }, 60); } } catch (e) { }
 
     for (var i = 0; i < 24; i++) SN.push({ x: Math.random() * W, y: Math.random() * H, v: .35 + Math.random() * .7, s: i % 3 === 0 ? 10 + Math.random() * 8 : 1.8 + Math.random() * 2.2, ph: Math.random() * 6.28, st: i % 3 === 0 });
 
+
+    /* écrit l'année en étincelles dorées, en haut de l'écran, à chaque ouverture */
+    function writeYear(txt) {
+      var fs = Math.floor(Math.min(W * .86, 520) / 2.45), oc = document.createElement('canvas');
+      oc.width = Math.ceil(fs * 2.5); oc.height = Math.ceil(fs * 1.15);
+      var o = oc.getContext('2d'); if (!o) return;
+      o.font = '800 ' + fs + 'px Arial,Helvetica,sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#000'; o.fillText(txt, oc.width / 2, oc.height / 2);
+      var d = o.getImageData(0, 0, oc.width, oc.height).data, step = Math.max(3, Math.round(fs / 22)), ox = (W - oc.width) / 2, oy = H * .085;
+      for (var y = 0; y < oc.height; y += step) for (var x = 0; x < oc.width; x += step) if (d[(y * oc.width + x) * 4 + 3] > 140)
+        YR.push({ sx: W / 2 + (Math.random() - .5) * W * .7, sy: H + 20, tx: ox + x, ty: oy + y, f: -Math.floor(Math.random() * 20), n: 34 + Math.floor(Math.random() * 16), hold: 200, ph: Math.random() * 6.28, fade: 0, x: 0, y: 0 });
+    }
     function pick() { var a = show > 0 ? BR : DP; return a[Math.floor(Math.random() * a.length)]; }
     function launch() {
       var x = W * (.14 + Math.random() * .72), y = H * (.1 + Math.random() * .36), q = Math.random();
@@ -85,16 +104,27 @@
         for (k = 2; k < p.h.length; k += 2) ctx.lineTo(p.h[k], p.h[k + 1]); ctx.lineTo(p.x, p.y); ctx.stroke();
         if (p.l < p.m * .38 && Math.random() < .22) { ctx.globalAlpha = 1; ctx.fillStyle = dark ? '#fff' : p.c; ctx.fillRect(p.x - 1, p.y - 1, 2.4, 2.4); }
       }
+      /* l'année du Nouvel An écrite en étincelles */
+      for (i = YR.length - 1; i >= 0; i--) {
+        var q = YR[i]; q.f++; if (q.f < 0) continue;
+        if (q.f <= q.n) { var uu = q.f / q.n, e = 1 - (1 - uu) * (1 - uu); q.x = q.sx + (q.tx - q.sx) * e; q.y = q.sy + (q.ty - q.sy) * e; }
+        else if (q.f <= q.n + q.hold) { q.x = q.tx; q.y = q.ty; }
+        else { q.fade++; q.x = q.tx; q.y = q.ty + q.fade * 1.4; if (q.fade > 26) { YR.splice(i, 1); continue; } }
+        ctx.globalAlpha = (q.fade ? 1 - q.fade / 26 : 1) * (.72 + .28 * Math.sin(fr / 4 + q.ph));
+        ctx.fillStyle = (dark && Math.sin(fr / 3 + q.ph * 3) > .8) ? '#ffffff' : (dark ? '#ffd24a' : '#e6a100');
+        ctx.beginPath(); ctx.arc(q.x, q.y, 2.5, 0, 6.283); ctx.fill();
+      }
       /* étoiles et neige qui tombent doucement */
       ctx.globalCompositeOperation = 'source-over';
       for (i = 0; i < SN.length; i++) {
-        var s = SN[i]; s.y += s.v; s.x += Math.sin(fr / 40 + s.ph) * .35; if (s.y > H + 20) { s.y = -20; s.x = Math.random() * W; }
+        var s = SN[i]; if (NY && !s.st) continue; s.y += s.v; s.x += Math.sin(fr / 40 + s.ph) * .35; if (s.y > H + 20) { s.y = -20; s.x = Math.random() * W; }
         ctx.globalAlpha = s.st ? .55 + .35 * Math.sin(fr / 9 + s.ph) : .8; ctx.fillStyle = s.st ? '#f6c445' : (dark ? '#ffffff' : '#9db7d6');
         if (s.st) star(s.x, s.y, s.s); else { ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, 6.283); ctx.fill(); }
       }
       ctx.globalAlpha = 1;
     }
 
+    if (NY) setTimeout(function () { if (X) writeYear(String(PH.y)); }, 1400);
     X = { stop: function () { cancelAnimationFrame(raf); removeEventListener('resize', fit); cv.remove(); dk.remove(); X = null; } };
     raf = requestAnimationFrame(loop);
   }
