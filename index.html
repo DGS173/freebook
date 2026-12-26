@@ -478,7 +478,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.54 · 26/12/2026';
+const APP_VERSION='2.55 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -596,8 +596,8 @@ function nouveauH(){
   return `<div class="nw" id="nouveau"><span class="tag">NOUVEAU</span>
 <h2 style="margin-top:6px">Afreasy Market</h2>
 <p class="lead">Achetez et vendez près de chez vous, plus vite et en toute confiance.</p>
-<div class="phs"><div class="ph"><div class="fr"><img src="mk-accueil.jpg" alt="Accueil de Afreasy Market : catégories, promotions" loading="lazy"></div><p>Catégories, promotions et boutiques</p></div>
-<div class="ph"><div class="fr"><img src="mk-nouveautes-2.jpg" alt="Nouveautés du Market : prix et paiement dès 500 F par jour" loading="lazy"></div><p>Prix clairs, promotions et « dès X F par jour »</p></div></div>
+<div class="phs"><div class="ph"><div class="fr"><img src="mk-accueil-2.jpg" alt="Accueil de Afreasy Market : catégories et achat à crédit" loading="lazy"></div><p>Catégories et achat à crédit</p></div>
+<div class="ph"><div class="fr"><img src="mk-promos-2.jpg" alt="Promotions et boutiques du Afreasy Market" loading="lazy"></div><p>Promotions et boutiques près de chez vous</p></div></div>
 <div class="row2"><a class="b" href="market.html">Ouvrir le Market</a><a class="g" href="market.html?v=sell">Créer ma boutique</a></div>
 <div id="ads" style="display:none"><h2>Dernières annonces</h2><div class="adw" id="adsl"></div><p style="text-align:center;margin:0"><a href="market.html?s=">Voir toutes les annonces →</a></p></div>
 <h2>Ce que vous pouvez faire</h2><div class="fgrid">
@@ -1266,8 +1266,8 @@ const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchP
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.54"></script>
-<script src="gv2.js?v=2.54"></script>
-<script src="grp.js?v=2.54"></script>
+<script src="xmas.js?v=2.55"></script>
+<script src="gv2.js?v=2.55"></script>
+<script src="grp.js?v=2.55"></script>
 </body>
 </html>
