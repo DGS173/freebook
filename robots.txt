@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /agent.html
 
-Sitemap: https://tgancheho.pages.dev/sitemap.xml
+Sitemap: https://afreasy.com/sitemap.xml
