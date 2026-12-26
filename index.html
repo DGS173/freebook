@@ -293,6 +293,10 @@ body.priv .bal,body.priv .bal b{filter:blur(16px)}
 .vl{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:7px}.vl li{position:relative;padding-left:28px;font-size:.92rem;line-height:1.4}
 .vl li:before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--ok) 16%,var(--card));color:var(--ok);font-weight:800;font-size:.75rem;display:flex;align-items:center;justify-content:center}
 .vsec .row2{max-width:300px;margin:12px auto 0}
+.av.ph{background-size:cover;background-position:center;color:transparent}
+.avw{position:relative;width:86px;margin:6px auto 2px}.avw .av.lg{margin:0;cursor:pointer}
+.avc{position:absolute;right:-4px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:.9rem;border:2px solid var(--card);cursor:pointer}
+.avl{display:block;margin:0 auto 4px;background:none;border:0;color:var(--pri);font-weight:700;font-size:.92rem;cursor:pointer;padding:4px 8px}
 .vbig{max-width:300px;margin:18px auto}
 .cta{margin:26px 0 8px;padding:22px 16px;border-radius:28px;background:linear-gradient(150deg,#06403a 0%,#0a5a52 60%,#117a6c 100%);color:#fff;text-align:center;box-shadow:0 14px 34px rgba(6,64,58,.28)}
 .cta h2{margin:0 0 6px;font-size:1.45rem;color:#fff;letter-spacing:-.02em}.cta p{margin:0 auto 14px;max-width:34ch;opacity:.92;line-height:1.45}
@@ -473,7 +477,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.49 · 26/12/2026';
+const APP_VERSION='2.50 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -877,7 +881,7 @@ const unread=()=>S.me.events.filter(e=>e.t>seen()).length;
 function mainH(){const m=S.me,u=m.user,n=nBadge();
 const T={wallet:walletH,cards:cardsH,wds:wdsH,hist:histH,ref:refH};
 const items=[['wallet','Portefeuille','wallet'],['cards','Cartes','cards'],['wds','Retraits','wd'],['hist','Historique','hist'],['ref','Parrainage','gift']];
-return `<div class="bar2"><button class="av" onclick="go('profile')" aria-label="Mon profil">${esc(ini(u.name))}</button><div class="brand"><img src="logo-full.png" alt="Afreasy" width="105" height="40"></div>
+return `<div class="bar2"><button class="av${u.avatar?' ph':''}"${u.avatar?` style="background-image:url('${avUrl(u)}')"`:''} onclick="go('profile')" aria-label="Mon profil">${u.avatar?'':esc(ini(u.name))}</button><div class="brand"><img src="logo-full.png" alt="Afreasy" width="105" height="40"></div>
 <button class="bell" onclick="openNotif()" aria-label="Notifications">${IC.bell}${n?`<i>${n>9?'9+':n}</i>`:''}</button></div>
 ${S.off?'<div class="offl">Hors ligne : dernières données enregistrées. Reconnectez-vous à Internet pour signer ou retirer.</div>':''}${T[S.tab]()}
 <nav class="nav"><div>${items.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="tab('${t[0]}')">${IC[t[2]]}<span>${t[1]}</span></button>`).join('')}</div></nav>`}
@@ -974,12 +978,22 @@ async function doInstall(){
 /* ---- Profil ---- */
 const autoHide=()=>localStorage.getItem('tgah')!=='0';
 function togAH(){localStorage.setItem('tgah',autoHide()?'0':'1');render(true)}
+const avUrl=u=>API+'img/'+u.avatar;
+function pickAvatar(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;
+  try{toast('Envoi de la photo…');
+    const url=URL.createObjectURL(f),im=await new Promise((ok,ko)=>{const x=new Image();x.onload=()=>ok(x);x.onerror=()=>ko(new Error('Image illisible.'));x.src=url});
+    const n=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=400;
+    c.getContext('2d').drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,400,400);URL.revokeObjectURL(url);
+    const d=c.toDataURL('image/jpeg',.82),r=await api('mkImgUp',{data:d});await api('setAvatar',{id:r.id});
+    S.me.user.avatar=r.id;saveMe();render(true);toast('Photo de profil mise à jour.')}
+  catch(e){if(!/Session|Connexion/.test(e.message||''))toast(e.message||'Photo impossible.','bad')}};i.click()}
+async function rmAvatar(){try{await api('setAvatar',{id:''});S.me.user.avatar='';saveMe();render(true);toast('Photo retirée.')}catch(e){}}
 function profH(){const u=S.me.user,np=canNotify()?Notification.permission:'';
 const L=(ico,l,v,on,lk)=>`<button class="lr" ${on?`onclick="${on}"`:'style="cursor:default" tabindex="-1"'}><span class="ri">${ico}</span><div><small>${l}</small><b>${v}</b></div>${on?'<span class="ch">›</span>':lk?`<span class="lk" title="Non modifiable">${IC.lock}</span>`:''}</button>`;
 const R=(ico,l,v,on)=>`<button class="lr" onclick="${on}"><span class="ri">${ico}</span><div><b>${l}</b><small>${v}</small></div><span class="ch">›</span></button>`;
 const SW=(ico,l,v,on,sw)=>`<button class="lr" onclick="${on}"><span class="ri">${ico}</span><div><b>${l}</b><small>${v}</small></div><span class="sw${sw?' on':''}"></span></button>`;
 return `${head('Mon profil',"tab('wallet')")}
-<div class="pfh"><div class="av lg">${esc(ini(u.name))}</div><b>${esc(u.name)}</b>${u.verified?'<span class="gvsh" style="margin:4px 0">🛡 Compte vérifié</span>':''}<span>${esc(fmtTel(u.phone))}</span></div>
+<div class="pfh"><div class="avw"><div class="av lg${u.avatar?' ph':''}"${u.avatar?` style="background-image:url('${avUrl(u)}')"`:''} onclick="pickAvatar()" role="button" aria-label="Changer ma photo de profil">${u.avatar?'':esc(ini(u.name))}</div><span class="avc" onclick="pickAvatar()">📷</span></div><button class="avl" onclick="pickAvatar()">${u.avatar?'Changer la photo':'Ajouter une photo'}</button>${u.avatar?'<button class="avl" style="color:var(--mut);font-weight:600" onclick="rmAvatar()">Retirer</button>':''}<b>${esc(u.name)}</b>${u.verified?'<span class="gvsh" style="margin:4px 0">🛡 Compte vérifié</span>':''}<span>${esc(fmtTel(u.phone))}</span></div>
 <div class="pfs">Informations personnelles</div>
 <div class="lst">${L(IC.user,'Nom complet',esc(u.name),'',1)}${L(IC.phone,'Téléphone',esc(fmtTel(u.phone)),"go('ephone')")}${L(IC.mail,'E-mail',u.email?esc(u.email):'Ajouter mon e-mail',"go('eemail')")}${L(IC.cake,'Date de naissance',esc(fdateL(u.birth)||'Non renseignée'),'',1)}</div>
 <div class="pfs">Sécurité</div>
@@ -1246,7 +1260,7 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.49"></script>
-<script src="gv2.js?v=2.49"></script>
+<script src="xmas.js?v=2.50"></script>
+<script src="gv2.js?v=2.50"></script>
 </body>
 </html>
