@@ -92,7 +92,7 @@ label.l{display:block;margin-top:8px;font-size:.9rem;color:var(--mut)}
 
 .ad{border-radius:16px}.who span{background:var(--card)}
 .hero{text-align:center;padding:6px 0 4px}.hero p{margin:.2em 0}
-.logo{width:64px;height:64px;border-radius:20px;background:#0a4f4a;color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:1.5rem;margin:0 auto 8px;box-shadow:var(--shadow)}
+.logo{width:68px;height:68px;border-radius:20px;background:url(logo-icon.png) center/cover no-repeat;color:transparent;font-size:0;overflow:hidden;margin:0 auto 8px;box-shadow:var(--shadow)}.logo-main{display:block;width:min(260px,72vw);height:auto;margin:6px auto 8px}.nlogo{width:40px;height:40px;border-radius:12px;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c,#e0a526)}.nlogo.ok{--c:#1f9d55}.nlogo.bad{--c:#d33}.nlogo.rem{--c:#ff7a00}
 /* barre du haut */
 .bar2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .brand{font-weight:800;letter-spacing:.04em;font-size:.85rem;color:var(--mut)}
@@ -437,7 +437,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.37 · 26/12/2026';
+const APP_VERSION='2.38 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -592,7 +592,7 @@ async function adsLoad(){try{const j=await api('mkHome',{},true),L=(j.news||[]).
   const img=x=>/^https?:/.test(x)?x:API+'img/'+x;
   $('#adsl').innerHTML=L.map(p=>`<a class="ad" href="market.html?p=${p.id}"><div class="im" style="background-image:url('${esc(img((p.photos||[])[0]||''))}')"></div><div class="t">${esc(p.title)}<b>${F(p.price)}${p.old>p.price?`<span class="o">${F(p.old)}</span>`:''}</b></div></a>`).join('');$('#ads').style.display='block'}catch(e){}}
 function authH(){return `<div class="bar2" style="justify-content:flex-end">${instBtn()}</div>
-<div class="hero"><div class="logo">A</div><h1>Afreasy</h1><p class="mut">Achetez, vendez et acceptez les ventes à crédit sur votre boutique en ligne en quelques minutes.</p></div>
+<div class="hero"><img class="logo-main" src="logo-principal.png" alt="Afreasy · Achetez. Vendez. En toute simplicité." width="260" height="85"><h1 class="sr" style="position:absolute;left:-9999px">Afreasy</h1><p class="mut">Achetez, vendez et acceptez les ventes à crédit sur votre boutique en ligne en quelques minutes.</p></div>
 ${festH()}
 <div class="wel"><button class="b" onclick="go('login')">Se connecter</button><button class="g" onclick="S.step=1;go('register')">Créer un compte</button></div>
 ${nouveauH()}
@@ -899,7 +899,7 @@ function openNotif(){S.unr=new Set((S.me.notes||[]).filter(n=>!n.seen).map(n=>n.
   localStorage.setItem('tgseen',new Date().toISOString());localStorage.setItem('tgfs',greets().map(g=>g.id).join(','));go('notif')}
 function notifH(){const td=todo();
 const nts=(S.me.notes||[]);
-return `${head('Notifications',"tab('wallet')")}${nts.length?'<h2>Messages</h2>'+nts.map(n=>`<div class="box ev${S.unr&&S.unr.has(n.id)?' unr':''}"${n.url?` role="button" tabindex="0" style="cursor:pointer" data-u="${esc(n.url)}" onclick="location.href=this.dataset.u"`:''}><span class="dot ${n.kind==='pay'||n.kind==='wd'?'ok':''}"></span><div><b>${esc(n.title)}</b><div>${esc(n.body)}</div>${n.url?'<div style="color:var(--pri);font-weight:600">Ouvrir la conversation ›</div>':''}<div class="mut">${dtm(n.t)}</div></div></div>`).join(''):''}${rems().length?'<h2>Rappels</h2>'+remList(rems()):'<p class="mut">Aucun rappel : vous êtes à jour.</p>'}<h2>Activité</h2>
+return `${head('Notifications',"tab('wallet')")}${nts.length?'<h2>Messages</h2>'+nts.map(n=>`<div class="box ev${S.unr&&S.unr.has(n.id)?' unr':''}"${n.url?` role="button" tabindex="0" style="cursor:pointer" data-u="${esc(n.url)}" onclick="location.href=this.dataset.u"`:''}><img class="nlogo ${n.kind==='pay'||n.kind==='wd'||n.kind==='id'?'ok':(n.kind==='rem'?'rem':'')}" src="logo-icon.png" alt="" width="40" height="40"><div><b>${esc(n.title)}</b><div>${esc(n.body)}</div>${n.url?'<div style="color:var(--pri);font-weight:600">Ouvrir la conversation ›</div>':''}<div class="mut">${dtm(n.t)}</div></div></div>`).join(''):''}${rems().length?'<h2>Rappels</h2>'+remList(rems()):'<p class="mut">Aucun rappel : vous êtes à jour.</p>'}<h2>Activité</h2>
 ${evList(S.me.events.slice(0,30))}`}
 
 /* ---- Installation de l'application sur le téléphone ---- */
@@ -1198,7 +1198,7 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.37"></script>
-<script src="gv2.js?v=2.37"></script>
+<script src="xmas.js?v=2.38"></script>
+<script src="gv2.js?v=2.38"></script>
 </body>
 </html>
