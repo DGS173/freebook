@@ -287,7 +287,7 @@ ${sm(S.front,dd.back?'Pièce · recto':S.doc==='cip'?'CIP · face photo':'Pièce
 function openHelp(ref0){if(needLogin())return;
   const lk='border:0;background:none;color:var(--gp);font:inherit;font-weight:700;padding:8px 2px;cursor:pointer';
   const w=panel('Aide',`<div class="gvx" style="padding:0;overflow:hidden">
-<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--gl)"><span id="hG" style="width:34px;height:34px;border-radius:11px;background:var(--gp);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">G</span><span style="flex:1"><b id="hN" style="display:block;line-height:1.2">Assistant Afreasy</b><span class="gvm" id="hS" style="font-size:.78rem"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#2bb673;margin-right:5px"></i>En ligne</span></span></div>
+<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--gl)"><span id="hG" style="width:34px;height:34px;border-radius:11px;background:var(--gp);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">A</span><span style="flex:1"><b id="hN" style="display:block;line-height:1.2">Assistant Afreasy</b><span class="gvm" id="hS" style="font-size:.78rem"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#2bb673;margin-right:5px"></i>En ligne</span></span></div>
 <div class="gvch" id="hb" style="padding:12px 14px;min-height:120px;max-height:48vh;overflow-y:auto"></div>
 <div id="he"></div>
 <div id="hq" style="display:flex;gap:6px;overflow-x:auto;padding:2px 14px 10px;scrollbar-width:none"></div>

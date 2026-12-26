@@ -12,14 +12,14 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Afreasy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Afreasy · Épargne, achat à crédit et boutique en ligne en Afrique</title>
-<meta name="description" content="Afreasy : épargnez un peu chaque jour, achetez à crédit et ouvrez votre boutique gratuite. Argent protégé jusqu’à la livraison, paiement par Mobile Money MTN, Moov et Celtiis.">
+<title>Afreasy · Vendez à crédit et ouvrez votre boutique en ligne en Afrique</title>
+<meta name="description" content="Afreasy : ouvrez votre boutique gratuite, acceptez les ventes à crédit et suivez les paiements de vos clients jour après jour. Argent protégé jusqu’à la livraison, paiement par Mobile Money MTN, Moov et Celtiis.">
 <link rel="canonical" href="https://tgancheho.pages.dev/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Afreasy"><meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Afreasy · Épargne, achat à crédit et boutique en ligne en Afrique"><meta property="og:description" content="Afreasy : épargnez un peu chaque jour, achetez à crédit et ouvrez votre boutique gratuite. Argent protégé jusqu’à la livraison, paiement par Mobile Money MTN, Moov et Celtiis."><meta property="og:url" content="https://tgancheho.pages.dev/">
+<meta property="og:title" content="Afreasy · Vendez à crédit et ouvrez votre boutique en ligne en Afrique"><meta property="og:description" content="Afreasy : ouvrez votre boutique gratuite, acceptez les ventes à crédit et suivez les paiements de vos clients jour après jour. Argent protégé jusqu’à la livraison, paiement par Mobile Money MTN, Moov et Celtiis."><meta property="og:url" content="https://tgancheho.pages.dev/">
 <meta property="og:image" content="https://tgancheho.pages.dev/og-afreasy.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Afreasy : épargnez, achetez à crédit, vendez en ligne">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Afreasy · Épargne, achat à crédit et boutique en ligne en Afrique"><meta name="twitter:description" content="Afreasy : épargnez un peu chaque jour, achetez à crédit et ouvrez votre boutique gratuite. Argent protégé jusqu’à la livraison, paiement par Mobile Money MTN, Moov et Celtiis."><meta name="twitter:image" content="https://tgancheho.pages.dev/og-afreasy.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Afreasy · Vendez à crédit et ouvrez votre boutique en ligne en Afrique"><meta name="twitter:description" content="Afreasy : ouvrez votre boutique gratuite, acceptez les ventes à crédit et suivez les paiements de vos clients jour après jour. Argent protégé jusqu’à la livraison, paiement par Mobile Money MTN, Moov et Celtiis."><meta name="twitter:image" content="https://tgancheho.pages.dev/og-afreasy.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://tgancheho.pages.dev/#org", "name": "Deogratias Solution Décor", "brand": {"@type": "Brand", "name": "Afreasy"}, "url": "https://tgancheho.pages.dev/", "logo": "https://tgancheho.pages.dev/icon-512.png", "address": {"@type": "PostalAddress", "addressLocality": "Abomey-Calavi", "addressCountry": "BJ"}, "areaServed": "BJ"}, {"@type": "WebSite", "@id": "https://tgancheho.pages.dev/#site", "url": "https://tgancheho.pages.dev/", "name": "Afreasy", "inLanguage": "fr", "publisher": {"@id": "https://tgancheho.pages.dev/#org"}}, {"@type": "WebApplication", "name": "Afreasy", "url": "https://tgancheho.pages.dev/", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS, Web", "inLanguage": "fr", "description": "Épargne quotidienne, achats à crédit et boutiques en ligne avec paiement Mobile Money.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "XOF"}, "publisher": {"@id": "https://tgancheho.pages.dev/#org"}}]}</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -437,7 +437,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.36 · 26/12/2026';
+const APP_VERSION='2.37 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -592,13 +592,13 @@ async function adsLoad(){try{const j=await api('mkHome',{},true),L=(j.news||[]).
   const img=x=>/^https?:/.test(x)?x:API+'img/'+x;
   $('#adsl').innerHTML=L.map(p=>`<a class="ad" href="market.html?p=${p.id}"><div class="im" style="background-image:url('${esc(img((p.photos||[])[0]||''))}')"></div><div class="t">${esc(p.title)}<b>${F(p.price)}${p.old>p.price?`<span class="o">${F(p.old)}</span>`:''}</b></div></a>`).join('');$('#ads').style.display='block'}catch(e){}}
 function authH(){return `<div class="bar2" style="justify-content:flex-end">${instBtn()}</div>
-<div class="hero"><div class="logo">G</div><h1>Afreasy</h1><p class="mut">Épargnez un peu chaque jour avec Afreasy. Achetez et vendez avec Afreasy Market.</p></div>
+<div class="hero"><div class="logo">A</div><h1>Afreasy</h1><p class="mut">Achetez, vendez et acceptez les ventes à crédit sur votre boutique en ligne en quelques minutes.</p></div>
 ${festH()}
 <div class="wel"><button class="b" onclick="go('login')">Se connecter</button><button class="g" onclick="S.step=1;go('register')">Créer un compte</button></div>
 ${nouveauH()}
 <p style="text-align:center"><a href="#" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'});return false">Découvrir comment fonctionne la tontine ↓</a></p>
 ${aboutH()}`}
-function loginH(){const m=S.lm;return `${head('Connexion',"go('auth')")}<div class="hero"><div class="logo">G</div></div>
+function loginH(){const m=S.lm;return `${head('Connexion',"go('auth')")}<div class="hero"><div class="logo">A</div></div>
 <div class="box form"><div class="seg"><button class="${m==='phone'?'on':''}" onclick="setLm('phone')">Téléphone</button><button class="${m==='email'?'on':''}" onclick="setLm('email')">E-mail</button></div>
 ${m==='phone'?`<label class="l" for="p">Numéro de téléphone</label><div class="phone">${coSel(S.co||'Bénin')}<input id="p" type="tel" inputmode="tel" placeholder="Ex. : 01 97 00 00 00" autocomplete="tel-national"></div>`:fld('e','Adresse e-mail','Ex. : jean@gmail.com','email','autocomplete="email" autocapitalize="off"')}
 <label class="l" for="w">Mot de passe</label><input id="w" type="password" placeholder="Votre mot de passe" autocomplete="current-password">
@@ -1135,7 +1135,7 @@ function addEyes(){document.querySelectorAll('#app input[type=password]').forEac
   const b=document.createElement('button');b.type='button';b.className='eye';b.setAttribute('aria-label','Afficher');b.innerHTML=IC.eye;
   b.onclick=()=>{const h=i.type==='password';i.type=h?'text':'password';b.innerHTML=h?IC.eyeoff:IC.eye;b.setAttribute('aria-label',h?'Cacher':'Afficher')};w.appendChild(b)})}
 /* ---- Date de naissance obligatoire (clients inscrits avant cette règle) ---- */
-function birthsetH(){return `<div class="lock"><div class="logo">G</div><div class="pane" style="width:100%;max-width:380px"><h2>Votre date de naissance</h2>
+function birthsetH(){return `<div class="lock"><div class="logo">A</div><div class="pane" style="width:100%;max-width:380px"><h2>Votre date de naissance</h2>
 <p class="mut" style="max-width:340px">Elle est obligatoire pour tous les comptes Afreasy : elle sert à vérifier votre identité (un seul compte par personne). Elle ne pourra plus être modifiée : saisissez-la avec soin.</p>
 <div style="width:100%;text-align:left">${bdFld('bs','')}</div><button class="b" onclick="B(this,bsSave)">Enregistrer</button></div><a href="#" onclick="out();return false">Me déconnecter</a></div>`}
 async function bsSave(){const b=bdVal('bs'),e=bdOk(b);if(e){toast(e,'bad');return}
@@ -1143,7 +1143,7 @@ async function bsSave(){const b=bdVal('bs'),e=bdOk(b);if(e){toast(e,'bad');retur
   await api('setBirth',{birth:b});S.v='main';S.tab='wallet';await load();render();toast('Date de naissance enregistrée.','ok')}
 /* ---- Création du code PIN (juste après l'inscription) : clavier à chiffres, 2 saisies ---- */
 function pinsetH(){const p=S.ps||(S.ps={step:1,a:'',anim:''}),cur=p.step===1?p.a:p.b||'',an=p.anim;p.anim='';
-  return `<div class="lock"><div class="logo">G</div><div class="pane ${an}" id="pane"><h2>${p.step===1?'Créez votre code PIN':'Confirmez votre code PIN'}</h2>
+  return `<div class="lock"><div class="logo">A</div><div class="pane ${an}" id="pane"><h2>${p.step===1?'Créez votre code PIN':'Confirmez votre code PIN'}</h2>
 <p class="mut">${p.step===1?'Choisissez 4 chiffres. Il ouvre l’application et confirme vos retraits.':'Saisissez à nouveau le même code.'}</p>
 <div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${cur.length>i?'on':''}"></i>`).join('')}</div>
 <div class="kp">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="ps('${n}')">${n}</button>`).join('')}<button class="fp" disabled></button><button onclick="ps('0')">0</button><button class="fp" onclick="ps('<')" aria-label="Effacer">⌫</button></div></div>
@@ -1165,7 +1165,7 @@ async function psSave(){const p=S.ps;S.busy=true;
 
 /* ---- Verrouillage : code PIN (vérifié par le serveur) ou empreinte digitale ---- */
 const LOCK_MS=3*60*1000,pinOn=()=>localStorage.getItem('tgpin')==='1';
-function lockH(){const bio=bioReady();return `<div class="lock"><div class="logo">G</div><h2>Entrez votre code PIN</h2><p class="mut">Pour ouvrir Afreasy</p>
+function lockH(){const bio=bioReady();return `<div class="lock"><div class="logo">A</div><h2>Entrez votre code PIN</h2><p class="mut">Pour ouvrir Afreasy</p>
 <div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${(S.pin||'').length>i?'on':''}"></i>`).join('')}</div>
 <div class="kp">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="pk('${n}')">${n}</button>`).join('')}<button class="fp" ${bio?'onclick="bioUnlock()"':'disabled'} aria-label="Empreinte digitale">${bio?IC.finger:''}</button><button onclick="pk('0')">0</button><button class="fp" onclick="pk('<')" aria-label="Effacer">⌫</button></div>
 ${S.off?'<p class="mut" style="font-size:.85rem">Hors ligne : utilisez l’empreinte digitale, ou reconnectez-vous à Internet pour saisir le PIN.</p>':''}
@@ -1189,7 +1189,7 @@ document.addEventListener('visibilitychange',()=>{
   else{document.body.classList.remove('priv');
     if(S.token&&!S.locked&&pinOn()&&S.hid&&Date.now()-S.hid>LOCK_MS)lockNow();
     else if(S.token&&S.me&&S.v==='main'&&!S.locked&&autoHide())render(true)}});
-const bootH=()=>`<div class="lock"><div class="logo">G</div>${S.err?'<p class="mut">Connexion impossible pour le moment.</p><button class="b" onclick="S.err=false;render();load()">Réessayer</button>':'<div class="sp2"></div><p class="mut">Chargement…</p>'}</div>`;
+const bootH=()=>`<div class="lock"><div class="logo">A</div>${S.err?'<p class="mut">Connexion impossible pour le moment.</p><button class="b" onclick="S.err=false;render();load()">Réessayer</button>':'<div class="sp2"></div><p class="mut">Chargement…</p>'}</div>`;
 
 function render(keep){const V={birthset:birthsetH,auth:authH,login:loginH,register:registerH,forgot:forgotH,forgot2:forgot2H,verify:verifyH,main:mainH,profile:profH,notif:notifH,new:newH,mcredit:mcreditH,card:cardH,pay:payH,wd:wdH,sec:secH,pin:pinH,pinset:pinsetH,pwd:pwdH,totp:totpH,ephone:ephoneH,eemail:eemailH,setv:setvH};
   const y=window.scrollY,pub=['auth','login','register','forgot','forgot2','verify','pinset','birthset'].includes(S.v);
@@ -1198,7 +1198,7 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.36"></script>
-<script src="gv2.js?v=2.36"></script>
+<script src="xmas.js?v=2.37"></script>
+<script src="gv2.js?v=2.37"></script>
 </body>
 </html>
