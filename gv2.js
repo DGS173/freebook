@@ -822,3 +822,21 @@ window.GV={imp:()=>(window._gvimp?window._gvimp():null),chat:openChat,inbox:open
   ai:()=>(window._gvai?window._gvai():null),
   needUsage:m=>!!(m&&m.user&&!m.user.usage)};
 })();
+
+
+/* Défilement automatique d'une rangée (bannières, annonces) : s'arrête dès que la personne touche, reprend après quelques secondes. */
+(function(){
+window.autoSlide=function(el,ms){
+  if(!el||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  let hold=0;const stop=()=>{hold=Date.now()+8000};
+  ['touchstart','pointerdown','wheel','mousedown'].forEach(e=>el.addEventListener(e,stop,{passive:true}));
+  const t=setInterval(()=>{
+    if(!el.isConnected){clearInterval(t);return}
+    if(document.hidden||Date.now()<hold)return;
+    const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+    const k=el.children[0];if(!k||el.scrollWidth<=el.clientWidth+4)return;
+    const cs=getComputedStyle(el),gap=parseFloat(cs.columnGap||cs.gap)||10,step=k.getBoundingClientRect().width+gap;
+    if(el.scrollLeft+el.clientWidth>=el.scrollWidth-6)el.scrollTo({left:0,behavior:'smooth'});
+    else el.scrollBy({left:step,behavior:'smooth'});
+  },ms||4000)};
+})();

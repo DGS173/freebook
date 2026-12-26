@@ -76,6 +76,7 @@ label.l{display:block;margin-top:8px;font-size:.9rem;color:var(--mut)}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fgrid .box{margin:0;padding:12px}.fgrid .ic2{font-size:1.5rem;display:block;margin-bottom:4px}.fgrid b{display:block;font-size:.95rem}.fgrid .mut{font-size:.82rem}
 .nsteps .stp{display:flex;gap:12px;align-items:flex-start;padding:8px 0}.nsteps .stp+.stp{border-top:1px dashed var(--line)}.nsteps .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--pri);color:var(--on);display:flex;align-items:center;justify-content:center;font-weight:800}
 .who{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.who span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:.82rem}
+.adw{display:flex;gap:10px;align-items:stretch}.adw .ads{flex:1;min-width:0}.adw>.ad{flex:0 0 150px;margin:4px 0 10px}.ad .im{position:relative}.ad .bd{position:absolute;top:7px;left:7px;right:auto;width:auto;display:inline-block;white-space:nowrap;line-height:1.2;background:var(--gold);color:#2b2100;font:800 .68rem 'Bricolage Grotesque',sans-serif;padding:3px 9px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .ads{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px}.ads::-webkit-scrollbar{display:none}.ad{flex:0 0 150px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:var(--shadow)}.ad .im{height:110px;background:#e8ece9 center/cover}.ad div.t{padding:8px 9px;font-size:.85rem;line-height:1.25}.ad b{display:block;margin-top:3px;color:var(--pri)}.ad .t .o{text-decoration:line-through;color:var(--mut);font-weight:400;font-size:.78rem;margin-left:4px}
 /* retouche légère : présentation plus professionnelle */
 .nw .tag{box-shadow:0 2px 8px rgba(240,181,47,.35)}
@@ -477,7 +478,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.52 · 26/12/2026';
+const APP_VERSION='2.53 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -598,7 +599,7 @@ function nouveauH(){
 <div class="phs"><div class="ph"><div class="fr"><img src="mk-accueil.jpg" alt="Accueil de Afreasy Market : catégories, promotions" loading="lazy"></div><p>Catégories, promotions et boutiques</p></div>
 <div class="ph"><div class="fr"><img src="mk-nouveautes-2.jpg" alt="Nouveautés du Market : prix et paiement dès 500 F par jour" loading="lazy"></div><p>Prix clairs, promotions et « dès X F par jour »</p></div></div>
 <div class="row2"><a class="b" href="market.html">Ouvrir le Market</a><a class="g" href="market.html?v=sell">Créer ma boutique</a></div>
-<div id="ads" style="display:none"><h2>Dernières annonces</h2><div class="ads" id="adsl"></div><p style="text-align:center;margin:0"><a href="market.html?s=">Voir toutes les annonces →</a></p></div>
+<div id="ads" style="display:none"><h2>Dernières annonces</h2><div class="adw" id="adsl"></div><p style="text-align:center;margin:0"><a href="market.html?s=">Voir toutes les annonces →</a></p></div>
 <h2>Ce que vous pouvez faire</h2><div class="fgrid">
 ${ft('🛒','Acheter à crédit','Choisissez un produit et payez un peu chaque jour avec votre carte Afreasy. Votre argent est gardé jusqu’à la livraison.')}
 ${ft('💬','Commander sur WhatsApp','Votre commande arrive directement sur le WhatsApp du vendeur, qui vous répond.')}
@@ -626,9 +627,12 @@ new MutationObserver(gdScan).observe(document.documentElement,{childList:true,su
 document.addEventListener('volumechange',e=>{const v=e.target;if(v&&v.classList&&v.classList.contains('gdv'))gdSound=!v.muted},true);
 document.addEventListener('play',e=>{const v=e.target;if(!v||!v.classList||!v.classList.contains('gdv'))return;document.querySelectorAll('video.gdv').forEach(x=>{if(x!==v)x.pause()})},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)document.querySelectorAll('video.gdv').forEach(v=>v.pause())});
-async function adsLoad(){try{const j=await api('mkHome',{},true),L=(j.news||[]).concat(j.promos||[]).filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).slice(0,10);if(!L.length||S.v!=='auth')return;
+async function adsLoad(){try{const j=await api('mkHome',{},true),B=(j.boosted||[]).filter(p=>p&&p.id),bid=B.map(p=>p.id);
+  const L=B.slice(1).concat((j.news||[]).concat(j.promos||[]).filter(p=>bid.indexOf(p.id)<0)).filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).slice(0,16);if(!(L.length||B.length)||S.v!=='auth')return;
   const img=x=>/^https?:/.test(x)?x:API+'img/'+x;
-  $('#adsl').innerHTML=L.map(p=>`<a class="ad" href="market.html?p=${p.id}"><div class="im" style="background-image:url('${esc(img((p.photos||[])[0]||''))}')"></div><div class="t">${esc(p.title)}<b>${F(p.price)}${p.old>p.price?`<span class="o">${F(p.old)}</span>`:''}</b></div></a>`).join('');$('#ads').style.display='block'}catch(e){}}
+  const ad=(p,pin)=>`<a class="ad" href="market.html?p=${p.id}"><div class="im" style="background-image:url('${esc(img((p.photos||[])[0]||''))}')">${pin?'<span class="bd">À la une</span>':''}</div><div class="t">${esc(p.title)}<b>${F(p.price)}${p.old>p.price?`<span class="o">${F(p.old)}</span>`:''}</b></div></a>`;
+  $('#adsl').innerHTML=(B.length?ad(B[0],1):'')+`<div class="ads" id="adrot">${L.map(p=>ad(p)).join('')}</div>`;$('#ads').style.display='block';
+  if(window.autoSlide)autoSlide($('#adrot'),3200)}catch(e){}}
 const VIDS=[['afreasy-presentation','poster-afz-presentation','Présentation','Afreasy en 36 secondes','0:36'],['afreasy-creer-boutique','poster-afz-creer-boutique','Créer sa boutique','En quelques minutes, en 4 étapes','0:41'],['afreasy-vendre-credit','poster-afz-vendre-credit','Vendre à crédit','Plus de ventes, moins d’impayés','0:31'],['afreasy-acheter-cotiser','poster-afz-acheter-cotiser','Acheter à crédit ou cotiser','Offrez-vous ce que vous voulez','0:47']];
 const VTX=[
 ['Afreasy en un coup d’œil','Achetez, vendez et acceptez les ventes à crédit, tout depuis votre téléphone. Regardez la présentation.',['Un compte gratuit en quelques minutes','Paiement par Mobile Money (MTN, Moov, Celtiis)','Argent protégé jusqu’à la livraison'],'',''],
@@ -1262,8 +1266,8 @@ const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchP
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.52"></script>
-<script src="gv2.js?v=2.52"></script>
-<script src="grp.js?v=2.52"></script>
+<script src="xmas.js?v=2.53"></script>
+<script src="gv2.js?v=2.53"></script>
+<script src="grp.js?v=2.53"></script>
 </body>
 </html>
