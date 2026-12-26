@@ -1,4 +1,4 @@
-/* Ambiance de fêtes GANCHEHO (Noël, Nouvel An) : feux d'artifice (fusées, pivoines, saules dorés, éventails, anneaux), étoiles et neige.
+/* Ambiance de fêtes Afreasy (Noël, Nouvel An) : feux d'artifice (fusées, pivoines, saules dorés, éventails, anneaux), étoiles et neige.
    Actif à Noël (24 h) et au Nouvel An (10 jours), heure de l'appareil. Grand spectacle sombre à l'ouverture (une fois toutes les 2 h),
    puis feux plus discrets le reste de la journée. Ne gêne jamais les boutons (pointer-events: none). Coupé si l'appareil réduit les animations. */
 (function () {

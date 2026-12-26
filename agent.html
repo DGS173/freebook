@@ -2,13 +2,13 @@
 <html lang="fr">
 <head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.workers.dev https://*.gancheho.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.workers.dev https://*.gancheho.com https://*.afreasy.com https://afreasy.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="same-origin">
 <script>try{if(top!==self)top.location.replace(self.location.href)}catch(e){document.documentElement.style.display='none'}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b5d3f">
 <meta name="robots" content="noindex,nofollow">
-<title>Espace conseiller · GANCHEHO</title>
+<title>Espace conseiller · Afreasy</title>
 <style>
 :root{--bg:#eef3f0;--card:#fff;--ink:#14261e;--mut:#5d7068;--pri:#0b5d3f;--on:#fff;--gold:#f2b705;--bad:#c4361f;--ok:#17874f;--line:#d3ddd7;--me:#d8f0e4}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1815;--card:#18251f;--ink:#edf4ef;--mut:#9ab0a5;--pri:#4fd19a;--on:#08140f;--bad:#ff7b66;--ok:#4fd19a;--line:#2a3b33;--me:#1f3a2e}}
@@ -64,14 +64,14 @@ async function api(a,d){const r=await fetch(API,{method:'POST',body:JSON.stringi
   if(!j.ok){if(/Session expir/i.test(j.error||'')&&AGT&&a!=='agentCodeCheck'){logout(true)}throw new Error(j.error||'Erreur')}return j}
 function setAgt(t,n){AGT=t;NAME=n||'';try{t?(localStorage.setItem('gagt',t),localStorage.setItem('gagn',NAME)):(localStorage.removeItem('gagt'),localStorage.removeItem('gagn'))}catch(e){}}
 function stopAll(){Object.keys(timers).forEach(k=>{clearInterval(timers[k]);clearTimeout(timers[k])});timers={}}
-function logout(expired){stopAll();const t=AGT;if(t&&!expired)fetch(API,{method:'POST',body:JSON.stringify({a:'agentQuit',agt:t})}).catch(()=>{});setAgt('');ONLINE=false;CUR=null;seen={};lastLc=null;document.title='Espace conseiller · GANCHEHO';login(expired?'Session expirée. Reconnectez-vous.':'')}
+function logout(expired){stopAll();const t=AGT;if(t&&!expired)fetch(API,{method:'POST',body:JSON.stringify({a:'agentQuit',agt:t})}).catch(()=>{});setAgt('');ONLINE=false;CUR=null;seen={};lastLc=null;document.title='Espace conseiller · Afreasy';login(expired?'Session expirée. Reconnectez-vous.':'')}
 function busy(btn,fn){if(btn.disabled)return;btn.disabled=true;return Promise.resolve().then(fn).catch(e=>toast(e.message)).finally(()=>{btn.disabled=false})}
 /* petit bip pour un nouveau message */
 let AC=null;function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.08;o.start();o.stop(AC.currentTime+.18)}catch(e){}if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}}
 
 /* ---------- connexion ---------- */
 function login(msg){stopAll();let email='';
-  $('#app').innerHTML=`<h1>Espace conseiller</h1><p class="mut">Réservé à l’équipe GANCHEHO. Entrez votre adresse e-mail : vous recevez un code de connexion.</p><div class="err" id="le">${esc(msg||'')}</div>
+  $('#app').innerHTML=`<h1>Espace conseiller</h1><p class="mut">Réservé à l’équipe Afreasy. Entrez votre adresse e-mail : vous recevez un code de connexion.</p><div class="err" id="le">${esc(msg||'')}</div>
   <div id="st"><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="Votre adresse e-mail"><button class="b" id="go">Recevoir le code</button></div>`;
   const step2=()=>{$('#st').innerHTML=`<p class="mut">Si cette adresse est enregistrée, un code à 6 chiffres vient de lui être envoyé. Il est valable 10 minutes.</p><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Code à 6 chiffres"><button class="b" id="ok">Se connecter</button><button class="g" id="bk">Changer d’adresse</button>`;
     $('#cd').focus();$('#bk').onclick=()=>login();
@@ -97,7 +97,7 @@ function paintSw(){const s=$('#sw');if(!s)return;s.classList.toggle('on',ONLINE)
 async function setOnline(on){await api('agentPresence',{online:on});ONLINE=on;paintSw();if(on)beat();else{clearInterval(timers.beat)}await refresh()}
 function beat(){clearInterval(timers.beat);if(!ONLINE)return;timers.beat=setInterval(()=>{if(ONLINE)api('agentPresence',{online:true}).catch(()=>{})},30000)}
 async function refresh(){try{const j=await api('agentList');LIST=j;if(j.online!==ONLINE){ONLINE=j.online;paintSw()}
-    const total=j.mine.filter(x=>x.wait).length;document.title=(total?'('+total+') ':'')+'Espace conseiller · GANCHEHO';
+    const total=j.mine.filter(x=>x.wait).length;document.title=(total?'('+total+') ':'')+'Espace conseiller · Afreasy';
     const lc=j.mine.reduce((a,x)=>Math.max(a,x.lc||0),0);if(lastLc!==null&&lc>lastLc)beep();lastLc=lc;
     if(!CUR)paintList()}catch(e){}}
 function paintList(){const ls=$('#ls');if(!ls)return;const L=LIST[TAB]||[];
@@ -107,7 +107,7 @@ function paintList(){const ls=$('#ls');if(!ls)return;const L=LIST[TAB]||[];
   ls.querySelectorAll('.it').forEach(b=>b.onclick=()=>openChat(Number(b.dataset.id)))}
 
 /* ---------- une discussion ---------- */
-const QR=['Bonjour, je m’appelle '+'{nom}'+' de l’équipe GANCHEHO. Je regarde votre demande.','Pouvez-vous m’envoyer le code de votre achat (MKT-…) ?','Merci de patienter un instant, je vérifie.','Votre problème est résolu. Merci de votre patience !'];
+const QR=['Bonjour, je m’appelle '+'{nom}'+' de l’équipe Afreasy. Je regarde votre demande.','Pouvez-vous m’envoyer le code de votre achat (MKT-…) ?','Merci de patienter un instant, je vérifie.','Votre problème est résolu. Merci de votre patience !'];
 async function openChat(id){stopAll();CUR=id;seen={};
   $('#app').innerHTML=`<div class="top"><button class="g" id="bk" style="width:auto;margin:0;padding:8px 12px">← Retour</button><div class="nm"><b id="cn">…</b><span class="mut" id="cs"></span></div></div><div id="cx"></div><div class="ch" id="ms"></div><div id="ac"></div>`;
   $('#bk').onclick=()=>{home()};

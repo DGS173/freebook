@@ -1,4 +1,4 @@
-/* GANCHEHO v2 — écrans partagés (Market + tontine) */
+/* Afreasy v2 — écrans partagés (Market + tontine) */
 (function(){'use strict';
 const API_=(typeof API!=='undefined')?API:'https://soncopaytontine.lapatience195.workers.dev/';
 const tk=()=>{try{return localStorage.getItem('tg')||''}catch(e){return''}};
@@ -273,8 +273,8 @@ ${Object.keys(ID_DOCS).map(k=>`<button type="button" class="gvdoc ${S.doc===k?'o
     c.innerHTML=`${bar(3)}<h2 style="margin:0 0 4px">Tout est prêt</h2>
 <div class="gvx ok"><div class="gvrow"><span>Nom</span><b>${esc(nm||'')}</b><span>Né(e) le</span><b>${esc(ddate(bd))}</b><span>Pièce</span><b>${esc(dd.n)}</b>${S.info&&S.info.expiry?`<span>Valable jusqu’au</span><b>${esc(ddate(S.info.expiry))}</b>`:''}</div></div>
 ${sm(S.front,dd.back?'Pièce · recto':S.doc==='cip'?'CIP · face photo':'Pièce · page photo')}${S.back?sm(S.back,'Pièce · verso'):''}${sm(S.selfie,'Selfie'+(S.turns.length?' · contrôle de vivacité réussi':''))}
-<div class="gvx" style="font-size:.86rem">🔒 Vos photos sont vues uniquement par l’équipe de vérification GANCHEHO, jamais par le public ni par les vendeurs. Si le dossier est refusé, elles sont supprimées.</div>
-<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ic" style="width:auto;margin-top:5px"><span class="gvm">Je confirme que ces documents sont les miens. J’accepte que GANCHEHO les utilise pour vérifier mon identité.</span></label>
+<div class="gvx" style="font-size:.86rem">🔒 Vos photos sont vues uniquement par l’équipe de vérification Afreasy, jamais par le public ni par les vendeurs. Si le dossier est refusé, elles sont supprimées.</div>
+<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ic" style="width:auto;margin-top:5px"><span class="gvm">Je confirme que ces documents sont les miens. J’accepte que Afreasy les utilise pour vérifier mon identité.</span></label>
 <button class="gvbtn" id="isd">Envoyer mon dossier</button><button class="gvbtn g" id="rs">Recommencer le scan</button>`;
     q('#rs',c).onclick=()=>{S.step=0;r0()};
     q('#isd',c).onclick=function(){if(!q('#ic',c).checked){say('Cochez la case pour confirmer.','bad');return}
@@ -287,7 +287,7 @@ ${sm(S.front,dd.back?'Pièce · recto':S.doc==='cip'?'CIP · face photo':'Pièce
 function openHelp(ref0){if(needLogin())return;
   const lk='border:0;background:none;color:var(--gp);font:inherit;font-weight:700;padding:8px 2px;cursor:pointer';
   const w=panel('Aide',`<div class="gvx" style="padding:0;overflow:hidden">
-<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--gl)"><span id="hG" style="width:34px;height:34px;border-radius:11px;background:var(--gp);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">G</span><span style="flex:1"><b id="hN" style="display:block;line-height:1.2">Assistant GANCHEHO</b><span class="gvm" id="hS" style="font-size:.78rem"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#2bb673;margin-right:5px"></i>En ligne</span></span></div>
+<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--gl)"><span id="hG" style="width:34px;height:34px;border-radius:11px;background:var(--gp);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">G</span><span style="flex:1"><b id="hN" style="display:block;line-height:1.2">Assistant Afreasy</b><span class="gvm" id="hS" style="font-size:.78rem"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#2bb673;margin-right:5px"></i>En ligne</span></span></div>
 <div class="gvch" id="hb" style="padding:12px 14px;min-height:120px;max-height:48vh;overflow-y:auto"></div>
 <div id="he"></div>
 <div id="hq" style="display:flex;gap:6px;overflow-x:auto;padding:2px 14px 10px;scrollbar-width:none"></div>
@@ -307,7 +307,7 @@ function openHelp(ref0){if(needLogin())return;
   const sysLine=t=>{bx.insertAdjacentHTML('beforeend',`<div class="gvm" style="text-align:center;font-size:.8rem;margin:10px 0">${esc(t)}</div>`);bx.scrollTop=bx.scrollHeight};
   const head=(name,st,on)=>{q('#hN',w).textContent=name;q('#hS',w).innerHTML=`<i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${on?'#2bb673':'#d9a406'};margin-right:5px"></i>`+esc(st);q('#hG',w).textContent=name.charAt(0).toUpperCase()};
   const liveMsg=(t,me,who)=>{bx.insertAdjacentHTML('beforeend',`<div class="gvmsg ${me?'me':''}">${me?'':`<b style="display:block;font-size:.76rem;opacity:.7;margin-bottom:2px">${esc(who||agent)}</b>`}${esc(t)}</div>`);bx.scrollTop=bx.scrollHeight};
-  const endLive=()=>{liveId=0;clearTimeout(poll);head('Assistant GANCHEHO','En ligne',1);q('#hc',w).style.display='';q('#hn',w).style.display='';q('#ht',w).placeholder='Écrivez votre message';chips(ASK)};
+  const endLive=()=>{liveId=0;clearTimeout(poll);head('Assistant Afreasy','En ligne',1);q('#hc',w).style.display='';q('#hn',w).style.display='';q('#ht',w).placeholder='Écrivez votre message';chips(ASK)};
   let warned=0;const paint=j=>{agent=j.agent||agent;if(j.online===false&&!joined&&!warned&&liveId){warned=1;sysLine('Aucun conseiller n’est disponible pour le moment. Votre message est enregistré : la réponse arrivera aussi dans « Mes réclamations ».')}if(j.online&&!joined)warned=0;(j.msgs||[]).forEach(m=>{if(seen[m.id])return;seen[m.id]=1;if(m.w==='agent'&&!joined){joined=true;sysLine(agent+' a rejoint la discussion');head(agent,'En ligne',1)}liveMsg(m.t,m.w==='me',m.who)});
     if(j.status==='closed'&&liveId){sysLine('La discussion est terminée. Merci de votre patience.');endLive()}};
   const tick=async()=>{poll=0;if(!liveId||!document.body.contains(w))return;
@@ -319,7 +319,7 @@ function openHelp(ref0){if(needLogin())return;
     if(j.unavailable){sysLine('Nos conseillers ne sont pas disponibles pour le moment.');esc2(true);return}
     liveId=j.id;agent=j.agent;joined=false;seen={};lastAt=Date.now();
     q('#he',w).innerHTML='';q('#hq',w).innerHTML='';q('#hc',w).style.display='none';q('#hn',w).style.display='none';q('#ht',w).placeholder='Écrivez à l’équipe';
-    head('Équipe GANCHEHO','En attente d’un conseiller',0);
+    head('Équipe Afreasy','En attente d’un conseiller',0);
     if(!j.existing){sysLine('Votre conversation est transmise à l’équipe. Un conseiller va vous rejoindre ici dans quelques instants. Cette discussion peut être enregistrée pour améliorer le service.')}
     tick()};
   const sendLive=async t=>{if(sending)return;sending=1;lastAt=Date.now();liveMsg(t,1);
@@ -331,7 +331,7 @@ function openHelp(ref0){if(needLogin())return;
     escBusy=0;if(liveId)return;
     const msg=async function(){busy(this,async()=>{const qs=hist.filter(m=>m.me).map(m=>m.t),sub='Aide : '+(qs[0]||'conversation').slice(0,60),body=hist.map(m=>(m.me?'Client : ':'Assistant : ')+m.t).join('\n').slice(-950);
       await gapi('ticketNew',{ref,subject:sub,body:body.length<10?body+' (conversation avec l’assistant)':body});say('Envoyé à l’équipe. Réponse dans « Mes réclamations ».','ok');q('#he',w).innerHTML='';if(w._reload)w._reload()})};
-    h.innerHTML=on?`<div style="margin:2px 14px 10px;padding:12px;border-radius:14px;background:var(--gs,#eef6f2)"><b>Une personne peut vous aider</b><div class="gvm" style="margin:2px 0 10px">Discutez directement avec l’équipe GANCHEHO : elle voit votre conversation avec l’assistant.</div><button type="button" class="gvbtn" id="he2" style="margin:0" data-wait="Connexion à l’équipe…">Discuter avec l’équipe</button><button type="button" id="he1" style="${lk};display:block;margin:6px auto 0">Ou laisser un message</button></div>`
+    h.innerHTML=on?`<div style="margin:2px 14px 10px;padding:12px;border-radius:14px;background:var(--gs,#eef6f2)"><b>Une personne peut vous aider</b><div class="gvm" style="margin:2px 0 10px">Discutez directement avec l’équipe Afreasy : elle voit votre conversation avec l’assistant.</div><button type="button" class="gvbtn" id="he2" style="margin:0" data-wait="Connexion à l’équipe…">Discuter avec l’équipe</button><button type="button" id="he1" style="${lk};display:block;margin:6px auto 0">Ou laisser un message</button></div>`
       :`<div style="margin:2px 14px 10px;padding:12px;border-radius:14px;background:var(--gs,#eef6f2)"><b>Nos conseillers ne sont pas disponibles</b><div class="gvm" style="margin:2px 0 10px">Laissez-nous un message avec cette conversation : un conseiller vous répond dès son retour, dans « Mes réclamations ».</div><button type="button" class="gvbtn" id="he1" style="margin:0">Laisser un message à l’équipe</button></div>`;
     q('#he1',w).onclick=msg;const b2=q('#he2',w);if(b2)b2.onclick=function(){busy(this,goLive)};bx.scrollTop=bx.scrollHeight};
   async function ask(t,im){if(wait)return;wait=true;add(im?(t?t+' · ':'')+'Capture jointe':t,1);nq++;const m=/\b(?:MKT|CRD|PAY|BST)-[A-Za-z0-9]{4,}\b/i.exec(t);if(m)ref=m[0].toUpperCase();
@@ -342,7 +342,7 @@ function openHelp(ref0){if(needLogin())return;
   if(ref0)ask(ref0);
   q('#hn',w).onclick=team;
   q('#hm',w).onclick=()=>{const l=q('#hl',w);l.hidden=!l.hidden;if(!l.hidden)l.scrollIntoView({block:'nearest'})};
-  const lt=async()=>{try{const j=await gapi('ticketMine',{},true),op=j.tickets.filter(t=>t.status!=='closed').length;q('#hm',w).textContent='Mes réclamations'+(j.tickets.length?' ('+j.tickets.length+')':'');q('#hl',w).innerHTML=j.tickets.length?j.tickets.map(t=>`<div class="gvx ${t.status==='closed'?'':'w'}"><b>${esc(t.subject)}</b> <span class="gvchip ${t.status==='closed'?'ok':'w'}">${t.status==='closed'?'Résolue':'En cours'}</span><div class="gvm">${fdt(t.created)}</div>${t.replies.map(r=>`<div class="gvmsg" style="max-width:100%;margin-top:6px"><b>GANCHEHO :</b> ${esc(r.body)}<small>${fdt(r.created)}</small></div>`).join('')}</div>`).join(''):'<div class="gvm" style="padding:6px 2px">Aucune réclamation.</div>';if(op&&q('#hl',w).hidden&&!tk0){tk0=1}}catch(e){q('#hl',w).innerHTML=`<div class="gvx d">${esc(e.message)}</div>`}};
+  const lt=async()=>{try{const j=await gapi('ticketMine',{},true),op=j.tickets.filter(t=>t.status!=='closed').length;q('#hm',w).textContent='Mes réclamations'+(j.tickets.length?' ('+j.tickets.length+')':'');q('#hl',w).innerHTML=j.tickets.length?j.tickets.map(t=>`<div class="gvx ${t.status==='closed'?'':'w'}"><b>${esc(t.subject)}</b> <span class="gvchip ${t.status==='closed'?'ok':'w'}">${t.status==='closed'?'Résolue':'En cours'}</span><div class="gvm">${fdt(t.created)}</div>${t.replies.map(r=>`<div class="gvmsg" style="max-width:100%;margin-top:6px"><b>Afreasy :</b> ${esc(r.body)}<small>${fdt(r.created)}</small></div>`).join('')}</div>`).join(''):'<div class="gvm" style="padding:6px 2px">Aucune réclamation.</div>';if(op&&q('#hl',w).hidden&&!tk0){tk0=1}}catch(e){q('#hl',w).innerHTML=`<div class="gvx d">${esc(e.message)}</div>`}};
   lt();w._reload=lt}
 function newTicket(ref){const sh=sheet(`<h1>Ouvrir une réclamation</h1><p class="gvm">Une personne de l’équipe vous répond ici, dans « Aide et réclamations ».</p>
 <label class="gvl">Code de l’achat (si vous l’avez)</label><input id="tr" value="${esc(ref||'')}" placeholder="MKT-…" autocapitalize="characters">
@@ -361,7 +361,7 @@ async function maybeSurvey(){if(!tk()||sessionStorage.getItem('gvsv'))return;ses
   let rec=null,hap=null,stars=0;
   const sh=sheet(`<h1>Votre avis compte 💚</h1><p class="gvm">Achat : ${esc(j.ask.title)}</p>
 <span class="gvl">Avez-vous bien reçu votre précédent achat ?</span><div><button class="gvbtn g sm" data-r="1">Oui</button><button class="gvbtn g sm" data-r="0">Non</button></div>
-<span class="gvl">Êtes-vous satisfait de GANCHEHO ?</span><div><button class="gvbtn g sm" data-h="1">Oui</button><button class="gvbtn g sm" data-h="0">Pas vraiment</button></div>
+<span class="gvl">Êtes-vous satisfait d’Afreasy ?</span><div><button class="gvbtn g sm" data-h="1">Oui</button><button class="gvbtn g sm" data-h="0">Pas vraiment</button></div>
 <div id="gst" style="margin:6px 0">${[1,2,3,4,5].map(i=>`<button type="button" class="gvstar" data-s="${i}">★</button>`).join('')}</div>
 <textarea id="gvcm" rows="2" maxlength="300" placeholder="Un commentaire (facultatif)"></textarea>
 <button class="gvbtn" id="gvsd">Envoyer</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Plus tard</button>`);
@@ -373,9 +373,9 @@ async function maybeSurvey(){if(!tk()||sessionStorage.getItem('gvsv'))return;ses
 
 /* ---------- que voulez-vous faire ? (après l'inscription) ---------- */
 function askUsage(done){
-  const w=panel('Bienvenue sur GANCHEHO',`<p style="font-size:1.05rem">Que voulez-vous faire sur GANCHEHO ?</p><p class="gvm">Votre choix décide de votre page d’accueil. Vous pourrez toujours utiliser les deux.</p>
-<div class="gvpick"><button data-u="buy_sell"><b>🛒 Acheter et vendre</b><span class="gvm">Market GANCHEHO : boutiques, achats à crédit, livraison</span></button>
-<button data-u="save"><b>💰 Épargner</b><span class="gvm">GANCHEHO : mettez un peu d’argent de côté chaque jour</span></button>
+  const w=panel('Bienvenue sur Afreasy',`<p style="font-size:1.05rem">Que voulez-vous faire sur Afreasy ?</p><p class="gvm">Votre choix décide de votre page d’accueil. Vous pourrez toujours utiliser les deux.</p>
+<div class="gvpick"><button data-u="buy_sell"><b>🛒 Acheter et vendre</b><span class="gvm">Afreasy Market : boutiques, achats à crédit, livraison</span></button>
+<button data-u="save"><b>💰 Épargner</b><span class="gvm">Afreasy : mettez un peu d’argent de côté chaque jour</span></button>
 <button data-u="both"><b>✨ Les deux</b><span class="gvm">Épargner et utiliser le Market</span></button></div>`,{noback:true});
   w.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>busy(b,async()=>{const u=b.dataset.u;await gapi('setUsage',{usage:u});try{localStorage.setItem('gvuse',u)}catch(e){}w._done();stack.length||(document.body.style.overflow='');try{history.back()}catch(e){}
     if(u==='buy_sell'){location.href='market.html'}else if(done)done(u)}))}
@@ -435,17 +435,17 @@ async function applyRider(w,me){const c=q('.gvc',w);
   let s;try{s=await gapi('idStatus',{},true)}catch(e){c.innerHTML=`<div class="gvx d">${esc(e.message)}</div>`;return}
   const ok=!!(s.verified||s.status==='approved'),pend=s.status==='pending';
   const bar=n=>`<div class="gvst">${['Identité','Candidature','Validation'].map((t,i)=>`<i data-n="${i+1}" class="${i<n?'ok':i===n?'on':''}">${t}</i>`).join('')}</div>`;
-  const head=`${me&&me.status==='rejected'?`<div class="gvx d"><b>Dossier refusé</b><div class="gvm">${esc(me.note||'Vous pouvez refaire une candidature.')}</div></div>`:''}<div class="gvx"><b>🛵 Devenir livreur GANCHEHO</b><p class="gvm" style="margin:6px 0 0">Livrez les colis des clients du Market. Le client vous paie à l’arrivée ; vous pouvez discuter du prix avec lui selon la distance.</p></div>`;
+  const head=`${me&&me.status==='rejected'?`<div class="gvx d"><b>Dossier refusé</b><div class="gvm">${esc(me.note||'Vous pouvez refaire une candidature.')}</div></div>`:''}<div class="gvx"><b>🛵 Devenir livreur Afreasy</b><p class="gvm" style="margin:6px 0 0">Livrez les colis des clients du Market. Le client vous paie à l’arrivée ; vous pouvez discuter du prix avec lui selon la distance.</p></div>`;
   if(!ok){c.innerHTML=`${bar(0)}${head}${pend?`<div class="gvx w"><div style="text-align:center;font-size:2.2rem">⏳</div><h2 style="text-align:center;margin:4px 0">Identité en cours d’examen</h2><p class="gvm" style="text-align:center">Votre pièce et votre selfie sont examinés. Vous pourrez ensuite envoyer votre candidature.</p></div>`:`<div class="gvx"><b>Étape 1 : vérifier votre identité</b><p class="gvm" style="margin:6px 0 0">Comme pour les vendeurs : scannez votre pièce d’identité avec la caméra, puis faites un selfie vivant. Votre nom et votre date de naissance sont lus automatiquement. La pièce doit être valide et originale.</p></div><button class="gvbtn" id="rid">🪪 Vérifier mon identité</button>`}<button class="gvbtn g" id="rrf">Actualiser</button>`;
     const b=q('#rid',c);if(b)b.onclick=()=>GV.id();q('#rrf',c).onclick=()=>applyRider(w,me);return}
   c.innerHTML=`${bar(1)}${head}<div class="gvx ok"><b>✔ Identité vérifiée</b>${s.name?`<div class="gvm">Au nom de <b>${esc(s.name)}</b></div>`:''}</div>
 <label class="gvl">Zone de livraison</label><input id="rz" maxlength="60" placeholder="Ex. Cotonou, Calavi, Porto-Novo">
 <label class="gvl">Moyen de transport</label><select id="rv"><option>Moto</option><option>Vélo</option><option>Voiture</option><option>Tricycle</option></select>
-<div class="gvx" style="font-size:.86rem">🔒 Votre pièce et votre selfie restent visibles uniquement par l’équipe GANCHEHO. Après votre candidature, l’équipe valide votre profil de livreur.</div><button class="gvbtn" id="rsd">Envoyer ma candidature</button>`;
+<div class="gvx" style="font-size:.86rem">🔒 Votre pièce et votre selfie restent visibles uniquement par l’équipe Afreasy. Après votre candidature, l’équipe valide votre profil de livreur.</div><button class="gvbtn" id="rsd">Envoyer ma candidature</button>`;
   q('#rsd',c).onclick=function(){busy(this,async()=>{await gapi('riderApply',{zone:q('#rz',c).value,vehicle:q('#rv',c).value});say('Candidature envoyée. L’équipe vous répond vite.','ok');w.close()})}}
 
 /* =====================================================================
-   MARKET GANCHEHO — écrans ajoutés (uniquement sur market.html)
+   AFREASY MARKET — écrans ajoutés (uniquement sur market.html)
    ===================================================================== */
 const IS_MK=(typeof pageSell==='function'&&typeof shell==='function');
 if(IS_MK){
@@ -484,7 +484,7 @@ window.pageHome=async function(){await homeOrig();
   try{const h=$('#hm');if(!h)return;
     const b=(HOME&&HOME.boosted)||[];
     if(b.length)h.insertAdjacentHTML('afterbegin',`<h2>🚀 Boosté <span class="gvchip w" style="font-size:.7rem">Annonces à la une</span></h2><div class="gvbx">${b.map(x=>`<div class="gvbc" onclick="go('p=${x.id}')"><span class="tg">🚀 Boosté</span><div class="im" style="background-image:url('${esc(imgU((x.photos||[])[0]||''))}')"></div><div class="bd"><b>${esc(x.title)}</b><div class="pr" style="font-weight:800">${F(x.price)}</div><div class="gvm" style="font-size:.75rem">${esc(x.shop)}${x.city?' · '+esc(x.city):''}</div></div></div>`).join('')}</div>`);
-    const lg=h.querySelector('.leg');if(lg)lg.innerHTML='Market GANCHEHO · achat à crédit, paiement à la livraison ou WhatsApp.<br>Les vidéos sont interdites. Les documents PDF sont vérifiés avant d’être livrés.';
+    const lg=h.querySelector('.leg');if(lg)lg.innerHTML='Afreasy Market · achat à crédit, paiement à la livraison ou WhatsApp.<br>Les vidéos sont interdites. Les documents PDF sont vérifiés avant d’être livrés.';
   }catch(e){}
   maybeSurvey()};
 
@@ -493,7 +493,7 @@ window.pageProduct=async function(id){R(shell(skel(2),''));await needCats();awai
   let j;try{j=await api('mkProduct',{id:Number(id)},true)}catch(e){R(shell(`<div class="empty"><i>😕</i>${esc(e.message)}<br><a href="?" onclick="go('');return false">Retour au Market</a></div>`,''));return}
   const p=j.product,s=j.shop,wa=s.whatsapp,url=pageUrl('p='+p.id),d=pct(p),out=p.stock===0,sv=p.type==='service',dc=p.type==='document';
   const cp=p.creditPrice||p.price,md=p.credit?minDaily(cp):0;
-  S.pr={p,s};S.opt=sv?(p.full&&!p.labor?'full':p.labor?'labor':'full'):'';document.title=p.title+' · Market GANCHEHO';
+  S.pr={p,s};S.opt=sv?(p.full&&!p.labor?'full':p.labor?'labor':'full'):'';document.title=p.title+' · Afreasy Market';
   const msg=m=>`Bonjour ${s.name}, ${m}\n\n${p.title} — ${p.price?F(p.price):'prix à convenir'}\n${url}`;
   const modes=[];
   if(p.credit&&!out)modes.push(`<button class="b" onclick="buyCredit()">Acheter à crédit${md?'<small>dès '+F(md)+' par jour</small>':''}</button>`);
@@ -506,11 +506,11 @@ window.pageProduct=async function(id){R(shell(skel(2),''));await needCats();awai
 <div class="gal" onscroll="dot(this)">${p.photos.map(x=>`<img src="${esc(imgU(x))}" alt="${esc(p.title)}" loading="lazy">`).join('')||'<img alt="">'}</div><div class="dots" id="dots">${p.photos.length>1?p.photos.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):''}</div>
 <div class="bx">${priceBlock}
 <div class="mut">${esc(catName(p.cat))}${p.cond?' · '+(p.cond==='occasion'?'Occasion':'Neuf'):''}${dc?' · 📄 Document PDF, livré tout de suite après paiement':''}${p.stock>=0&&p.type==='produit'?' · '+(out?'<b style="color:var(--bad)">Épuisé</b>':p.stock<=5?'<b style="color:var(--bad)">Plus que '+p.stock+'</b>':p.stock+' en stock'):''}</div>
-${md?`<div class="note ok" style="margin-top:10px"><b>À crédit : ${F(cp)}${cp>p.price?` <span class="mut">(comptant ${F(p.price)})</span>`:''}</b><div class="mut">Payez dès ${F(md)} par jour. Vous choisissez le montant par jour et la durée. Votre argent est gardé par GANCHEHO jusqu’à la livraison.</div></div>`:''}</div>
+${md?`<div class="note ok" style="margin-top:10px"><b>À crédit : ${F(cp)}${cp>p.price?` <span class="mut">(comptant ${F(p.price)})</span>`:''}</b><div class="mut">Payez dès ${F(md)} par jour. Vous choisissez le montant par jour et la durée. Votre argent est gardé par Afreasy jusqu’à la livraison.</div></div>`:''}</div>
 ${p.descr?`<div class="bx"><b>Description</b><p style="white-space:pre-line;margin:.4em 0 0">${esc(p.descr)}</p></div>`:''}
 <a class="bx" href="?b=${esc(s.slug)}" onclick="go('b=${esc(s.slug)}');return false" style="display:flex;gap:12px;align-items:center;color:var(--ink)"><div class="shc" style="width:56px"><div class="av" style="width:52px;height:52px;margin:0;${s.logo?`background-image:url('${esc(imgU(s.logo))}')`:''}">${s.logo?'':esc(s.name[0])}</div></div><div style="flex:1"><b>${esc(s.name)}${s.verified?' <span class="gvsh">🛡 Compte vérifié</span>':''}</b><div class="mut">${esc(s.city||'')} · Voir la boutique</div></div><span>›</span></a>
 <div class="bx"><button class="g" style="width:100%" onclick="GV.chatShop(${s.id},${esc(JSON.stringify(s.name))},${p.id})">💬 Écrire au vendeur (message privé)</button></div>
-<div class="bx"><b>Comment acheter ?</b><div class="mut" style="margin-top:4px">${p.credit?'• <b>À crédit</b> : vous cotisez chaque jour sur votre carte GANCHEHO, le vendeur livre quand la cotisation est complète.<br>':''}${p.cod?'• <b>À la livraison</b> : vous convenez avec le vendeur et payez à la réception.<br>':''}${!dc&&(p.wa||sv)?'💬 <b>WhatsApp</b> : vous discutez directement avec le vendeur.<br>':''}${p.online?'📲 <b>En ligne</b> : paiement Mobile Money sécurisé.':''}</div></div>
+<div class="bx"><b>Comment acheter ?</b><div class="mut" style="margin-top:4px">${p.credit?'• <b>À crédit</b> : vous cotisez chaque jour sur votre carte Afreasy, le vendeur livre quand la cotisation est complète.<br>':''}${p.cod?'• <b>À la livraison</b> : vous convenez avec le vendeur et payez à la réception.<br>':''}${!dc&&(p.wa||sv)?'💬 <b>WhatsApp</b> : vous discutez directement avec le vendeur.<br>':''}${p.online?'📲 <b>En ligne</b> : paiement Mobile Money sécurisé.':''}</div></div>
 <div class="row"><button class="g sm" style="flex:1" onclick="report('product',${p.id})">⚠ Signaler cette annonce</button></div>
 ${j.related.length?`<h2>Vous aimerez aussi</h2><div class="hs">${j.related.map(card).join('')}</div>`:''}
 <div class="bar"><div>${modes.length?modes.slice(0,2).join(''):'<button class="g" disabled>Indisponible</button>'}</div></div>
@@ -567,16 +567,16 @@ async function pageBoost(ref){R(shell('<div class="empty"><i>⏳</i>Vérificatio
 /* --- Canal WhatsApp : abonnement vendeur --- */
 async function chanCard(box){if(!box)return;let c;try{c=await gapi('chanInfo',{},true)}catch(e){return}
   if(!c.open)return;
-  box.innerHTML=`<div class="note" style="border-color:#25a244"><b>📣 Canal WhatsApp GANCHEHO — ${fF(c.price)} / an</b><div class="mut">Abonnez-vous : notre équipe relaie vos annonces chaque jour sur le canal WhatsApp suivi par les acheteurs. ${c.ends?'<br><b>Abonnement actif jusqu’au '+fdt(c.ends)+'.</b>':'Les acheteurs rejoignent gratuitement, en lecture seule.'}<br>Sans renouvellement dans les 3 jours après la fin, vous êtes retiré du groupe.</div>${c.url?`<a class="g sm" style="display:inline-block;margin-top:8px" href="${esc(c.url)}" target="_blank" rel="noopener">Rejoindre le canal</a> `:''}${c.ends&&Date.parse(c.ends)-Date.now()>30*864e5?'<div class="mut" style="margin-top:6px">Renouvellement possible 30 jours avant la fin.</div>':`<button class="b sm" style="margin:8px 0 0" id="chb">${c.ends?'Prolonger d’un an':'S’abonner'}</button>`}</div>`;
+  box.innerHTML=`<div class="note" style="border-color:#25a244"><b>📣 Canal WhatsApp Afreasy — ${fF(c.price)} / an</b><div class="mut">Abonnez-vous : notre équipe relaie vos annonces chaque jour sur le canal WhatsApp suivi par les acheteurs. ${c.ends?'<br><b>Abonnement actif jusqu’au '+fdt(c.ends)+'.</b>':'Les acheteurs rejoignent gratuitement, en lecture seule.'}<br>Sans renouvellement dans les 3 jours après la fin, vous êtes retiré du groupe.</div>${c.url?`<a class="g sm" style="display:inline-block;margin-top:8px" href="${esc(c.url)}" target="_blank" rel="noopener">Rejoindre le canal</a> `:''}${c.ends&&Date.parse(c.ends)-Date.now()>30*864e5?'<div class="mut" style="margin-top:6px">Renouvellement possible 30 jours avant la fin.</div>':`<button class="b sm" style="margin:8px 0 0" id="chb">${c.ends?'Prolonger d’un an':'S’abonner'}</button>`}</div>`;
   const cb=q('#chb',box);if(cb)cb.onclick=()=>{if(!ME.uverified){say('L’abonnement est réservé aux vendeurs vérifiés.','bad');GV.id();return}
-    const sh=sheet(`<h1>Canal WhatsApp GANCHEHO</h1><p class="gvm">${fF(c.price)} pour ${c.days} jours. Chaque jour, une de vos annonces actives est relayée par notre équipe sur le canal (publication manuelle, pas de promesse de ventes). Paiement par Mobile Money.</p><button class="gvbtn gold" id="chk" data-wait="Ouverture du paiement…">Payer ${fF(c.price)}</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
+    const sh=sheet(`<h1>Canal WhatsApp Afreasy</h1><p class="gvm">${fF(c.price)} pour ${c.days} jours. Chaque jour, une de vos annonces actives est relayée par notre équipe sur le canal (publication manuelle, pas de promesse de ventes). Paiement par Mobile Money.</p><button class="gvbtn gold" id="chk" data-wait="Ouverture du paiement…">Payer ${fF(c.price)}</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
     q('#chk',sh).onclick=function(){busy(this,async()=>{const slow=setTimeout(()=>say('Connexion lente… le paiement s’ouvre, patientez sans toucher à nouveau.'),7000);try{const r=await gapi('chanStart',{});
       let t={};try{const res=await fetch(WK,{method:'POST',body:JSON.stringify({order_id:r.ref,nom:ME.shop.name,pays:'BJ'})});t=await res.json().catch(()=>({}))}catch(e){say('Le service de paiement ne répond pas.','bad');return}
       if(!t.checkout_url){say(t.error||'Le paiement n’a pas pu démarrer. Réessayez dans un instant.','bad');return}location.href=t.checkout_url}finally{clearTimeout(slow)}})}}}
 async function pageChan(ref){R(shell('<div class="empty"><i>⏳</i>Vérification du paiement de l’abonnement…</div>',''));
   for(let i=0;i<14;i++){try{await fetch(WK+'verifier',{method:'POST',body:JSON.stringify({order_id:ref})})}catch(e){}
     let b;try{b=await gapi('chanCheck',{ref},true)}catch(e){R(shell(`<div class="empty"><i>😕</i>${esc(e.message)}</div>`,''));return}
-    if(b.status==='active'||i===13){R(shell(`<div class="bx" style="margin-top:16px;text-align:center"><div style="font-size:3rem">${b.status==='active'?'📣':'⏳'}</div><h1>${b.status==='active'?'Abonnement activé !':'Paiement en attente'}</h1><p>${b.status==='active'?`Vos annonces seront relayées chaque jour sur le canal WhatsApp GANCHEHO jusqu’au ${fdt(b.ends)}.`:'Le paiement n’est pas encore confirmé. S’il a été débité, l’abonnement s’activera automatiquement dans quelques minutes.'}</p><a class="b" href="?v=sell" onclick="S.stab='bst';go('v=sell');return false">Retour à mon espace vendeur</a></div>`,''));return}
+    if(b.status==='active'||i===13){R(shell(`<div class="bx" style="margin-top:16px;text-align:center"><div style="font-size:3rem">${b.status==='active'?'📣':'⏳'}</div><h1>${b.status==='active'?'Abonnement activé !':'Paiement en attente'}</h1><p>${b.status==='active'?`Vos annonces seront relayées chaque jour sur le canal WhatsApp Afreasy jusqu’au ${fdt(b.ends)}.`:'Le paiement n’est pas encore confirmé. S’il a été débité, l’abonnement s’activera automatiquement dans quelques minutes.'}</p><a class="b" href="?v=sell" onclick="S.stab='bst';go('v=sell');return false">Retour à mon espace vendeur</a></div>`,''));return}
     await new Promise(r=>setTimeout(r,3000))}}
 
 
@@ -598,7 +598,7 @@ async function pageAdw(ref){R(shell('<div class="empty"><i>⏳</i>Vérification 
 
 /* --- Mes achats --- */
 const OS={saving:['w','Cotisation en cours'],ready:['ok','Prêt à livrer'],paid:['ok','Payée · en préparation'],delivered:['ok','Livrée'],dispute:['d','Problème signalé']};
-async function pageOrders(){document.title='Mes achats · Market GANCHEHO';
+async function pageOrders(){document.title='Mes achats · Afreasy Market';
   if(!tk()){R(shell(`<div class="bx" style="margin-top:16px"><h1>Mes achats</h1><p>Connectez-vous pour retrouver vos achats.</p><a class="b" href="index.html">Se connecter</a></div>`,'me'));return}
   R(shell('<div id="mo">'+skel(2)+'</div>','me'));await boot();
   try{const j=await gapi('mkMyOrders',{},true);window._ord=j.orders;
@@ -611,7 +611,7 @@ ${j.deliveryOn&&!o.doc&&['paid','ready'].includes(o.status)?(o.delivery&&o.deliv
   maybeSurvey()}
 
 /* --- Moi --- */
-async function pageMe(){document.title='Mon compte · Market GANCHEHO';
+async function pageMe(){document.title='Mon compte · Afreasy Market';
   if(!tk()){R(shell(`<div class="bx" style="margin-top:16px"><h1>Mon compte</h1><p>Connectez-vous pour acheter, vendre et suivre vos commandes.</p><a class="b" href="index.html">Se connecter ou créer un compte</a></div>`,'me'));return}
   R(shell('<div id="mm">'+skel(1)+'</div>','me'));await boot();const u=await myUser();
   const row=(i,t,sub,fn)=>`<button class="bx" style="display:flex;width:100%;text-align:left;gap:12px;align-items:center;border:0;font:inherit;color:inherit;cursor:pointer" onclick="${fn}"><span style="font-size:1.5rem">${i}</span><span style="flex:1"><b>${t}</b><br><span class="mut">${sub}</span></span><span>›</span></button>`;
@@ -623,7 +623,7 @@ ${row('🆘','Aide et réclamations','Assistant, réclamation, réponses de l’
 ${CFG&&CFG.cfg&&CFG.cfg.delivery?row('🛵',u&&u.rider==='approved'?'Espace livreur':'Devenir livreur','Livrez des colis et gagnez de l’argent',"GV.rider()"):''}
 <button class="bx" id="gmu" style="display:flex;width:100%;text-align:left;gap:12px;align-items:center;border:0;font:inherit;color:inherit;cursor:pointer"><span style="font-size:1.5rem">🔔</span><span style="flex:1"><b>Annonces boostées</b><br><span class="mut" id="gmt">${(CFG&&CFG.muted)?'Désactivées : touchez pour les réactiver':'Activées : touchez pour les couper'}</span></span></button>
 <button class="bx" id="gwa" style="display:flex;width:100%;text-align:left;gap:12px;align-items:center;border:0;font:inherit;color:inherit;cursor:pointer"><span style="font-size:1.5rem">📇</span><span style="flex:1"><b>ADD WHATSAPP</b><br><span class="mut" id="gwt">${(CFG&&CFG.addwa)?'Mon numéro est dans les listes : touchez pour le retirer':'Mon numéro reste privé : touchez pour l’ajouter aux listes'}</span></span></button>
-${row('💰','Ma tontine GANCHEHO','Votre épargne quotidienne',"location.href='index.html'")}
+${row('💰','Ma tontine Afreasy','Votre épargne quotidienne',"location.href='index.html'")}
 ${row('🔄','Mettre à jour l’application','Récupérer la dernière version',"appUpdate(this)")}`;
   $('#gwa').onclick=async()=>{try{const on=!(CFG&&CFG.addwa);await gapi('addwaSet',{on});CFG.addwa=on;CFG.addwaAsked=true;$('#gwt').textContent=on?'Mon numéro est dans les listes : touchez pour le retirer':'Mon numéro reste privé : touchez pour l’ajouter aux listes';say(on?'Votre numéro est ajouté aux listes ADD WHATSAPP.':'Votre numéro est retiré des prochains fichiers.','ok')}catch(e){say(e.message,'bad')}};
   $('#gmu').onclick=async()=>{const on=!(CFG&&CFG.muted);await gapi('boostMute',{on});CFG.muted=on;$('#gmt').textContent=on?'Désactivées : touchez pour les réactiver':'Activées : touchez pour les couper';say(on?'Vous ne recevrez plus d’annonces boostées.':'Annonces boostées réactivées.','ok')};
@@ -660,14 +660,14 @@ async function walletTab(el){const w=await gapi('mkWallet',{},true);
 <div class="gvk"><b>${fF(w.releasing)}</b><span>Livré · se libère bientôt</span></div><div class="gvk"><b>${fF(w.held)}</b><span>Payé · en attente de livraison</span></div>
 <div class="gvk"><b>${fF(w.saving)}</b><span>Clients qui cotisent</span></div><div class="gvk"><b>${fF(w.withdrawn)}</b><span>Déjà retiré</span></div></div>
 ${w.reviewHold?`<div class="note">${fF(w.reviewHold)} de ventes de documents seront disponibles après la vérification de vos documents.</div>`:''}
-<div class="note"><b>Comment ça marche ?</b><div class="mut">L’argent d’une vente reste protégé jusqu’à la livraison, puis devient disponible. Commission GANCHEHO : ${w.commission} % sur les ventes payées en ligne (les ventes WhatsApp sont gratuites). Frais de retrait : ${w.feePct} % (minimum ${fF(w.min)}).</div></div>
+<div class="note"><b>Comment ça marche ?</b><div class="mut">L’argent d’une vente reste protégé jusqu’à la livraison, puis devient disponible. Commission Afreasy : ${w.commission} % sur les ventes payées en ligne (les ventes WhatsApp sont gratuites). Frais de retrait : ${w.feePct} % (minimum ${fF(w.min)}).</div></div>
 ${w.verified?(w.payAccount?`<button class="b" id="gvw">Retirer de l’argent</button><div class="mut" style="text-align:center">Versé sur : ${esc(w.pay)}</div>`:`<div class="note bad"><b>Compte de versement manquant</b><div class="mut">Ajoutez votre numéro Mobile Money dans « Réglages ».</div></div>`):`<div class="note bad"><b>Vérification d’identité requise</b><div class="mut">Pour retirer, faites d’abord vérifier votre identité.</div><button class="b sm" onclick="GV.id()">Vérifier mon identité</button></div>`}
 ${w.wds.length?`<h2>Mes retraits</h2>${w.wds.map(x=>{const s=WST[x.status]||['',x.status];return `<div class="bx" style="display:flex;justify-content:space-between;align-items:center"><span>${fF(x.gross)} <span class="mut">(reçu ${fF(x.net)})</span><br><span class="mut">${fdt(x.created)}</span></span><span class="st ${s[0]}" style="align-self:center;flex:none">${s[1]}</span></div>`}).join('')}`:''}
 <h2>Mouvements</h2>${w.log.length?w.log.map(x=>`<div class="bx" style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(WLK[x.kind]||x.kind)}</b><br><span class="mut">${esc(x.note||'')} ${fdt(x.created)}</span></span><b style="color:${x.amount<0?'var(--bad)':'var(--ok)'};white-space:nowrap">${x.amount>0?'+':''}${fF(x.amount)}</b></div>`).join(''):'<div class="empty"><i>💰</i>Aucun mouvement pour le moment.</div>'}`;
   const b=$('#gvw');if(b)b.onclick=()=>{const sh=sheet(`<h1>Retirer de l’argent</h1><p class="gvm">Disponible : <b>${fF(w.available)}</b> · frais ${w.feePct} % · minimum ${fF(w.min)}</p>
 <label class="gvl">Montant (F)</label><input id="wa" type="number" inputmode="numeric" min="${w.min}" max="${w.available}"><div class="gvm" id="wn"></div>
 <label class="gvl">Code PIN (si vous en avez un)</label><input id="wp" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
-<div class="gvm">Envoyé sur ${esc(w.pay)}. Le versement est fait par l’équipe GANCHEHO.</div>
+<div class="gvm">Envoyé sur ${esc(w.pay)}. Le versement est fait par l’équipe Afreasy.</div>
 <button class="gvbtn" id="wk">Demander le retrait</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
     q('#wa',sh).oninput=function(){const a=Math.floor(Number(this.value)||0),fee=Math.ceil(a*w.feePct/100);q('#wn',sh).textContent=a>=w.min?`Vous recevrez ${fF(a-fee)} (frais ${fF(fee)})`:''};
     q('#wk',sh).onclick=function(){busy(this,async()=>{const a=Math.floor(Number(q('#wa',sh).value)||0);if(a<w.min){say('Montant minimum : '+fF(w.min),'bad');return}if(a>w.available){say('Solde disponible insuffisant.','bad');return}
@@ -682,7 +682,7 @@ async function saversTab(el){const j=await gapi('mkSavers',{},true);
 
 /* Boost */
 async function boostTab(el){const [b]=await Promise.all([gapi('mkBoosts',{},true)]),act=ME.products.filter(p=>p.status==='active'&&!p.priv);
-  el.innerHTML=`<div class="note" style="margin-top:12px"><b>🚀 Mettez une annonce à la une</b><div class="mut">${fF(b.price)} pour ${b.hours} h : votre annonce passe en tête du Market (zone « Boosté »), les utilisateurs reçoivent une alerte${b.channel?' et notre équipe la relaie sur le canal WhatsApp GANCHEHO':''}. Objectif : au moins ${b.minViews} vues pendant le boost (nous faisons tout pour y arriver, sans pouvoir le garantir). Maximum ${b.max} boosts par jour (aujourd’hui : ${b.today}/${b.max}). Réservé aux comptes vérifiés.</div></div>
+  el.innerHTML=`<div class="note" style="margin-top:12px"><b>🚀 Mettez une annonce à la une</b><div class="mut">${fF(b.price)} pour ${b.hours} h : votre annonce passe en tête du Market (zone « Boosté »), les utilisateurs reçoivent une alerte${b.channel?' et notre équipe la relaie sur le canal WhatsApp Afreasy':''}. Objectif : au moins ${b.minViews} vues pendant le boost (nous faisons tout pour y arriver, sans pouvoir le garantir). Maximum ${b.max} boosts par jour (aujourd’hui : ${b.today}/${b.max}). Réservé aux comptes vérifiés.</div></div>
 <div id="chc"></div><div id="adc"></div>
 ${ME.uverified?'':verifyBanner()}
 ${b.boosts.length?`<h2>Mes boosts</h2>${b.boosts.map(x=>`<div class="bx" style="display:flex;justify-content:space-between"><span style="flex:1;min-width:0"><b>${esc(x.title)}</b><br><span class="mut">${x.status==='active'?'jusqu’au '+fdt(x.ends):'terminé le '+fdt(x.ends)}</span><br><span class="mut"><b>${x.views||0}</b> / ${b.minViews} vues</span><div style="height:6px;border-radius:6px;background:var(--line);margin-top:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.round((x.views||0)*100/Math.max(1,b.minViews)))}%;background:${(x.views||0)>=b.minViews?'#1b8a4b':'#c9a227'}"></div></div>${x.status!=='active'&&(x.views||0)<b.minViews?'<div class="mut" style="margin-top:4px">Objectif non atteint : vous pouvez relancer cette annonce.</div>':''}</span><span class="st ${x.status==='active'?'ok':''}" style="align-self:center;flex:none;margin-left:8px">${x.status==='active'?'En cours':'Terminé'}</span></div>`).join('')}`:''}
@@ -721,12 +721,12 @@ ${ME.ai?`<button type="button" class="g" id="aib" onclick="B(this,()=>GV.ai())">
 <div id="pxp"><div class="row"><div><label class="l">État</label><select id="pcd"><option value="neuf" ${p&&p.cond==='occasion'?'':'selected'}>Neuf</option><option value="occasion" ${p&&p.cond==='occasion'?'selected':''}>Occasion</option></select></div><div><label class="l">Stock (vide = illimité)</label><input id="pst" type="number" inputmode="numeric" min="0" value="${p&&p.stock>=0?p.stock:''}"></div></div></div>
 <label class="l">Description</label><textarea id="pde" rows="4" maxlength="1000" placeholder="Caractéristiques, garantie, délai de livraison…">${esc(p?p.descr:'')}</textarea></div>
 <div class="bx" id="pmd"><b>Comment vendez-vous ?</b><div class="mut">Choisissez une, deux ou toutes les options.</div>
-<div id="mc"><label style="display:flex;gap:10px;margin:10px 0;align-items:flex-start"><input type="checkbox" id="m1" style="width:auto;margin:3px 0" ${p&&p.credit?'checked':''}><span><b>À crédit</b><br><span class="mut">Le client cotise chaque jour sur GANCHEHO (produits de 2 000 F et plus). Vous livrez quand c’est payé, argent protégé.${pay?'':' <b style="color:var(--bad)">Compte de versement requis.</b>'}</span></span></label>
+<div id="mc"><label style="display:flex;gap:10px;margin:10px 0;align-items:flex-start"><input type="checkbox" id="m1" style="width:auto;margin:3px 0" ${p&&p.credit?'checked':''}><span><b>À crédit</b><br><span class="mut">Le client cotise chaque jour sur Afreasy (produits de 2 000 F et plus). Vous livrez quand c’est payé, argent protégé.${pay?'':' <b style="color:var(--bad)">Compte de versement requis.</b>'}</span></span></label>
 <div id="mcx" style="margin-left:30px"><label class="gvl">Prix à crédit (F) — facultatif</label><input id="pcp" type="number" inputmode="numeric" min="0" value="${p&&p.creditPrice?p.creditPrice:''}" placeholder="Ex. 102000 pour un prix comptant de 100000"><span class="mut">Si vide : même prix que le comptant. Maximum 3 fois le prix comptant.</span>
 <label style="display:flex;gap:10px;margin:8px 0;align-items:flex-start"><input type="checkbox" id="mpv" style="width:auto;margin:3px 0" ${p&&p.priv?'checked':''}><span><b>🙈 Invisible au public</b><br><span class="mut">Seuls les clients qui cotisent déjà pour cet article le voient. Il n’apparaît pas dans le Market.</span></span></label></div></div>
 <label style="display:flex;gap:10px;margin:10px 0;align-items:flex-start" id="md"><input type="checkbox" id="m2" style="width:auto;margin:3px 0" ${p&&p.cod?'checked':''}><span><b>Paiement à la livraison</b><br><span class="mut">Le client commande sur WhatsApp et paie à la réception.</span></span></label>
 <label style="display:flex;gap:10px;margin:10px 0;align-items:flex-start" id="mw"><input type="checkbox" id="m3" style="width:auto;margin:3px 0" ${!p||p.wa?'checked':''}><span><b>💬 Commande WhatsApp</b><br><span class="mut">Le client vous écrit directement sur WhatsApp. Gratuit : aucune commission.</span></span></label>
-${ME.shop.online?`<label style="display:flex;gap:10px;margin:10px 0;align-items:flex-start" id="mo2"><input type="checkbox" id="m4" style="width:auto;margin:3px 0" ${p&&p.online?'checked':''}><span><b>Paiement en ligne</b><br><span class="mut">Mobile Money. Commission ${ME.fee} %. Argent protégé jusqu’à la livraison.</span></span></label>`:`<div class="mut" id="mo2">Vous voulez le paiement en ligne direct ? Contactez GANCHEHO pour l’activer.</div>`}</div>
+${ME.shop.online?`<label style="display:flex;gap:10px;margin:10px 0;align-items:flex-start" id="mo2"><input type="checkbox" id="m4" style="width:auto;margin:3px 0" ${p&&p.online?'checked':''}><span><b>Paiement en ligne</b><br><span class="mut">Mobile Money. Commission ${ME.fee} %. Argent protégé jusqu’à la livraison.</span></span></label>`:`<div class="mut" id="mo2">Vous voulez le paiement en ligne direct ? Contactez Afreasy pour l’activer.</div>`}</div>
 <div class="note">Interdit : vidéos, produits illégaux, armes, contenus choquants.${ME.ai?' Les 2 premières annonces du jour peuvent être rédigées avec l’IA ; ensuite écrivez la description vous-même ou revenez demain.':''}</div>
 <button class="b" onclick="B(this,()=>saveProd('active'))">Publier</button><button class="g" onclick="B(this,()=>saveProd('hidden'))">Enregistrer sans publier</button>`,'sell'));
   const pb=$('#pdb');if(pb)pb.onclick=async()=>{const f=await pickPdf();if(!f)return;toast('Envoi du PDF…');try{const j=await gapi('mkDocUp',{name:f.name,data:f.data});S.doc={id:j.id,name:f.name};$('#pdn').textContent='✔ '+f.name;toast('PDF reçu.','ok')}catch(e){}};
@@ -782,7 +782,7 @@ window.addEventListener('storage',e=>{if(e.key==='tg')bRefresh()});
 function impBtn(){if(S.stab!=='prod'||document.getElementById('gvimp'))return;const b=document.querySelector('#sl button.b[onclick^="prodForm"]');if(!b)return;
   b.insertAdjacentHTML('afterend','<button class="g" id="gvimp" style="width:100%;margin:8px 0;padding:12px" onclick="GV.imp()">⬇ Importer ma boutique existante</button>')}
 function openImport(){if(needLogin())return;
-  const w=panel('Importer ma boutique',`<div class="gvx"><b>Vos produits d’un autre site, ici en quelques minutes</b><p class="gvm">Collez le lien de votre boutique (Shopify, WooCommerce ou site personnel). GANCHEHO retrouve vos produits, leurs photos et leurs prix. Vous choisissez ce que vous importez, et vous gardez la main sur chaque prix.</p>
+  const w=panel('Importer ma boutique',`<div class="gvx"><b>Vos produits d’un autre site, ici en quelques minutes</b><p class="gvm">Collez le lien de votre boutique (Shopify, WooCommerce ou site personnel). Afreasy retrouve vos produits, leurs photos et leurs prix. Vous choisissez ce que vous importez, et vous gardez la main sur chaque prix.</p>
 <form id="ipf"><input id="ipu" type="text" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://maboutique.com" maxlength="300"><button class="gvbtn" id="ipg">Chercher mes produits</button></form>
 <div class="gvm">Les boutiques sur Jumia, Facebook, Instagram ou WhatsApp ne peuvent pas être lues automatiquement : ajoutez ces produits avec leurs photos.</div></div><div id="ipr"></div>`);
   let sc='',items=[],page=1,more=false,host='';const R_=q('#ipr',w);

@@ -1,7 +1,7 @@
-/* GANCHEHO : service worker.
+/* Afreasy : service worker.
    À CHAQUE nouvelle version de l'application, changez le numéro ci-dessous (v1.6 -> v1.7...) :
    les clients voient alors « Mise à jour disponible ». */
-const VERSION = "tg-v2.35";
+const VERSION = "tg-v2.36";
 const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "gv2.js", "xmas.js"];
 
 self.addEventListener("install", e => {
@@ -73,7 +73,7 @@ async function lire() {
   await Promise.all(shown);
   if (!shown.length) { // le navigateur exige une notification visible à chaque réveil : on n'en ajoute une que s'il n'y en a pas déjà
     const ex = await self.registration.getNotifications();
-    if (!ex.length) await self.registration.showNotification("GANCHEHO", { body: "Vous avez un nouveau message. Touchez pour l’ouvrir.", icon: ICON, badge: ICON, vibrate: [140, 70, 140], tag: "tg-generic", data: { url: "?n=1" } });
+    if (!ex.length) await self.registration.showNotification("Afreasy", { body: "Vous avez un nouveau message. Touchez pour l’ouvrir.", icon: ICON, badge: ICON, vibrate: [140, 70, 140], tag: "tg-generic", data: { url: "?n=1" } });
   }
 }
 self.addEventListener("push", e => { e.waitUntil(lire()); });
