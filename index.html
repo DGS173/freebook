@@ -287,6 +287,12 @@ body.priv .bal,body.priv .bal b{filter:blur(16px)}
 .vc figcaption{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;padding:9px 4px 4px}
 .vc .vn{grid-row:1/3;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#f08a1f,#e8650a);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center}
 .vc figcaption b{font-size:.95rem;line-height:1.2}.vc figcaption small{color:var(--mut);font-size:.76rem;line-height:1.3}
+.vsec{margin:34px 0 10px;padding-top:26px;border-top:1px solid var(--line)}
+.vsec .h2x{margin:10px 0 6px;padding-left:0}.vsec .h2x::before{display:none}
+.vtxt{margin:0 0 10px;line-height:1.5}
+.vl{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:7px}.vl li{position:relative;padding-left:28px;font-size:.92rem;line-height:1.4}
+.vl li:before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--ok) 16%,var(--card));color:var(--ok);font-weight:800;font-size:.75rem;display:flex;align-items:center;justify-content:center}
+.vsec .row2{max-width:300px;margin:12px auto 0}
 .vbig{max-width:300px;margin:18px auto}
 .cta{margin:26px 0 8px;padding:22px 16px;border-radius:28px;background:linear-gradient(150deg,#06403a 0%,#0a5a52 60%,#117a6c 100%);color:#fff;text-align:center;box-shadow:0 14px 34px rgba(6,64,58,.28)}
 .cta h2{margin:0 0 6px;font-size:1.45rem;color:#fff;letter-spacing:-.02em}.cta p{margin:0 auto 14px;max-width:34ch;opacity:.92;line-height:1.45}
@@ -467,7 +473,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.43 · 26/12/2026';
+const APP_VERSION='2.44 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -606,7 +612,7 @@ ${stp(4,'Partagez votre lien','Un lien et un QR code à envoyer sur WhatsApp et 
 ${vidH(1)}
 <h2>Vendez près de chez vous, plus vite et en confiance</h2><div class="box"><div class="mut">• Indiquez votre ville : vos clients voient d’où vous vendez.<br>• Trois façons de vendre : à crédit avec la tontine, à la livraison ou sur WhatsApp.<br>• Vente à crédit : l’argent du client est gardé jusqu’à la livraison, puis versé au vendeur.<br>• Paiement en ligne : le vendeur est payé sous 72 h après la livraison (sur activation de la boutique).<br>• Un problème ? Le client peut le signaler, et l’équipe Afreasy intervient.</div></div>
 ${vidH(2)}
-<div class="row2"><a class="b" href="market.html?v=sell">Ouvrir ma boutique</a></div></div>`}
+</div>`}
 /* vidéos : lecture automatique en défilant (muette au départ), arrêt dès qu'on les dépasse, une seule à la fois */
 let gdSound=false;
 const gdIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.intersectionRatio>=.6){if(v.paused&&!v.ended){v.muted=!gdSound;const r=v.play();if(r&&r.catch)r.catch(()=>{v.muted=true;v.play().catch(()=>{})})}}else if(e.intersectionRatio<.3&&!v.paused)v.pause()}),{threshold:[0,.3,.6]}):null;
@@ -619,7 +625,13 @@ async function adsLoad(){try{const j=await api('mkHome',{},true),L=(j.news||[]).
   const img=x=>/^https?:/.test(x)?x:API+'img/'+x;
   $('#adsl').innerHTML=L.map(p=>`<a class="ad" href="market.html?p=${p.id}"><div class="im" style="background-image:url('${esc(img((p.photos||[])[0]||''))}')"></div><div class="t">${esc(p.title)}<b>${F(p.price)}${p.old>p.price?`<span class="o">${F(p.old)}</span>`:''}</b></div></a>`).join('');$('#ads').style.display='block'}catch(e){}}
 const VIDS=[['afreasy-presentation','poster-afz-presentation','Présentation','Afreasy en 36 secondes','0:36'],['afreasy-creer-boutique','poster-afz-creer-boutique','Créer sa boutique','En quelques minutes, en 4 étapes','0:41'],['afreasy-vendre-credit','poster-afz-vendre-credit','Vendre à crédit','Plus de ventes, moins d’impayés','0:31'],['afreasy-acheter-cotiser','poster-afz-acheter-cotiser','Acheter à crédit ou cotiser','Offrez-vous ce que vous voulez','0:47']];
-function vidH(i){const v=VIDS[i];return `<figure class="vc vbig"><video class="gdv" controls playsinline muted preload="none" poster="${v[1]}.jpg?v=3" src="${v[0]}.mp4?v=3" aria-label="${v[2]}"></video><figcaption><span class="vn">${i+1}</span><b>${v[2]}</b><small>${v[3]} · ${v[4]} · touchez 🔊 pour le son</small></figcaption></figure>`}
+const VTX=[
+['Afreasy en un coup d’œil','Achetez, vendez et acceptez les ventes à crédit, tout depuis votre téléphone. Regardez la présentation.',['Un compte gratuit en quelques minutes','Paiement par Mobile Money (MTN, Moov, Celtiis)','Argent protégé jusqu’à la livraison'],'',''],
+['Ouvrez votre boutique en 4 étapes','Nom, ville, numéro WhatsApp et compte Mobile Money : votre boutique est prête en quelques minutes.',['Créez votre compte et ouvrez votre boutique','Publiez vos produits avec photos, prix et stock','Partagez votre lien et votre QR code sur WhatsApp'],'Ouvrir ma boutique','market.html?v=sell'],
+['Vendez à crédit, soyez payé','Un client n’a pas tout l’argent aujourd’hui ? Il paie jour après jour, vous livrez, et l’argent est versé sur votre compte Mobile Money.',['Le client choisit sa durée et son montant par jour','Chaque paiement est enregistré et suivi','Vous recevez des rappels et votre versement'],'Commencer à vendre','market.html?v=sell'],
+['Offrez-vous ce que vous voulez','Une moto, un congélateur ou un autre produit : achetez à crédit ou cotisez un peu chaque jour avec votre carte Afreasy.',['Choisissez le produit et la durée de 15 à 120 jours','Une carte avec une case par jour','Votre argent est protégé jusqu’à la livraison'],'Voir les produits à crédit','market.html']];
+function vidH(i){const v=VIDS[i],t=VTX[i];return `<section class="vsec"><span class="tag2">VIDÉO ${i+1} SUR 4</span><h2 class="h2x">${t[0]}</h2><p class="mut vtxt">${t[1]}</p><ul class="vl">${t[2].map(x=>`<li>${x}</li>`).join('')}</ul>
+<figure class="vc vbig"><video class="gdv" controls playsinline muted preload="none" poster="${v[1]}.jpg?v=3" src="${v[0]}.mp4?v=3" aria-label="${v[2]}"></video><figcaption><span class="vn">${i+1}</span><b>${v[2]}</b><small>${v[4]} · touchez 🔊 pour le son</small></figcaption></figure>${t[3]?`<div class="row2"><a class="b" href="${t[4]}">${t[3]}</a></div>`:''}</section>`}
 function ctaH(){return `<section class="cta"><h2>Prêt à commencer ?</h2><p>Créez votre compte gratuitement, ouvrez votre boutique et acceptez vos premières ventes à crédit.</p><div class="row2"><button class="b" onclick="S.step=1;go('register')">Créer un compte</button><a class="g" href="market.html?v=sell">Ouvrir ma boutique</a></div></section>`}
 function authH(){return `<div class="bar2" style="justify-content:flex-end">${instBtn()}</div>
 <section class="hx"><img class="logo-main" src="logo-full.png" alt="Afreasy · Achetez. Vendez. En toute simplicité." width="320" height="121">
@@ -1233,7 +1245,7 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.43"></script>
-<script src="gv2.js?v=2.43"></script>
+<script src="xmas.js?v=2.44"></script>
+<script src="gv2.js?v=2.44"></script>
 </body>
 </html>
