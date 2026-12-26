@@ -473,7 +473,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.47 · 26/12/2026';
+const APP_VERSION='2.48 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -591,7 +591,7 @@ function nouveauH(){
 <h2 style="margin-top:6px">Afreasy Market</h2>
 <p class="lead">Achetez et vendez près de chez vous, plus vite et en toute confiance.</p>
 <div class="phs"><div class="ph"><div class="fr"><img src="mk-accueil.jpg" alt="Accueil de Afreasy Market : catégories, promotions" loading="lazy"></div><p>Catégories, promotions et boutiques</p></div>
-<div class="ph"><div class="fr"><img src="mk-nouveautes.jpg" alt="Nouveautés du Market : prix et paiement dès 500 F par jour" loading="lazy"></div><p>Prix clairs, promotions et « dès X F par jour »</p></div></div>
+<div class="ph"><div class="fr"><img src="mk-nouveautes-2.jpg" alt="Nouveautés du Market : prix et paiement dès 500 F par jour" loading="lazy"></div><p>Prix clairs, promotions et « dès X F par jour »</p></div></div>
 <div class="row2"><a class="b" href="market.html">Ouvrir le Market</a><a class="g" href="market.html?v=sell">Créer ma boutique</a></div>
 <div id="ads" style="display:none"><h2>Dernières annonces</h2><div class="ads" id="adsl"></div><p style="text-align:center;margin:0"><a href="market.html?s=">Voir toutes les annonces →</a></p></div>
 <h2>Ce que vous pouvez faire</h2><div class="fgrid">
@@ -673,8 +673,7 @@ const faq=[
 ['Puis-je payer plusieurs cases en une fois ?','Oui. Touchez plusieurs cases : le total est calculé automatiquement et vous faites un seul paiement. Vous pouvez aussi payer des jours à l’avance.'],
 ['Quand puis-je retirer mon argent ?','Dès que les 31 cases d’une carte sont signées. En cas d’urgence, vous pouvez aussi retirer avant la fin : des frais d’agence de 500 F, la commission d’un jour et les frais de carte sont alors retenus. Vous demandez le retrait, confirmez avec un code reçu par e-mail, puis l’argent est envoyé sur votre Mobile Money après vérification.'],
 ['Combien de tontines puis-je avoir ?','Jusqu’à 5 tontines en même temps. Une tontine de 3, 6 ou 12 mois compte pour une seule.'],
-['Mon paiement n’est pas confirmé, que faire ?','Revenez sur votre carte : touchez la case jaune pour reprendre ou annuler le paiement. En cas de doute, écrivez à l’assistance sur WhatsApp.'],
-['Comment installer l’application ?','Ouvrez ce site dans Chrome et touchez le bouton « Installer » en haut de la page. Elle apparaît ensuite sur votre écran d’accueil.']];
+['Mon paiement n’est pas confirmé, que faire ?','Revenez sur votre carte : touchez la case jaune pour reprendre ou annuler le paiement. En cas de doute, écrivez à l’assistance sur WhatsApp.']];
 function aboutH(){
   const demo={demo:1,id:1,paid:[1,2,3,4,5,6],pending:[],todayCase:7,avance:0,reste:12500,days:31};
   const st=(n,t,d)=>`<div class="flex st"><span class="chip">${n}</span><div style="flex:1"><b>${t}</b><div class="mut">${d}</div></div></div>`;
@@ -695,7 +694,7 @@ ${st(4,'Retirez votre argent','Quand les 31 cases d’une carte sont signées, d
 <h2>Questions fréquentes</h2>${faq.map(q=>`<details class="box faq"><summary>${q[0]}</summary><p class="mut">${q[1]}</p></details>`).join('')}
 <div class="box" style="text-align:center"><b>Besoin d’aide ?</b><div class="mut">Notre assistance répond sur WhatsApp.</div>
 <a class="b" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai une question sur Afreasy.')}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div>
-<p class="mut" style="text-align:center;font-size:.8rem">Afreasy · Deogratias Solution Décor<br>Contact : <a href="mailto:contact@afreasy.com">contact@afreasy.com</a><br>Bonne et heureuse année 2027 à tous nos membres.</p></div>`}
+<p class="mut" style="text-align:center;font-size:.8rem">Afreasy<br>Contact : <a href="mailto:contact@afreasy.com">contact@afreasy.com</a><br>Bonne et heureuse année 2027 à tous nos membres.</p></div>`}
 
 function forgotH(){return `${head('Mot de passe oublié',"go('login')")}<div class="box">
 <p class="mut" style="margin-top:0">Entrez l’e-mail de votre compte : nous vous envoyons un code pour choisir un nouveau mot de passe.</p>
@@ -1245,7 +1244,7 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.47"></script>
-<script src="gv2.js?v=2.47"></script>
+<script src="xmas.js?v=2.48"></script>
+<script src="gv2.js?v=2.48"></script>
 </body>
 </html>
