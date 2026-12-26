@@ -478,7 +478,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.53 · 26/12/2026';
+const APP_VERSION='2.54 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -943,7 +943,7 @@ function startWd(id){S.wdSent=false;S.wf=null;S.wnet='';go('wd',{cid:id})}
 function histH(){const cl=S.me.cards.filter(c=>c.status==='closed');
 return `<h1>Historique</h1>${evList(S.me.events)}${cl.length?'<h2>Cartes terminées</h2>'+cl.map(row).join(''):''}`}
 
-function refH(){const u=S.me.user,r=S.me.refs,link=location.origin+location.pathname+'?ref='+u.refCode,msg='Rejoins Afreasy avec mon code '+u.refCode+' : '+link;
+function refH(){const u=S.me.user,r=S.me.refs,link='https://afreasy.com/?ref='+u.refCode,msg='Rejoins Afreasy avec mon code '+u.refCode+' : '+link;
 return `<h1>Parrainage</h1><div class="bal"><span>Mon code de parrainage</span><b>${esc(u.refCode)}</b><div class="balrow"><div><i>Amis inscrits</i>${r.total}</div><div><i>Amis actifs</i>${r.active}</div></div></div>
 <a class="b" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Inviter sur WhatsApp</a>
 <button class="g" onclick="cp('${esc(u.refCode)}')">Copier mon code</button>
@@ -1266,8 +1266,8 @@ const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchP
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.53"></script>
-<script src="gv2.js?v=2.53"></script>
-<script src="grp.js?v=2.53"></script>
+<script src="xmas.js?v=2.54"></script>
+<script src="gv2.js?v=2.54"></script>
+<script src="grp.js?v=2.54"></script>
 </body>
 </html>
