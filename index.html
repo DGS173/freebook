@@ -473,11 +473,11 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.48 · 26/12/2026';
+const APP_VERSION='2.49 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
-  navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:'icon-192.png',badge:'icon-192.png',tag:tag||'tg'})).catch(()=>{})}
+  navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:'icon-afz-192.png',badge:'icon-afz-192.png',tag:tag||'tg'})).catch(()=>{})}
 async function enableNotif(){if(!canNotify()){toast('Les notifications ne sont pas disponibles sur cet appareil.','bad');return}
   const p=await Notification.requestPermission();localStorage.setItem('tgnp','1');
   if(p==='granted'){toast('Notifications activées.','ok');notify('Notifications activées','Vous serez prévenu de vos paiements, de vos retraits et de vos rappels.','welcome');ensurePush()}
@@ -954,7 +954,9 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;if(S.v
 window.addEventListener('appinstalled',()=>{DP=null;toast('Application installée sur votre téléphone.','ok');if(S.v==='profile'||S.v==='auth')render(true)});
 if('serviceWorker' in navigator){
   let hadCtl=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)dlg('Mise à jour disponible','Une nouvelle version d’Afreasy est prête. Actualisez pour en profiter.','Actualiser','Plus tard').then(y=>{if(y)location.reload()});hadCtl=true});
+  let updPend=false,hidAt=0;
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(updPend&&hidAt&&Date.now()-hidAt>180000)location.reload()});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl){updPend=true;dlg('Mise à jour disponible','Une nouvelle version d’Afreasy est prête : nouveau nom, nouveau logo et nouvelles vidéos. Actualisez pour en profiter.','Actualiser','Plus tard').then(y=>{if(y)location.reload()})}hadCtl=true});
   navigator.serviceWorker.register('sw.js').then(reg=>{setInterval(()=>reg.update().catch(()=>{}),3600000)}).catch(()=>{})}
 const standalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent||'');
@@ -1244,7 +1246,7 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.48"></script>
-<script src="gv2.js?v=2.48"></script>
+<script src="xmas.js?v=2.49"></script>
+<script src="gv2.js?v=2.49"></script>
 </body>
 </html>

@@ -1,14 +1,14 @@
 /* Afreasy : service worker.
    À CHAQUE nouvelle version de l'application, changez le numéro ci-dessous (v1.6 -> v1.7...) :
    les clients voient alors « Mise à jour disponible ». */
-const VERSION = "tg-v2.48";
-const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "logo-mark.png", "logo-full.png", "gv2.js", "xmas.js"];
+const VERSION = "tg-v2.49";
+const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-afz-192.png", "icon-afz-512.png", "icon-afz-maskable-512.png", "logo-mark.png", "logo-full.png", "gv2.js", "xmas.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: "reload" })).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(() => self.clients.matchAll({ type: "window" })).then(cs => Promise.all(cs.filter(c => c.visibilityState === "hidden").map(c => c.navigate(c.url).catch(() => {})))));
 });
 
 /* Page de l'application : on l'affiche tout de suite depuis la mémoire de l'appareil (rapide, même sans Internet)
@@ -43,7 +43,7 @@ async function swr(req, fallbackKey) {
    le message est lu sur le serveur puis affiché. Rien de sensible ne passe par le service de push. */
 async function metaGet(k) { try { const r = await (await caches.open("tg-meta")).match(k); return r ? await r.text() : ""; } catch (e) { return ""; } }
 async function metaSet(k, v) { try { await (await caches.open("tg-meta")).put(k, new Response(String(v))); } catch (e) {} }
-const ICON = "icon-192.png";
+const ICON = "icon-afz-192.png";
 async function lire() {
   const api = await metaGet("api"), sub = await self.registration.pushManager.getSubscription(), shown = [];
   if (api && sub) {
