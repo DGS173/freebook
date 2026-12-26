@@ -1,8 +1,8 @@
 /* Afreasy : service worker.
    À CHAQUE nouvelle version de l'application, changez le numéro ci-dessous (v1.6 -> v1.7...) :
    les clients voient alors « Mise à jour disponible ». */
-const VERSION = "tg-v2.39";
-const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "logo-mark.svg", "logo-full.svg", "logo-full-light.svg", "gv2.js", "xmas.js"];
+const VERSION = "tg-v2.40";
+const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "logo-mark.svg", "logo-full.svg", "logo-bar.svg", "logo-bar-light.svg", "gv2.js", "xmas.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: "reload" })).catch(() => {})))).then(() => self.skipWaiting()));
@@ -17,7 +17,7 @@ self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== "GET") return;
   if (u.origin === location.origin) {
-    if (r.mode === "navigate" && /\/telecharger\.html$/.test(u.pathname)) return; // la page de téléchargement se charge toujours depuis le réseau
+    if (r.mode === "navigate" && /\/(telecharger|copier)\.html$/.test(u.pathname)) return; // la page de téléchargement se charge toujours depuis le réseau
     if (/\.(mp4|webm)$/.test(u.pathname)) return; // les vidéos ne passent pas par la mémoire
     if (/\/admin[^/]*\.(html|js)$/.test(u.pathname)) return; // l'espace admin (page et scripts) n'est jamais mis en mémoire
     e.respondWith(swr(r, r.mode === "navigate" ? "index.html" : null));
