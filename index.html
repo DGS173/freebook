@@ -92,10 +92,10 @@ label.l{display:block;margin-top:8px;font-size:.9rem;color:var(--mut)}
 
 .ad{border-radius:16px}.who span{background:var(--card)}
 .hero{text-align:center;padding:6px 0 4px}.hero p{margin:.2em 0}
-.logo{width:68px;height:68px;border-radius:20px;background:url(logo-mark.svg) center/cover no-repeat;color:transparent;font-size:0;overflow:hidden;margin:0 auto 8px;box-shadow:var(--shadow)}.logo-main{display:block;width:min(300px,82vw);height:auto;margin:6px auto 8px}.pst{display:block;margin:-2px 0 6px auto;background:none;border:0;color:var(--pri);font:inherit;font-weight:600;font-size:.88rem;text-decoration:underline;padding:6px 2px;cursor:pointer}.nlogo{width:40px;height:40px;border-radius:12px;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c,#e0a526)}.nlogo.ok{--c:#1f9d55}.nlogo.bad{--c:#d33}.nlogo.rem{--c:#ff7a00}
+.logo{width:68px;height:68px;border-radius:20px;background:url(logo-mark.png) center/cover no-repeat;color:transparent;font-size:0;overflow:hidden;margin:0 auto 8px;box-shadow:var(--shadow)}.logo-main{display:block;width:min(320px,86vw);height:auto;margin:6px auto 8px}.pst{display:block;margin:-2px 0 6px auto;background:none;border:0;color:var(--pri);font:inherit;font-weight:600;font-size:.88rem;text-decoration:underline;padding:6px 2px;cursor:pointer}.nlogo{width:40px;height:40px;border-radius:12px;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c,#e0a526)}.nlogo.ok{--c:#1f9d55}.nlogo.bad{--c:#d33}.nlogo.rem{--c:#ff7a00}
 /* barre du haut */
 .bar2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.brand{line-height:0}.brand img{height:36px;width:auto;display:block}
+.brand{line-height:0}.brand img{height:40px;width:auto;display:block}
 .av{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:#0a4f4a;color:#fff;font:700 1rem 'Bricolage Grotesque',sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
 .av.lg{width:72px;height:72px;font-size:1.6rem;margin:0 auto 8px;cursor:default}
 .bell{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
@@ -439,7 +439,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.40 · 26/12/2026';
+const APP_VERSION='2.41 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -594,7 +594,7 @@ async function adsLoad(){try{const j=await api('mkHome',{},true),L=(j.news||[]).
   const img=x=>/^https?:/.test(x)?x:API+'img/'+x;
   $('#adsl').innerHTML=L.map(p=>`<a class="ad" href="market.html?p=${p.id}"><div class="im" style="background-image:url('${esc(img((p.photos||[])[0]||''))}')"></div><div class="t">${esc(p.title)}<b>${F(p.price)}${p.old>p.price?`<span class="o">${F(p.old)}</span>`:''}</b></div></a>`).join('');$('#ads').style.display='block'}catch(e){}}
 function authH(){return `<div class="bar2" style="justify-content:flex-end">${instBtn()}</div>
-<div class="hero"><img class="logo-main" src="logo-full.svg" alt="Afreasy · Achetez. Vendez. En toute simplicité." width="300" height="130"><h1 class="sr" style="position:absolute;left:-9999px">Afreasy</h1><p class="mut">Achetez, vendez et acceptez les ventes à crédit sur votre boutique en ligne en quelques minutes.</p></div>
+<div class="hero"><img class="logo-main" src="logo-full.png" alt="Afreasy · Achetez. Vendez. En toute simplicité." width="320" height="121"><h1 class="sr" style="position:absolute;left:-9999px">Afreasy</h1><p class="mut">Achetez, vendez et acceptez les ventes à crédit sur votre boutique en ligne en quelques minutes.</p></div>
 ${festH()}
 <div class="wel"><button class="b" onclick="go('login')">Se connecter</button><button class="g" onclick="S.step=1;go('register')">Créer un compte</button></div>
 ${nouveauH()}
@@ -833,7 +833,7 @@ const unread=()=>S.me.events.filter(e=>e.t>seen()).length;
 function mainH(){const m=S.me,u=m.user,n=nBadge();
 const T={wallet:walletH,cards:cardsH,wds:wdsH,hist:histH,ref:refH};
 const items=[['wallet','Portefeuille','wallet'],['cards','Cartes','cards'],['wds','Retraits','wd'],['hist','Historique','hist'],['ref','Parrainage','gift']];
-return `<div class="bar2"><button class="av" onclick="go('profile')" aria-label="Mon profil">${esc(ini(u.name))}</button><div class="brand"><img src="logo-bar.svg" alt="Afreasy" width="96" height="36"></div>
+return `<div class="bar2"><button class="av" onclick="go('profile')" aria-label="Mon profil">${esc(ini(u.name))}</button><div class="brand"><img src="logo-full.png" alt="Afreasy" width="105" height="40"></div>
 <button class="bell" onclick="openNotif()" aria-label="Notifications">${IC.bell}${n?`<i>${n>9?'9+':n}</i>`:''}</button></div>
 ${S.off?'<div class="offl">Hors ligne : dernières données enregistrées. Reconnectez-vous à Internet pour signer ou retirer.</div>':''}${T[S.tab]()}
 <nav class="nav"><div>${items.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="tab('${t[0]}')">${IC[t[2]]}<span>${t[1]}</span></button>`).join('')}</div></nav>`}
@@ -901,7 +901,7 @@ function openNotif(){S.unr=new Set((S.me.notes||[]).filter(n=>!n.seen).map(n=>n.
   localStorage.setItem('tgseen',new Date().toISOString());localStorage.setItem('tgfs',greets().map(g=>g.id).join(','));go('notif')}
 function notifH(){const td=todo();
 const nts=(S.me.notes||[]);
-return `${head('Notifications',"tab('wallet')")}${nts.length?'<h2>Messages</h2>'+nts.map(n=>`<div class="box ev${S.unr&&S.unr.has(n.id)?' unr':''}"${n.url?` role="button" tabindex="0" style="cursor:pointer" data-u="${esc(n.url)}" onclick="location.href=this.dataset.u"`:''}><img class="nlogo ${n.kind==='pay'||n.kind==='wd'||n.kind==='id'?'ok':(n.kind==='rem'?'rem':'')}" src="logo-mark.svg" alt="" width="40" height="40"><div><b>${esc(n.title)}</b><div>${esc(n.body)}</div>${n.url?'<div style="color:var(--pri);font-weight:600">Ouvrir la conversation ›</div>':''}<div class="mut">${dtm(n.t)}</div></div></div>`).join(''):''}${rems().length?'<h2>Rappels</h2>'+remList(rems()):'<p class="mut">Aucun rappel : vous êtes à jour.</p>'}<h2>Activité</h2>
+return `${head('Notifications',"tab('wallet')")}${nts.length?'<h2>Messages</h2>'+nts.map(n=>`<div class="box ev${S.unr&&S.unr.has(n.id)?' unr':''}"${n.url?` role="button" tabindex="0" style="cursor:pointer" data-u="${esc(n.url)}" onclick="location.href=this.dataset.u"`:''}><img class="nlogo ${n.kind==='pay'||n.kind==='wd'||n.kind==='id'?'ok':(n.kind==='rem'?'rem':'')}" src="logo-mark.png" alt="" width="40" height="40"><div><b>${esc(n.title)}</b><div>${esc(n.body)}</div>${n.url?'<div style="color:var(--pri);font-weight:600">Ouvrir la conversation ›</div>':''}<div class="mut">${dtm(n.t)}</div></div></div>`).join(''):''}${rems().length?'<h2>Rappels</h2>'+remList(rems()):'<p class="mut">Aucun rappel : vous êtes à jour.</p>'}<h2>Activité</h2>
 ${evList(S.me.events.slice(0,30))}`}
 
 /* ---- Installation de l'application sur le téléphone ---- */
@@ -1200,7 +1200,7 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.40"></script>
-<script src="gv2.js?v=2.40"></script>
+<script src="xmas.js?v=2.41"></script>
+<script src="gv2.js?v=2.41"></script>
 </body>
 </html>
