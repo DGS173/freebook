@@ -92,10 +92,10 @@ label.l{display:block;margin-top:8px;font-size:.9rem;color:var(--mut)}
 
 .ad{border-radius:16px}.who span{background:var(--card)}
 .hero{text-align:center;padding:6px 0 4px}.hero p{margin:.2em 0}
-.logo{width:68px;height:68px;border-radius:20px;background:url(logo-icon.png) center/cover no-repeat;color:transparent;font-size:0;overflow:hidden;margin:0 auto 8px;box-shadow:var(--shadow)}.logo-main{display:block;width:min(260px,72vw);height:auto;margin:6px auto 8px}.nlogo{width:40px;height:40px;border-radius:12px;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c,#e0a526)}.nlogo.ok{--c:#1f9d55}.nlogo.bad{--c:#d33}.nlogo.rem{--c:#ff7a00}
+.logo{width:68px;height:68px;border-radius:20px;background:url(logo-mark.svg) center/cover no-repeat;color:transparent;font-size:0;overflow:hidden;margin:0 auto 8px;box-shadow:var(--shadow)}.logo-main{display:block;width:min(250px,70vw);height:auto;margin:6px auto 8px}.pst{display:block;margin:-2px 0 6px auto;background:none;border:0;color:var(--pri);font:inherit;font-weight:600;font-size:.88rem;text-decoration:underline;padding:6px 2px;cursor:pointer}.nlogo{width:40px;height:40px;border-radius:12px;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c,#e0a526)}.nlogo.ok{--c:#1f9d55}.nlogo.bad{--c:#d33}.nlogo.rem{--c:#ff7a00}
 /* barre du haut */
 .bar2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.brand{font-weight:800;letter-spacing:.04em;font-size:.85rem;color:var(--mut)}
+.brand{line-height:0}.brand img{height:27px;width:auto;display:block}
 .av{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:#0a4f4a;color:#fff;font:700 1rem 'Bricolage Grotesque',sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
 .av.lg{width:72px;height:72px;font-size:1.6rem;margin:0 auto 8px;cursor:default}
 .bell{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
@@ -328,6 +328,8 @@ lock:ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 
 
 /* ---- Messages dans l'application (plus de fenêtres du navigateur) ---- */
 const LIVE=new Set();
+function pasteCode(id){const el=document.getElementById(id);if(!el)return;(navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(t=>{const m=String(t||'').match(/\d{6}/);if(m){el.value=m[0];el.dispatchEvent(new Event('input',{bubbles:true}));toast('Code collé.','ok')}else toast('Aucun code à 6 chiffres copié. Copiez-le depuis l’e-mail puis réessayez.')}).catch(()=>toast('Collage non autorisé : appuyez longuement dans la case pour coller le code.'))}
+const PB=id=>`<button type="button" class="pst" onclick="pasteCode('${id}')">Coller le code copié</button>`;
 function toast(t,k){if(LIVE.has(t))return;LIVE.add(t);const e=document.createElement('div');e.className='toast '+(k||'');e.textContent=t;$('#tw').appendChild(e);setTimeout(()=>{e.remove();LIVE.delete(t)},4600)}
 function dlg(title,text,yes,no){return new Promise(r=>{const m=$('#md');
   m.innerHTML=`<div class="ov"><div class="mdl" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row">${no?`<button class="g" id="dn">${esc(no)}</button>`:''}<button class="b" id="dy">${esc(yes||'OK')}</button></div></div></div>`;
@@ -437,7 +439,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.38 · 26/12/2026';
+const APP_VERSION='2.39 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -592,7 +594,7 @@ async function adsLoad(){try{const j=await api('mkHome',{},true),L=(j.news||[]).
   const img=x=>/^https?:/.test(x)?x:API+'img/'+x;
   $('#adsl').innerHTML=L.map(p=>`<a class="ad" href="market.html?p=${p.id}"><div class="im" style="background-image:url('${esc(img((p.photos||[])[0]||''))}')"></div><div class="t">${esc(p.title)}<b>${F(p.price)}${p.old>p.price?`<span class="o">${F(p.old)}</span>`:''}</b></div></a>`).join('');$('#ads').style.display='block'}catch(e){}}
 function authH(){return `<div class="bar2" style="justify-content:flex-end">${instBtn()}</div>
-<div class="hero"><img class="logo-main" src="logo-principal.png" alt="Afreasy · Achetez. Vendez. En toute simplicité." width="260" height="85"><h1 class="sr" style="position:absolute;left:-9999px">Afreasy</h1><p class="mut">Achetez, vendez et acceptez les ventes à crédit sur votre boutique en ligne en quelques minutes.</p></div>
+<div class="hero"><img class="logo-main" src="logo-full.svg" alt="Afreasy" width="260" height="68"><h1 class="sr" style="position:absolute;left:-9999px">Afreasy</h1><p class="mut">Achetez, vendez et acceptez les ventes à crédit sur votre boutique en ligne en quelques minutes.</p></div>
 ${festH()}
 <div class="wel"><button class="b" onclick="go('login')">Se connecter</button><button class="g" onclick="S.step=1;go('register')">Créer un compte</button></div>
 ${nouveauH()}
@@ -658,7 +660,7 @@ ${fld('fe','E-mail du compte','Ex. : jean@gmail.com','email','autocomplete="emai
 async function forgotSend(){const e=(val('fe')||'').trim();await api('forgotStart',{email:e});S.fe=e;go('forgot2');toast('Si cette adresse correspond à un compte, un code vient d’être envoyé.','ok')}
 function forgot2H(){return `${head('Nouveau mot de passe',"go('forgot')")}<div class="box">
 <p class="mut" style="margin-top:0">Saisissez le code reçu à <b>${esc(S.fe)}</b> (valable 10 minutes), puis votre nouveau mot de passe.</p>
-${fld('fc','Code reçu par e-mail','Ex. : 123456','text','inputmode="numeric" maxlength="6" autocomplete="one-time-code"')}
+${fld('fc','Code reçu par e-mail','Ex. : 123456','text','inputmode="numeric" maxlength="6" autocomplete="one-time-code"')}${PB('fc')}
 <label class="l" for="fw">Nouveau mot de passe</label><input id="fw" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password" oninput="pwLive(this.value)">${pwList()}
 ${fld('fw2','Confirmer le mot de passe','Répétez le mot de passe','password','autocomplete="new-password"')}
 <button class="b" onclick="B(this,forgotDone)">Changer mon mot de passe</button>
@@ -669,7 +671,7 @@ async function forgotDone(){const p=val('fw')||'';if(!pwChecks(p).every(Boolean)
 
 function verifyH(){return `${head('Vérifiez votre e-mail',"S.step=2;go('register')")}<div class="box">
 <p>Un code à 6 chiffres a été envoyé à <b>${esc(S.sentTo||S.form.email)}</b>. Saisissez-le pour confirmer votre compte (valable 10 minutes).</p>
-<input id="cd" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="one-time-code">
+<input id="cd" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="one-time-code">${PB('cd')}
 <button class="b" onclick="B(this,verify)">Confirmer mon compte</button>
 <button class="g" onclick="B(this,resend)">Renvoyer le code</button></div>`}
 
@@ -831,7 +833,7 @@ const unread=()=>S.me.events.filter(e=>e.t>seen()).length;
 function mainH(){const m=S.me,u=m.user,n=nBadge();
 const T={wallet:walletH,cards:cardsH,wds:wdsH,hist:histH,ref:refH};
 const items=[['wallet','Portefeuille','wallet'],['cards','Cartes','cards'],['wds','Retraits','wd'],['hist','Historique','hist'],['ref','Parrainage','gift']];
-return `<div class="bar2"><button class="av" onclick="go('profile')" aria-label="Mon profil">${esc(ini(u.name))}</button><div class="brand">Afreasy</div>
+return `<div class="bar2"><button class="av" onclick="go('profile')" aria-label="Mon profil">${esc(ini(u.name))}</button><div class="brand"><img src="logo-full.svg" alt="Afreasy" width="104" height="27"></div>
 <button class="bell" onclick="openNotif()" aria-label="Notifications">${IC.bell}${n?`<i>${n>9?'9+':n}</i>`:''}</button></div>
 ${S.off?'<div class="offl">Hors ligne : dernières données enregistrées. Reconnectez-vous à Internet pour signer ou retirer.</div>':''}${T[S.tab]()}
 <nav class="nav"><div>${items.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="tab('${t[0]}')">${IC[t[2]]}<span>${t[1]}</span></button>`).join('')}</div></nav>`}
@@ -899,7 +901,7 @@ function openNotif(){S.unr=new Set((S.me.notes||[]).filter(n=>!n.seen).map(n=>n.
   localStorage.setItem('tgseen',new Date().toISOString());localStorage.setItem('tgfs',greets().map(g=>g.id).join(','));go('notif')}
 function notifH(){const td=todo();
 const nts=(S.me.notes||[]);
-return `${head('Notifications',"tab('wallet')")}${nts.length?'<h2>Messages</h2>'+nts.map(n=>`<div class="box ev${S.unr&&S.unr.has(n.id)?' unr':''}"${n.url?` role="button" tabindex="0" style="cursor:pointer" data-u="${esc(n.url)}" onclick="location.href=this.dataset.u"`:''}><img class="nlogo ${n.kind==='pay'||n.kind==='wd'||n.kind==='id'?'ok':(n.kind==='rem'?'rem':'')}" src="logo-icon.png" alt="" width="40" height="40"><div><b>${esc(n.title)}</b><div>${esc(n.body)}</div>${n.url?'<div style="color:var(--pri);font-weight:600">Ouvrir la conversation ›</div>':''}<div class="mut">${dtm(n.t)}</div></div></div>`).join(''):''}${rems().length?'<h2>Rappels</h2>'+remList(rems()):'<p class="mut">Aucun rappel : vous êtes à jour.</p>'}<h2>Activité</h2>
+return `${head('Notifications',"tab('wallet')")}${nts.length?'<h2>Messages</h2>'+nts.map(n=>`<div class="box ev${S.unr&&S.unr.has(n.id)?' unr':''}"${n.url?` role="button" tabindex="0" style="cursor:pointer" data-u="${esc(n.url)}" onclick="location.href=this.dataset.u"`:''}><img class="nlogo ${n.kind==='pay'||n.kind==='wd'||n.kind==='id'?'ok':(n.kind==='rem'?'rem':'')}" src="logo-mark.svg" alt="" width="40" height="40"><div><b>${esc(n.title)}</b><div>${esc(n.body)}</div>${n.url?'<div style="color:var(--pri);font-weight:600">Ouvrir la conversation ›</div>':''}<div class="mut">${dtm(n.t)}</div></div></div>`).join(''):''}${rems().length?'<h2>Rappels</h2>'+remList(rems()):'<p class="mut">Aucun rappel : vous êtes à jour.</p>'}<h2>Activité</h2>
 ${evList(S.me.events.slice(0,30))}`}
 
 /* ---- Installation de l'application sur le téléphone ---- */
@@ -1020,7 +1022,7 @@ async function setStart(k){const co=val('co');
   const j=await api('settingsStart',k==='phone'?{phone:dial(co)+digits(val('sp')),country:co}:{email:val('se')});
   S.sentTo=j.sentTo;S.setLeft=j.left;S.back=k==='phone'?'ephone':'eemail';go('setv')}
 function setvH(){return `${head('Code de sécurité',`go('${S.back||'profile'}')`)}<div class="box"><p>Saisissez le code à 6 chiffres envoyé à <b>${esc(S.sentTo)}</b>.</p>
-<input id="sc" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="one-time-code">
+<input id="sc" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="one-time-code">${PB('sc')}
 ${S.setLeft!=null&&S.setLeft<=2?`<p class="mut">${S.setLeft>0?'Il vous reste '+S.setLeft+' demande'+(S.setLeft>1?'s':'')+' de code. Ensuite, l’envoi est bloqué pendant 24 h.':'C’était votre dernière demande de code. Si ce code ne passe pas, l’envoi sera bloqué pendant 24 h.'}</p>`:''}
 <button class="b" onclick="B(this,setOk)">Confirmer la modification</button></div>`}
 async function setOk(){await api('settingsConfirm',{code:val('sc')});await load();go('profile');toast('Informations modifiées.','ok')}
@@ -1106,7 +1108,7 @@ ${c.early?`<p><b>Retrait d’urgence</b> : la carte sera clôturée avec ${c.pai
 ${S.wnet==='Autre'?`<input id="wk" value="${esc(f.networkOther||'')}" placeholder="Nom du réseau">`:''}
 ${u.hasPin?`<input id="wp" type="password" inputmode="numeric" maxlength="4" value="${esc(f.pin||'')}" placeholder="Votre code PIN (4 chiffres)" autocomplete="off">`:''}
 ${u.totpOn?`<input id="wg" inputmode="numeric" maxlength="6" value="${esc(f.otp||'')}" placeholder="Code Google Authenticator" autocomplete="off">`:''}
-${S.wdSent?`<p>Un code de confirmation a été envoyé à <b>${esc(S.sentTo)}</b>.</p><input id="wcode" inputmode="numeric" maxlength="6" placeholder="Code reçu par e-mail" autocomplete="one-time-code">
+${S.wdSent?`<p>Un code de confirmation a été envoyé à <b>${esc(S.sentTo)}</b>.</p><input id="wcode" inputmode="numeric" maxlength="6" placeholder="Code reçu par e-mail" autocomplete="one-time-code">${PB('wcode')}
 <button class="b" onclick="B(this,wd)">Confirmer le retrait</button><button class="g" onclick="B(this,wdSend)">Renvoyer le code</button>`:
 `<p class="mut">Pour confirmer, un code sera envoyé à votre e-mail. Votre demande est ensuite transmise à l’administration, qui vérifie les informations avant d’envoyer l’argent.</p><button class="b" onclick="B(this,wdSend)">Recevoir le code par e-mail</button>`}</div>`}
 const NETA={'MTN MoMo':['MTN MoMo','net-momo.png'],'Moov Money':['Moov Money','net-moov.png'],'Celtiis Cash':['Celtiis Cash','net-celtiis.png'],'T-Money':['T-Money',''],'Orange Money':['Orange Money',''],'Wave':['Wave',''],'Autre':['Autre','']};
@@ -1198,7 +1200,7 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.38"></script>
-<script src="gv2.js?v=2.38"></script>
+<script src="xmas.js?v=2.39"></script>
+<script src="gv2.js?v=2.39"></script>
 </body>
 </html>
