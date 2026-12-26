@@ -477,7 +477,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.50 · 26/12/2026';
+const APP_VERSION='2.51 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -502,6 +502,7 @@ const NOTE_Q=new URLSearchParams(location.search).get('n');
 function afterLoad(){const m=S.me;if(!m)return;
   if(!S.pushDone&&canNotify()&&Notification.permission==='granted'){S.pushDone=1;ensurePush()}
   if(NOTE_Q&&!S.noteOpened&&S.v==='main'&&!S.locked){S.noteOpened=1;history.replaceState(null,'',location.pathname);setTimeout(openNotif,300)}
+  if(GQ&&!S.gOpened&&S.v==='main'&&!S.locked&&!S.off){S.gOpened=1;history.replaceState(null,'',location.pathname);setTimeout(()=>window.openGroup&&openGroup(Number(GQ)),300);return}
   const sg=rems().map(r=>r.t+r.d).join('|');if(sg&&sg!==S.lastRem&&S.v==='main'&&!S.locked&&S.lastRem!==undefined)sound('notif');S.lastRem=sg;
   if(!m.user.hasPin&&S.v!=='pinset'&&!S.locked&&!S.off){S.ps={step:1,a:'',anim:''};S.v='pinset';render();return}
   if(m.user.hasPin&&!m.user.birth&&S.v!=='birthset'&&!S.locked&&!S.off){S.v='birthset';render();return}
@@ -890,6 +891,7 @@ function walletH(){const m=S.me,ready=shown().filter(c=>c.canWithdraw&&!c.early)
 return `<h1>Bienvenue, ${esc(m.user.name)}</h1><div class="mut" style="margin:-6px 0 4px">Mon portefeuille</div>${greetBox()}<div class="bal"><div class="balh"><span>Mon solde</span><button class="eyeb" onclick="togBal()" aria-label="${HID()?'Afficher le solde':'Cacher le solde'}">${HID()?IC.eyeoff:IC.eye}</button></div><b>${mon(solde(m))}</b><div class="balrow"><div><i>Bonus</i>${mon(m.user.bonus)}</div><div><i>Prêt au retrait</i>${mon(net)}</div></div></div>
 <div class="hb"><button class="g" onclick="tab('wds')">Retrait</button><div class="sp"><button class="b" onclick="go('new')">Nouvelle carte</button><button class="b alt" onclick="tab('cards')">Signer mes cartes</button></div></div>
 ${mkBanner()}
+${window.grBox?grBox():''}
 ${bonusBox()}${td.length?'<h2>À signer aujourd’hui</h2>'+td.map(c=>`<div class="box tap flex" onclick="go('card',{cid:${c.id}})"><div><b>${esc(cname(c))}</b><div class="mut">Case ${c.todayCase} · ${F(c.daily)}</div></div><span class="chip">Signer</span></div>`).join(''):''}
 ${remBox()}<h2>Activité récente</h2>${evList(m.events.slice(0,4))}`}
 
@@ -1253,14 +1255,15 @@ document.addEventListener('visibilitychange',()=>{
     else if(S.token&&S.me&&S.v==='main'&&!S.locked&&autoHide())render(true)}});
 const bootH=()=>`<div class="lock"><div class="logo">A</div>${S.err?'<p class="mut">Connexion impossible pour le moment.</p><button class="b" onclick="S.err=false;render();load()">Réessayer</button>':'<div class="sp2"></div><p class="mut">Chargement…</p>'}</div>`;
 
-function render(keep){const V={birthset:birthsetH,auth:authH,login:loginH,register:registerH,forgot:forgotH,forgot2:forgot2H,verify:verifyH,main:mainH,profile:profH,notif:notifH,new:newH,mcredit:mcreditH,card:cardH,pay:payH,wd:wdH,sec:secH,pin:pinH,pinset:pinsetH,pwd:pwdH,totp:totpH,ephone:ephoneH,eemail:eemailH,setv:setvH};
+function render(keep){const V={birthset:birthsetH,auth:authH,login:loginH,register:registerH,forgot:forgotH,forgot2:forgot2H,verify:verifyH,main:mainH,profile:profH,notif:notifH,new:newH,mcredit:mcreditH,card:cardH,pay:payH,wd:wdH,sec:secH,pin:pinH,pinset:pinsetH,pwd:pwdH,totp:totpH,ephone:ephoneH,eemail:eemailH,setv:setvH,groups:()=>groupsH(),gnew:()=>gnewH(),group:()=>groupH(),gpay:()=>gpayH(),gwd:()=>gwdH()};
   const y=window.scrollY,pub=['auth','login','register','forgot','forgot2','verify','pinset','birthset'].includes(S.v);
   $('#app').innerHTML=(S.token&&S.locked)?lockH():(S.token&&!S.me&&!pub)?bootH():V[S.v]();addEyes();window.scrollTo(0,keep?y:0);if(S.v==='auth'&&!S.token)adsLoad()}
-const PAID=new URLSearchParams(location.search).get('paid');
+const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchParams(location.search).get('gpaid'),GQ=new URLSearchParams(location.search).get('g');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
-  if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
+  if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.50"></script>
-<script src="gv2.js?v=2.50"></script>
+<script src="xmas.js?v=2.51"></script>
+<script src="gv2.js?v=2.51"></script>
+<script src="grp.js?v=2.51"></script>
 </body>
 </html>
