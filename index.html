@@ -20,7 +20,7 @@
 <meta property="og:title" content="Afreasy · Vendez à crédit et ouvrez votre boutique en ligne en Afrique"><meta property="og:description" content="Afreasy : ouvrez votre boutique gratuite, acceptez les ventes à crédit et suivez les paiements de vos clients jour après jour. Argent protégé jusqu’à la livraison, paiement par Mobile Money MTN, Moov et Celtiis."><meta property="og:url" content="https://afreasy.com/">
 <meta property="og:image" content="https://afreasy.com/og-afreasy.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Afreasy : achetez à crédit, vendez en ligne, cotisez en toute sécurité">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Afreasy · Vendez à crédit et ouvrez votre boutique en ligne en Afrique"><meta name="twitter:description" content="Afreasy : ouvrez votre boutique gratuite, acceptez les ventes à crédit et suivez les paiements de vos clients jour après jour. Argent protégé jusqu’à la livraison, paiement par Mobile Money MTN, Moov et Celtiis."><meta name="twitter:image" content="https://afreasy.com/og-afreasy.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://afreasy.com/#org", "name": "Deogratias Solution Décor", "brand": {"@type": "Brand", "name": "Afreasy"}, "url": "https://afreasy.com/", "logo": "https://afreasy.com/icon-512.png", "address": {"@type": "PostalAddress", "addressLocality": "Abomey-Calavi", "addressCountry": "BJ"}, "areaServed": "BJ", "founder": {"@id": "https://afreasy.com/#fondateur"}}, {"@type": "WebSite", "@id": "https://afreasy.com/#site", "url": "https://afreasy.com/", "name": "Afreasy", "inLanguage": "fr", "publisher": {"@id": "https://afreasy.com/#org"}, "author": {"@id": "https://afreasy.com/#fondateur"}}, {"@type": "WebApplication", "name": "Afreasy", "url": "https://afreasy.com/", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS, Web", "inLanguage": "fr", "description": "Ventes à crédit, achats à crédit, cotisations et boutiques en ligne avec paiement Mobile Money.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "XOF"}, "publisher": {"@id": "https://afreasy.com/#org"}, "creator": {"@id": "https://afreasy.com/#fondateur"}, "author": {"@id": "https://afreasy.com/#fondateur"}}, {"@type": "Person", "@id": "https://afreasy.com/#fondateur", "name": "KPOMALEGNI Déo-Gratias", "alternateName": "KPOMALEGNI DEOGRATIAS", "jobTitle": "Directeur Général", "worksFor": {"@id": "https://afreasy.com/#org"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://afreasy.com/#org", "name": "Deogratias Solution Décor", "brand": {"@type": "Brand", "name": "Afreasy"}, "url": "https://afreasy.com/", "logo": "https://afreasy.com/icon-512.png", "areaServed": "BJ", "founder": {"@id": "https://afreasy.com/#fondateur"}, "email": "contact@afreasy.com", "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "email": "contact@afreasy.com", "availableLanguage": "fr"}}, {"@type": "WebSite", "@id": "https://afreasy.com/#site", "url": "https://afreasy.com/", "name": "Afreasy", "inLanguage": "fr", "publisher": {"@id": "https://afreasy.com/#org"}, "author": {"@id": "https://afreasy.com/#fondateur"}}, {"@type": "WebApplication", "name": "Afreasy", "url": "https://afreasy.com/", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS, Web", "inLanguage": "fr", "description": "Ventes à crédit, achats à crédit, cotisations et boutiques en ligne avec paiement Mobile Money.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "XOF"}, "publisher": {"@id": "https://afreasy.com/#org"}, "creator": {"@id": "https://afreasy.com/#fondateur"}, "author": {"@id": "https://afreasy.com/#fondateur"}}, {"@type": "Person", "@id": "https://afreasy.com/#fondateur", "name": "KPOMALEGNI Déo-Gratias", "alternateName": "KPOMALEGNI DEOGRATIAS", "jobTitle": "Directeur Général", "worksFor": {"@id": "https://afreasy.com/#org"}}]}</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -473,7 +473,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.45 · 26/12/2026';
+const APP_VERSION='2.46 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -676,7 +676,7 @@ const faq=[
 ['Mon paiement n’est pas confirmé, que faire ?','Revenez sur votre carte : touchez la case jaune pour reprendre ou annuler le paiement. En cas de doute, écrivez à l’assistance sur WhatsApp.'],
 ['Comment installer l’application ?','Ouvrez ce site dans Chrome et touchez le bouton « Installer » en haut de la page. Elle apparaît ensuite sur votre écran d’accueil.']];
 function aboutH(){
-  const demo={id:1,paid:[1,2,3,4,5,6],pending:[],todayCase:7,avance:0,reste:12500,days:31};
+  const demo={demo:1,id:1,paid:[1,2,3,4,5,6],pending:[],todayCase:7,avance:0,reste:12500,days:31};
   const st=(n,t,d)=>`<div class="flex st"><span class="chip">${n}</span><div style="flex:1"><b>${t}</b><div class="mut">${d}</div></div></div>`;
   return `<div id="about" class="sec">
 <h2>Comment ça marche</h2><div class="box">
@@ -695,8 +695,8 @@ ${st(4,'Retirez votre argent','Quand les 31 cases d’une carte sont signées, d
 <h2>Questions fréquentes</h2>${faq.map(q=>`<details class="box faq"><summary>${q[0]}</summary><p class="mut">${q[1]}</p></details>`).join('')}
 <div class="box" style="text-align:center"><b>Besoin d’aide ?</b><div class="mut">Notre assistance répond sur WhatsApp.</div>
 <a class="b" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai une question sur Afreasy.')}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div>
-<div class="box" style="text-align:center"><b>Qui est derrière Afreasy ?</b><div class="mut">Afreasy est une application créée par <b>KPOMALEGNI Déo-Gratias</b>, Directeur Général de Deogratias Solution Décor, à Abomey-Calavi (Bénin).</div></div>
-<p class="mut" style="text-align:center;font-size:.8rem">Afreasy · Créé par KPOMALEGNI Déo-Gratias, Directeur Général · Deogratias Solution Décor · Siège : Calavi · N° IFU 0202333944884 · Tél. ${TEL}<br>Bonne et heureuse année 2027 à tous nos membres.</p></div>`}
+<div class="box" style="text-align:center"><b>Qui est derrière Afreasy ?</b><div class="mut">Afreasy est une application créée par <b>KPOMALEGNI Déo-Gratias</b>, Directeur Général de Deogratias Solution Décor (Bénin).</div></div>
+<p class="mut" style="text-align:center;font-size:.8rem">Afreasy · Créé par KPOMALEGNI Déo-Gratias, Directeur Général · Deogratias Solution Décor<br>Contact : <a href="mailto:contact@afreasy.com">contact@afreasy.com</a><br>Bonne et heureuse année 2027 à tous nos membres.</p></div>`}
 
 function forgotH(){return `${head('Mot de passe oublié',"go('login')")}<div class="box">
 <p class="mut" style="margin-top:0">Entrez l’e-mail de votre compte : nous vous envoyons un code pour choisir un nouveau mot de passe.</p>
@@ -733,7 +733,7 @@ function sheet(c,name,open){
   return `<div class="tcw"><div class="tc">
 <div class="tc-h"><b>Afreasy</b><small>CARTE DE COTISATION · N° ${String(c.id).padStart(4,'0')}</small></div><div class="tc-gold"></div>
 <div class="tc-no" onclick="cp('${cardNo(c)}')" title="Copier le numéro"><i></i><span>${cardNo(c)}</span></div>
-<div class="tc-i">Siège : Calavi<br>N° IFU : 0202333944884<br>Tél. ${TEL}</div>
+<div class="tc-i">${c.demo?'Contact : contact@afreasy.com':'Siège : Calavi<br>N° IFU : 0202333944884<br>Tél. '+TEL}</div>
 <div class="tc-div"><i></i><b></b><i></i></div>
 <div class="tc-f"><span>Nom &amp; Prénoms :</span><em>${esc(name)}</em></div>
 <div class="tc-f"><span>Versements :</span><em>${nb||''}</em></div>
@@ -1246,7 +1246,7 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.45"></script>
-<script src="gv2.js?v=2.45"></script>
+<script src="xmas.js?v=2.46"></script>
+<script src="gv2.js?v=2.46"></script>
 </body>
 </html>
