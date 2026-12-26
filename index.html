@@ -265,10 +265,37 @@ body.priv .bal,body.priv .bal b{filter:blur(16px)}
 .mkn{border-left:4px solid var(--gold);background:var(--card);border-radius:12px;padding:12px 14px;margin:10px 0;line-height:1.45;box-shadow:var(--shadow)}.mkn .g.sm{margin:8px 8px 0 0}
 .box textarea,.mdl textarea{display:block;width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:inherit;margin:4px 0 10px}
 .crd img{width:100%;border-radius:14px;max-height:220px;object-fit:cover;margin-bottom:8px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chips button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}.chips button.on{border-color:var(--pri);background:var(--pri);color:var(--on)}
+
+/* accueil v2.42 : héros, vitrine vidéo, appel à l'action */
+.hx{position:relative;margin:8px 0 6px;padding:20px 16px 18px;border-radius:30px;background:linear-gradient(165deg,var(--card) 0%,color-mix(in srgb,var(--pri) 9%,var(--card)) 100%);border:1px solid var(--line);box-shadow:0 14px 34px rgba(10,60,50,.12);text-align:center;overflow:hidden;isolation:isolate}
+.hx:before{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(240,130,30,.24),transparent 70%);z-index:-1}
+.hx:after{content:"";position:absolute;left:-80px;bottom:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--pri) 26%,transparent),transparent 70%);z-index:-1}
+.hx .logo-main{width:min(280px,76vw);margin:2px auto 10px}
+.hx-t{font-size:1.85rem;line-height:1.12;margin:.15em 0 .3em;letter-spacing:-.03em;font-weight:800}
+.hx-t em{font-style:normal;background:linear-gradient(90deg,#e8650a,#f2a21f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hx-p{color:var(--mut);margin:0 auto 4px;max-width:36ch;font-size:1rem;line-height:1.45}
+.hx .wel{margin:16px 0 4px}
+.trust{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:12px}
+.trust span{font-size:.72rem;font-weight:600;background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px solid var(--line);padding:6px 9px;border-radius:999px;color:var(--ink);white-space:nowrap}
+.tag2{display:inline-block;background:color-mix(in srgb,var(--pri) 12%,var(--card));color:var(--pri);font-weight:800;font-size:.7rem;letter-spacing:.08em;padding:5px 10px;border-radius:999px}
+.h2x{margin:6px 0 4px;font-size:1.3rem;letter-spacing:-.02em}
+.vsh{margin:22px 0 6px}
+.vsc{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:6px 16px 16px;scroll-padding:0 16px;scrollbar-width:none}
+.vsc::-webkit-scrollbar{display:none}
+.vc{flex:0 0 min(66vw,250px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:8px;box-shadow:0 10px 26px rgba(10,60,50,.12);margin:0}
+.vc video{width:100%;aspect-ratio:9/16;max-height:none;border-radius:17px;margin:0;object-fit:cover;background:#0b2a24;display:block}
+.vc figcaption{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;padding:9px 4px 4px}
+.vc .vn{grid-row:1/3;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#f08a1f,#e8650a);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.vc figcaption b{font-size:.95rem;line-height:1.2}.vc figcaption small{color:var(--mut);font-size:.76rem;line-height:1.3}
+.cta{margin:26px 0 8px;padding:22px 16px;border-radius:28px;background:linear-gradient(150deg,#06403a 0%,#0a5a52 60%,#117a6c 100%);color:#fff;text-align:center;box-shadow:0 14px 34px rgba(6,64,58,.28)}
+.cta h2{margin:0 0 6px;font-size:1.45rem;color:#fff;letter-spacing:-.02em}.cta p{margin:0 auto 14px;max-width:34ch;opacity:.92;line-height:1.45}
+.cta .row2 .b,.cta .row2 .g{margin:0}.cta .b{background:#f0b52f;color:#14261e}.cta .g{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7)}
+.row2 .b,.row2 .g{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+.fgrid .box{border-radius:20px}.fgrid .ic2{width:46px;height:46px;border-radius:14px;display:flex!important;align-items:center;justify-content:center;background:linear-gradient(135deg,color-mix(in srgb,var(--pri) 12%,var(--card)),color-mix(in srgb,var(--gold) 22%,var(--card)));margin-bottom:8px!important}
 </style>
 </head>
 <body>
-<noscript><main style="max-width:560px;margin:0 auto;padding:20px;font-family:system-ui,sans-serif"><h1>Afreasy</h1><p>Épargnez un peu chaque jour avec une carte de 31 cases, achetez à crédit jour après jour et ouvrez votre boutique en ligne gratuitement. Votre argent est protégé jusqu’à la livraison et vos ventes sont versées sur votre compte Mobile Money (MTN, Moov, Celtiis).</p><p><a href="market.html">Découvrir le Afreasy Market</a></p><p>Cette application a besoin de JavaScript pour fonctionner.</p></main></noscript><div id="app"></div><div id="tw" aria-live="polite"></div><div id="md"></div>
+<noscript><main style="max-width:560px;margin:0 auto;padding:20px;font-family:system-ui,sans-serif"><h1>Afreasy</h1><p>Cotisez un peu chaque jour avec une carte de 31 cases, achetez à crédit jour après jour et ouvrez votre boutique en ligne gratuitement. Votre argent est protégé jusqu’à la livraison et vos ventes sont versées sur votre compte Mobile Money (MTN, Moov, Celtiis).</p><p><a href="market.html">Découvrir le Afreasy Market</a></p><p>Cette application a besoin de JavaScript pour fonctionner.</p></main></noscript><div id="app"></div><div id="tw" aria-live="polite"></div><div id="md"></div>
 <script>
 const API='https://soncopaytontine.lapatience195.workers.dev/';
 const WA='2290190637844';
@@ -439,7 +466,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.41 · 26/12/2026';
+const APP_VERSION='2.42 · 26/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -508,7 +535,7 @@ function hijri(d){try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura'
 const FIX={
 '01-01':{th:'ny',e:['🎆','🎇','🥂','✨'],t:'🎆 Bonne année {y} !',b:'Nous sommes déjà dans une nouvelle année : commencez vos projets dès aujourd’hui !',m:'Toute l’équipe Afreasy vous souhaite une année {y} remplie de santé, de paix et de réussite. Nous sommes déjà dans une nouvelle année : c’est le moment de commencer vos projets, une case après l’autre.'},
 '01-10':{co:'Bénin',th:'gen',e:['🎉','✨','🥁'],t:'Bonne fête du Vodoun !',b:'Fête nationale des religions endogènes au Bénin.',m:'En ce 10 janvier, Fête nationale des religions endogènes, Afreasy souhaite une belle journée à toutes les familles du Bénin.'},
-'05-01':{th:'gen',e:['🎉','💪','✨'],t:'Bonne fête du Travail !',b:'Votre épargne est le fruit de votre travail.',m:'Bonne fête du Travail ! Votre épargne est le fruit de votre travail : bravo, et continuez case après case.'},
+'05-01':{th:'gen',e:['🎉','💪','✨'],t:'Bonne fête du Travail !',b:'Vos cotisations sont le fruit de votre travail.',m:'Bonne fête du Travail ! Vos cotisations sont le fruit de votre travail : bravo, et continuez case après case.'},
 '08-01':{co:'Bénin',th:'gen',e:['🇧🇯','🎉','✨'],t:'Bonne fête de l’Indépendance !',b:'Joyeuse fête nationale à tous les Béninois.',m:'Joyeuse fête de l’Indépendance à tous les Béninois ! Ensemble, construisons un avenir solide, un petit pas chaque jour.'},
 '08-15':{th:'gen',e:['🎉','✨','🕊️'],t:'Bonne fête de l’Assomption !',b:'Belle journée à vous et à votre famille.',m:'Bonne fête de l’Assomption à vous et à votre famille. Merci pour votre confiance.'},
 '11-01':{th:'gen',e:['🕯️','✨','🕊️'],t:'Bonne fête de la Toussaint !',b:'Belle journée à vous et à votre famille.',m:'Bonne fête de la Toussaint. Afreasy vous souhaite une journée paisible en famille.'},
@@ -540,7 +567,7 @@ function season(d){const y=d.getFullYear(),mo=d.getMonth()+1,j=d.getDate(),F0=fe
   if(F0)return{t:F0.t,b:F0.b,e:F0.e,fx:true};
   if(mo===12&&j<=24)return{t:'Fêtes de fin d’année',b:'Terminez '+y+' en beauté et commencez '+(y+1)+' du bon pied : ouvrez votre carte dès aujourd’hui.',e:['❄️','✦','🎄','⭐'],fx:j>=15};
   if(mo===12)return{t:'Bonne fin d’année',b:'Merci de votre confiance en '+y+'. Préparez vos projets de '+(y+1)+' : ouvrez votre carte dès aujourd’hui.',e:['✨','🎊','🥂','🎆'],fx:true};
-  if(mo===1)return{t:'Bonne année '+y+' !',b:'Nous sommes déjà dans une nouvelle année : c’est le moment de commencer vos projets. Ouvrez votre carte et épargnez un peu chaque jour.',e:['✨','🎊','🎆','🥂'],fx:j<=5};
+  if(mo===1)return{t:'Bonne année '+y+' !',b:'Nous sommes déjà dans une nouvelle année : c’est le moment de commencer vos projets. Ouvrez votre carte et cotisez un peu chaque jour.',e:['✨','🎊','🎆','🥂'],fx:j<=5};
   return null}
 function afxH(e,n){n=n||16;let h='';for(let i=0;i<n;i++){const r=(i*7919%97)/97,r2=(i*104729%89)/89;h+=`<i style="left:${Math.round(r*96)}%;font-size:${14+Math.round(r2*16)}px;animation-duration:${9+Math.round(r*8)}s;animation-delay:-${Math.round(r2*14)}s;--dx:${Math.round((r2-.5)*80)}px">${e[i%e.length]}</i>`}return `<div class="afx" aria-hidden="true">${h}</div>`}
 const festH=()=>{const s=season(new Date());return s?`${s.fx?afxH(s.e):''}<div class="fest"><span class="spark">✦</span><div><b>${esc(s.t)}</b><div>${esc(s.b)}</div></div><span class="spark s2">✦</span></div>`:''};
@@ -574,31 +601,31 @@ ${stp(3,'Publiez vos produits ou services','Jusqu’à 5 photos par produit, vot
 ${stp(4,'Partagez votre lien','Un lien et un QR code à envoyer sur WhatsApp et Facebook. Les commandes arrivent sur votre WhatsApp.')}
 <div class="who"><span>💇 Coiffeuse</span><span>🍽️ Bar et restaurant</span><span>🎨 Peintre</span><span>🔌 Électroménager</span><span>📱 Neuf ou occasion</span><span>🛠️ Services</span><span>👜 Sacs & bijoux</span><span>🏍️ Motos</span><span>🚗 Voitures</span><span>🔊 Sonorisation</span><span>🍲 Plats & menus</span></div>
 <p class="mut" style="margin:8px 0 0">Les vidéos sont interdites ; les documents PDF sont vérifiés avant livraison. Chaque annonce peut être signalée.</p></div>
-${guideH()}
 <h2>Vendez près de chez vous, plus vite et en confiance</h2><div class="box"><div class="mut">• Indiquez votre ville : vos clients voient d’où vous vendez.<br>• Trois façons de vendre : à crédit avec la tontine, à la livraison ou sur WhatsApp.<br>• Vente à crédit : l’argent du client est gardé jusqu’à la livraison, puis versé au vendeur.<br>• Paiement en ligne : le vendeur est payé sous 72 h après la livraison (sur activation de la boutique).<br>• Un problème ? Le client peut le signaler, et l’équipe Afreasy intervient.</div></div>
 <div class="row2"><a class="b" href="market.html?v=sell">Ouvrir ma boutique</a></div></div>`}
-function guideH(){
-  const B=[['Touchez « Vendre »','Dans le Market, en haut à droite.'],['Remplissez les infos','Nom, activité, ville, numéro WhatsApp et présentation.'],['Ajoutez votre compte de paiement','Réseau Mobile Money, numéro et nom du titulaire. Puis touchez « Créer ma boutique ».'],['Boutique créée','Touchez « + Nouvelle annonce ».'],['Photos, titre et prix','Jusqu’à 5 photos, catégorie, prix, promotion et stock.'],['Choisissez comment vendre','À crédit, à la livraison ou sur WhatsApp. Puis touchez « Publier ».'],['Votre produit est en ligne','Touchez « Partager le lien ».'],['Partagez votre lien et votre QR code','Sur WhatsApp, Facebook, ou en un scan.'],['Vos clients commandent','Votre boutique publique montre vos produits, vos prix et votre ville.']];
-  const C=[['Choisissez un produit','Les annonces avec « Payez à crédit » affichent le prix dès X F par jour.'],['Touchez « Acheter à crédit »','Vous la trouvez en bas de la page du produit.'],['Choisissez la durée','De 15 à 120 jours.'],['Voyez votre montant par jour','Ou fixez le vôtre : 250 F, ou 500 F et plus par jour.'],['Indiquez votre adresse de livraison','Puis touchez « Commencer le crédit ». Votre argent est gardé jusqu’à la livraison.'],['Votre carte est créée','31 cases au maximum : une case par jour.'],['Signez vos cases','Touchez une case, puis payez en Mobile Money. Quand toutes les cases sont payées, le vendeur livre le produit. Une case en retard coûte 25 F de pénalité.']];
-  const L=(a,k)=>a.map((x,i)=>`<div class="gds"><div class="tx"><span class="n">${i+1}</span><b>${x[0]}</b><div class="mut">${x[1]}</div></div><div class="fr"><img src="g-${k}${i+1}.jpg" alt="${x[0]}" loading="lazy"></div></div>`).join('');
-  return `<h2 id="guides">Guides pas à pas</h2><div class="box"><div class="gdt"><button id="gdb" class="on" onclick="gdTab('b')">Créer ma boutique</button><button id="gdc" onclick="gdTab('c')">Payer à crédit</button></div>
-<div id="gdpb"><video class="gdv" controls playsinline preload="none" poster="poster-creer-boutique.jpg" src="video-creer-boutique.mp4?v=2.29"></video>${L(B,'b')}<div class="row2" style="margin-top:8px"><a class="b" href="market.html?v=sell">Ouvrir ma boutique</a></div></div>
-<div id="gdpc" style="display:none"><video class="gdv" controls playsinline preload="none" poster="poster-payer-credit.jpg" src="video-payer-credit.mp4?v=2.29"></video>${L(C,'c')}<div class="row2" style="margin-top:8px"><a class="b" href="market.html">Voir les produits à crédit</a></div></div></div>
-<video class="gdv" controls playsinline preload="none" poster="poster-publicite.jpg" src="video-publicite.mp4?v=2.29" style="margin-top:12px"></video><p class="mut" style="text-align:center;margin:0 0 6px">Afreasy en 45 secondes</p><video class="gdv" controls playsinline preload="none" poster="poster-vendre-a-credit.jpg" src="video-vendre-a-credit.mp4?v=2.29" style="margin-top:12px"></video><p class="mut" style="text-align:center;margin:0 0 6px">Vendre à crédit : comment ça marche</p>`}
 /* vidéos : une seule à la fois, et pause automatique dès qu'on fait défiler ou qu'on quitte la page */
 const gdIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio<.3&&!e.target.paused)e.target.pause()}),{threshold:[0,.3,.6]}):null;
 document.addEventListener('play',e=>{const v=e.target;if(!v||!v.classList||!v.classList.contains('gdv'))return;document.querySelectorAll('video.gdv').forEach(x=>{if(x!==v)x.pause()});if(gdIO)gdIO.observe(v)},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)document.querySelectorAll('video.gdv').forEach(v=>v.pause())});
-function gdTab(k){['b','c'].forEach(x=>{const p=document.getElementById('gdp'+x),b=document.getElementById('gd'+x);if(p)p.style.display=x===k?'block':'none';if(b)b.classList.toggle('on',x===k);if(x!==k&&p){const v=p.querySelector('video');if(v)v.pause()}})}
 async function adsLoad(){try{const j=await api('mkHome',{},true),L=(j.news||[]).concat(j.promos||[]).filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).slice(0,10);if(!L.length||S.v!=='auth')return;
   const img=x=>/^https?:/.test(x)?x:API+'img/'+x;
   $('#adsl').innerHTML=L.map(p=>`<a class="ad" href="market.html?p=${p.id}"><div class="im" style="background-image:url('${esc(img((p.photos||[])[0]||''))}')"></div><div class="t">${esc(p.title)}<b>${F(p.price)}${p.old>p.price?`<span class="o">${F(p.old)}</span>`:''}</b></div></a>`).join('');$('#ads').style.display='block'}catch(e){}}
+function vitrineH(){
+  const V=[['afreasy-presentation','poster-afz-presentation','Présentation','Afreasy en 36 secondes','0:36'],['afreasy-vendre-credit','poster-afz-vendre-credit','Vendre à crédit','Plus de ventes, moins d’impayés','0:31'],['afreasy-creer-boutique','poster-afz-creer-boutique','Créer sa boutique','En quelques minutes, en 4 étapes','0:41'],['afreasy-acheter-cotiser','poster-afz-acheter-cotiser','Acheter à crédit ou cotiser','Offrez-vous ce que vous voulez','0:47']];
+  return `<section class="vsh" id="videos"><span class="tag2">EN VIDÉO</span><h2 class="h2x">Découvrez Afreasy en 4 vidéos</h2><p class="mut" style="margin:0 0 6px">Touchez une vidéo pour la lancer. Faites glisser pour voir la suite.</p>
+<div class="vsc">${V.map((v,i)=>`<figure class="vc"><video class="gdv" controls playsinline preload="none" poster="${v[1]}.jpg?v=3" src="${v[0]}.mp4?v=3" aria-label="${v[2]}"></video><figcaption><span class="vn">${i+1}</span><b>${v[2]}</b><small>${v[3]} · ${v[4]}</small></figcaption></figure>`).join('')}</div></section>`}
+function ctaH(){return `<section class="cta"><h2>Prêt à commencer ?</h2><p>Créez votre compte gratuitement, ouvrez votre boutique et acceptez vos premières ventes à crédit.</p><div class="row2"><button class="b" onclick="S.step=1;go('register')">Créer un compte</button><a class="g" href="market.html?v=sell">Ouvrir ma boutique</a></div></section>`}
 function authH(){return `<div class="bar2" style="justify-content:flex-end">${instBtn()}</div>
-<div class="hero"><img class="logo-main" src="logo-full.png" alt="Afreasy · Achetez. Vendez. En toute simplicité." width="320" height="121"><h1 class="sr" style="position:absolute;left:-9999px">Afreasy</h1><p class="mut">Achetez, vendez et acceptez les ventes à crédit sur votre boutique en ligne en quelques minutes.</p></div>
-${festH()}
+<section class="hx"><img class="logo-main" src="logo-full.png" alt="Afreasy · Achetez. Vendez. En toute simplicité." width="320" height="121">
+<h1 class="hx-t"><span style="position:absolute;left:-9999px">Afreasy : </span>Vendez à crédit.<br><em>Achetez sans attendre.</em></h1>
+<p class="hx-p">Ouvrez votre boutique en ligne, acceptez les ventes à crédit et suivez chaque paiement depuis votre téléphone.</p>
 <div class="wel"><button class="b" onclick="go('login')">Se connecter</button><button class="g" onclick="S.step=1;go('register')">Créer un compte</button></div>
+<div class="trust"><span>🔒 Argent protégé</span><span>📲 Mobile Money</span><span>💬 WhatsApp</span></div></section>
+${festH()}
+${vitrineH()}
 ${nouveauH()}
-<p style="text-align:center"><a href="#" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'});return false">Découvrir comment fonctionne la tontine ↓</a></p>
+${ctaH()}
+<p style="text-align:center"><a href="#" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'});return false">Découvrir comment fonctionne la carte de cotisation ↓</a></p>
 ${aboutH()}`}
 function loginH(){const m=S.lm;return `${head('Connexion',"go('auth')")}<div class="hero"><div class="logo">A</div></div>
 <div class="box form"><div class="seg"><button class="${m==='phone'?'on':''}" onclick="setLm('phone')">Téléphone</button><button class="${m==='email'?'on':''}" onclick="setLm('email')">E-mail</button></div>
@@ -638,7 +665,7 @@ function aboutH(){
 ${st(1,'Créez votre compte','Choisissez votre pays, saisissez votre téléphone et votre e-mail. Un code de vérification vous est envoyé par e-mail.')}
 ${st(2,'Ouvrez votre carte','Donnez-lui un nom et un projet si vous le souhaitez, choisissez votre montant par jour (250 F, ou 500 F et plus) et la durée : 1, 3, 6 ou 12 mois. Une carte de 31 cases correspond à un mois.')}
 ${st(3,'Signez vos cases','Touchez une ou plusieurs cases et payez par Mobile Money. La case passe au vert dès que le paiement est confirmé.')}
-${st(4,'Retirez votre épargne','Quand les 31 cases d’une carte sont signées, demandez le retrait. Il est confirmé par un code reçu par e-mail.')}</div>
+${st(4,'Retirez votre argent','Quand les 31 cases d’une carte sont signées, demandez le retrait. Il est confirmé par un code reçu par e-mail.')}</div>
 <h2>Votre carte</h2>${sheet(demo,'Votre nom',false)}
 <p class="mut" style="text-align:center">Exemple de carte : les cases signées passent au vert, la case du jour est entourée d’or.</p>
 <h2>Nos formules</h2><div class="plans">${Object.keys(PLAN).map(k=>`<div class="box"><b>${k} mois</b><div class="mut">${k>1?k+' cartes de 31 cases, une par mois':'1 carte de 31 cases'}</div><div class="chip" style="margin-top:6px;display:inline-block">${PLAN[k].f?'Frais de carte '+F(PLAN[k].f):'Frais de carte offerts'}</div></div>`).join('')}</div>
@@ -1200,7 +1227,7 @@ const PAID=new URLSearchParams(location.search).get('paid');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.41"></script>
-<script src="gv2.js?v=2.41"></script>
+<script src="xmas.js?v=2.42"></script>
+<script src="gv2.js?v=2.42"></script>
 </body>
 </html>
