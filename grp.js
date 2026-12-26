@@ -60,7 +60,7 @@ window.gnewH=function(){const f=S.gf||{size:5,amount:1000,cycle:1};
 <button class="b" onclick="B(this,grCreate)">Créer le groupe</button></div>`+(setTimeout(()=>window.grPrev&&grPrev(),0),'')};
 window.grFields=function(){return {name:val('gn')||'',size:Number(val('gs'))||0,amount:Number(val('ga'))||0,cycle:(S.gf&&S.gf.cycle)||1,know:$('#gk')&&$('#gk').checked,rules:$('#gr')&&$('#gr').checked}};
 window.grCy=function(c){S.gf=grFields();S.gf.cycle=c;render(true)};
-window.grPrev=function(){const f=grFields(),e=$('#gprev');if(!e)return;const cm=Math.ceil(f.amount*0.05);
+window.grPrev=function(){const f=grFields(),e=$('#gprev');if(!e)return;const cm=Math.ceil(f.amount*(((S.grules||{}).comm||5)/100));
   e.innerHTML=f.size>=3&&f.amount>=250?`À chaque tour, un membre reçoit <b>${F(f.size*f.amount)}</b>.<br>Chacun paie <b>${F(f.amount+cm)}</b> par tour (dont ${F(cm)} de commission Afreasy).<br>Le groupe dure <b>${f.size} tours</b>, un tour ${cyP(f.cycle)}.`:'Renseignez les membres et le montant pour voir le détail.'};
 setInterval(()=>{if(S.v==='gnew')grPrev()},800);
 window.grCreate=async function(){const f=grFields();S.gf=f;
