@@ -478,7 +478,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.55 · 26/12/2026';
+const APP_VERSION='2.56 · 27/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -497,10 +497,27 @@ async function ensurePush(){try{
   if(sub&&sub.options&&sub.options.applicationServerKey&&u8b64(sub.options.applicationServerKey)!==k){await sub.unsubscribe();sub=null}
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
   await api('pushSub',{endpoint:sub.endpoint},true);localStorage.setItem('tgpush',sub.endpoint)}catch(e){}}
+/* Notifications obligatoires : sans elles, ni rappels de cotisation ni confirmations de paiement et de retrait. L'écran reste tant qu'elles ne sont pas autorisées. */
+(function(){const st=document.createElement('style');st.textContent="#ngate{position:fixed;inset:0;z-index:99999;background:#eef2ef;display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto}#ngate .c{background:#fff;border-radius:26px;padding:26px 22px;max-width:420px;width:100%;box-shadow:0 14px 44px rgba(11,60,50,.16);text-align:center}#ngate .ic{width:74px;height:74px;border-radius:50%;background:#e3f1ec;color:#0b5d4f;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}#ngate .ic svg{width:36px;height:36px}#ngate h2{margin:0 0 8px;font-size:1.35rem}#ngate p{margin:0 0 14px;color:#4f625c;line-height:1.5}#ngate ol{text-align:left;margin:0 0 16px;padding-left:22px;color:#233}#ngate li{margin:7px 0;line-height:1.45}#ngate .b{width:100%;margin-top:4px}#ngate .g{background:#fff;color:#0b5d4f;border:2px solid #0b5d4f;margin-top:10px}";document.head.appendChild(st)})();
+function notifNeeded(){return !!(S.me&&S.token&&!S.locked&&!S.off&&S.v!=='birthset'&&S.v!=='pinset'&&canNotify()&&'PushManager' in window&&(standalone()||!isIOS())&&Notification.permission!=='granted')}
+function notifGate(){
+  const el=document.getElementById('ngate');
+  if(!notifNeeded()){if(el)el.remove();return}
+  const den=Notification.permission==='denied',key=den?'d':'a';
+  if(el&&el.dataset.s===key)return;
+  const html=den
+   ?`<div class="ic">${IC.bell}</div><h2>Notifications bloquées</h2><p>Afreasy a besoin des notifications pour vous prévenir de vos paiements, de vos retraits et de vos rappels. Elles sont bloquées sur ce téléphone.</p><ol><li>Ouvrez les <b>Réglages</b> d’Android, puis <b>Applications</b>.</li><li>Choisissez <b>Afreasy</b> (ou <b>Chrome</b> si vous utilisez le navigateur).</li><li>Touchez <b>Notifications</b> et mettez <b>Autoriser</b>.</li><li>Revenez ici et touchez le bouton ci-dessous.</li></ol><button class="b" onclick="ngCheck()">J’ai autorisé les notifications</button>`
+   :`<div class="ic">${IC.bell}</div><h2>Activez les notifications</h2><p>Pour votre sécurité et pour ne rien manquer : paiements confirmés, retraits envoyés et rappels de votre case du jour arrivent directement sur l’écran de votre téléphone.</p><button class="b" onclick="ngAsk()">Activer les notifications</button>`;
+  const d=el||document.createElement('div');d.id='ngate';d.dataset.s=key;d.innerHTML='<div class="c">'+html+'</div>';if(!el)document.body.appendChild(d)}
+async function ngAsk(){try{const p=await Notification.requestPermission();localStorage.setItem('tgnp','1');
+  if(p==='granted'){toast('Notifications activées.','ok');notify('Notifications activées','Vous serez prévenu de vos paiements, de vos retraits et de vos rappels.','welcome');ensurePush()}}catch(e){}
+  notifGate()}
+function ngCheck(){if(Notification.permission==='granted'){toast('Notifications activées.','ok');ensurePush()}else toast('Pas encore autorisées. Vérifiez les réglages, puis réessayez.','bad');notifGate()}
+setInterval(notifGate,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifGate()});
 try{caches.open('tg-meta').then(c=>c.put('api',new Response(API)))}catch(e){} /* l'adresse du serveur, lue par le service worker */
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open==='notif'&&S.me&&!S.locked&&S.v!=='birthset'&&S.v!=='pinset')openNotif()});
 const NOTE_Q=new URLSearchParams(location.search).get('n');
-function afterLoad(){const m=S.me;if(!m)return;
+function afterLoad(){const m=S.me;if(!m)return;notifGate();
   if(!S.pushDone&&canNotify()&&Notification.permission==='granted'){S.pushDone=1;ensurePush()}
   if(NOTE_Q&&!S.noteOpened&&S.v==='main'&&!S.locked){S.noteOpened=1;history.replaceState(null,'',location.pathname);setTimeout(openNotif,300)}
   if(GQ&&!S.gOpened&&S.v==='main'&&!S.locked&&!S.off){S.gOpened=1;history.replaceState(null,'',location.pathname);setTimeout(()=>window.openGroup&&openGroup(Number(GQ)),300);return}
@@ -520,9 +537,7 @@ function afterLoad(){const m=S.me;if(!m)return;
       if(e.k==='wd'&&e.s==='paid')notify('Retrait envoyé',F(e.amount)+' ont été envoyés sur votre Mobile Money.','w'+e.t)}});
     if(max>last)localStorage.setItem(k,max)}
   const day='tgrem'+new Date().toISOString().slice(0,10),td=todo();
-  if(td.length&&!localStorage.getItem(day)&&canNotify()&&Notification.permission==='granted'){localStorage.setItem(day,'1');notify('Pensez à signer votre case du jour',td.map(c=>`${cname(c)} : case ${c.todayCase}`).join(' · '),'rem')}
-  if((standalone()||!isIOS())&&canNotify()&&Notification.permission==='default'&&!localStorage.getItem('tgnp')&&!S.askedNotif){S.askedNotif=true;
-    dlg('Activer les notifications ?','Recevez vos rappels et vos confirmations de paiement et de retrait directement sur l’écran de votre téléphone.','Activer','Plus tard').then(y=>{localStorage.setItem('tgnp','1');if(y)enableNotif()})}}
+  if(td.length&&!localStorage.getItem(day)&&canNotify()&&Notification.permission==='granted'){localStorage.setItem(day,'1');notify('Pensez à signer votre case du jour',td.map(c=>`${cname(c)} : case ${c.todayCase}`).join(' · '),'rem')}}
 setInterval(async()=>{ // vérifie en douceur un paiement en cours pendant que l'application est ouverte
   if(!S.token||!S.me||document.visibilityState!=='visible'||!S.me.cards.some(c=>(c.pendPays||[]).length))return;
   try{S.me=await api('me',{},true);afterLoad();if(S.v==='main'||S.v==='card')render(true)}catch(e){}},45000);
@@ -1266,8 +1281,8 @@ const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchP
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.55"></script>
-<script src="gv2.js?v=2.55"></script>
-<script src="grp.js?v=2.55"></script>
+<script src="xmas.js?v=2.56"></script>
+<script src="gv2.js?v=2.56"></script>
+<script src="grp.js?v=2.56"></script>
 </body>
 </html>
