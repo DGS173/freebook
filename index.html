@@ -478,7 +478,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.61 · 27/12/2026';
+const APP_VERSION='2.62 · 27/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -874,7 +874,7 @@ function rems(){const m=S.me,a=[];if(!m)return a;
   greets().forEach(g=>a.push({k:g.k,id:g.id,t:g.t,d:g.d,go:'openNotif()'}));
   shown().forEach(c=>{const go=`go('card',{cid:${c.id}})`;
     if(c.status==='active'&&c.todayCase>=1&&c.todayCase<=c.days&&!c.paid.includes(c.todayCase)&&!c.pending.includes(c.todayCase))a.push({k:'today',t:'Signez la case '+c.todayCase,d:cname(c)+' · '+F(c.daily),go});
-    if(c.status==='active'&&c.late.length)a.push({k:'warn',t:c.late.length+' case'+(c.late.length>1?'s':'')+' manquée'+(c.late.length>1?'s':''),d:cname(c)+' · pénalité de '+pen()+' F par case',go});
+    if(c.status==='active'&&c.late.length)a.push({k:'warn',t:c.late.length+' case'+(c.late.length>1?'s':'')+' manquée'+(c.late.length>1?'s':''),d:cname(c)+((c.penFree||[]).length&&c.late.every(n=>c.penFree.includes(n))?' · sans pénalité (panne du paiement)':' · pénalité de '+pen()+' F par case'),go});
     if((c.pendPays||[]).length)a.push({k:'info',t:'Paiement en cours',d:cname(c)+' · touchez la case jaune pour le reprendre',go});
     if(c.status==='completed'&&c.canWithdraw)a.push({k:'ok',t:'Retrait possible',d:cname(c)+' · '+F(c.net)+' à recevoir',go:`startWd(${c.id})`});
     if(c.status==='withdrawal_requested')a.push({k:'info',t:'Retrait en cours de vérification',d:cname(c),go:"tab('wds')"})});
@@ -1127,7 +1127,7 @@ async function mk(){const d=Number(val('d'));if(!(d===250||d>=500)){toast('Chois
 
 /* ---- Carte ---- */
 function cardH(){const c=card(),m=S.me,open=['pending','active'].includes(c.status);
-const late=S.sel.filter(n=>n<c.todayCase).length,fee=S.fee&&c.fee&&c.feePaid!=='yes'?c.fee:0,tot=S.sel.length*c.daily+late*pen()+fee;
+const late=S.sel.filter(n=>n<c.todayCase&&!(c.penFree||[]).includes(n)).length,fee=S.fee&&c.fee&&c.feePaid!=='yes'?c.fee:0,tot=S.sel.length*c.daily+late*pen()+fee;
 const sg=c.signed.length?`<h2>Émargements</h2><div class="box">${c.signed.map(s=>`<div class="top"><span>Case ${s.n}</span><span class="mut">${dt(s.d)} · ${s.s==='confirmed'?'confirmée':'en attente'}</span></div>`).join('')}</div>`:'';
 const pc=Math.round(c.paid.length*100/c.days),pl=c.status==='active'?'':c.status==='pending'?' w':' d';
 return `${head(esc(cname(c)),"tab('cards')")}
@@ -1280,8 +1280,8 @@ const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchP
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.61"></script>
-<script src="gv2.js?v=2.61"></script>
-<script src="grp.js?v=2.61"></script>
+<script src="xmas.js?v=2.62"></script>
+<script src="gv2.js?v=2.62"></script>
+<script src="grp.js?v=2.62"></script>
 </body>
 </html>
