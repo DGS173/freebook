@@ -484,7 +484,7 @@ window.pageHome=async function(){await homeOrig();
   try{const h=$('#hm');if(!h)return;
     const b=(HOME&&HOME.boosted)||[];
     if(b.length)h.insertAdjacentHTML('afterbegin',`<h2>🚀 Boosté <span class="gvchip w" style="font-size:.7rem">Annonces à la une</span></h2><div class="gvbx">${b.map(x=>`<div class="gvbc" onclick="go('p=${x.id}')"><span class="tg">🚀 Boosté</span><div class="im" style="background-image:url('${esc(imgU((x.photos||[])[0]||''))}')"></div><div class="bd"><b>${esc(x.title)}</b><div class="pr" style="font-weight:800">${F(x.price)}</div><div class="gvm" style="font-size:.75rem">${esc(x.shop)}${x.city?' · '+esc(x.city):''}</div></div></div>`).join('')}</div>`);
-    const lg=h.querySelector('.leg');if(lg)lg.innerHTML='Afreasy Market · achat à crédit, paiement à la livraison ou WhatsApp.<br>Les vidéos sont interdites. Les documents PDF sont vérifiés avant d’être livrés.';
+    const lg=h.querySelector('.leg');if(lg)lg.innerHTML='Afreasy Market';
   }catch(e){}
   maybeSurvey()};
 
