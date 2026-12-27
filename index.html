@@ -478,7 +478,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.56 · 27/12/2026';
+const APP_VERSION='2.57 · 27/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -498,7 +498,7 @@ async function ensurePush(){try{
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
   await api('pushSub',{endpoint:sub.endpoint},true);localStorage.setItem('tgpush',sub.endpoint)}catch(e){}}
 /* Notifications obligatoires : sans elles, ni rappels de cotisation ni confirmations de paiement et de retrait. L'écran reste tant qu'elles ne sont pas autorisées. */
-(function(){const st=document.createElement('style');st.textContent="#ngate{position:fixed;inset:0;z-index:99999;background:#eef2ef;display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto}#ngate .c{background:#fff;border-radius:26px;padding:26px 22px;max-width:420px;width:100%;box-shadow:0 14px 44px rgba(11,60,50,.16);text-align:center}#ngate .ic{width:74px;height:74px;border-radius:50%;background:#e3f1ec;color:#0b5d4f;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}#ngate .ic svg{width:36px;height:36px}#ngate h2{margin:0 0 8px;font-size:1.35rem}#ngate p{margin:0 0 14px;color:#4f625c;line-height:1.5}#ngate ol{text-align:left;margin:0 0 16px;padding-left:22px;color:#233}#ngate li{margin:7px 0;line-height:1.45}#ngate .b{width:100%;margin-top:4px}#ngate .g{background:#fff;color:#0b5d4f;border:2px solid #0b5d4f;margin-top:10px}";document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent="#ngate{position:fixed;inset:0;z-index:99999;background:rgba(8,38,32,.42);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto}#ngate .c{background:#fff;border-radius:26px;padding:26px 22px;max-width:420px;width:100%;box-shadow:0 18px 54px rgba(0,0,0,.28);text-align:center}#ngate .ic{width:74px;height:74px;border-radius:50%;background:#e3f1ec;color:#0b5d4f;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}#ngate .ic svg{width:36px;height:36px}#ngate h2{margin:0 0 8px;font-size:1.35rem}#ngate p{margin:0 0 14px;color:#4f625c;line-height:1.5}#ngate ol{text-align:left;margin:0 0 16px;padding-left:22px;color:#233}#ngate li{margin:7px 0;line-height:1.45}#ngate .b{width:100%;margin-top:4px}#ngate .g{background:#fff;color:#0b5d4f;border:2px solid #0b5d4f;margin-top:10px}";document.head.appendChild(st)})();
 function notifNeeded(){return !!(S.me&&S.token&&!S.locked&&!S.off&&S.v!=='birthset'&&S.v!=='pinset'&&canNotify()&&'PushManager' in window&&(standalone()||!isIOS())&&Notification.permission!=='granted')}
 function notifGate(){
   const el=document.getElementById('ngate');
@@ -1281,8 +1281,8 @@ const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchP
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.56"></script>
-<script src="gv2.js?v=2.56"></script>
-<script src="grp.js?v=2.56"></script>
+<script src="xmas.js?v=2.57"></script>
+<script src="gv2.js?v=2.57"></script>
+<script src="grp.js?v=2.57"></script>
 </body>
 </html>
