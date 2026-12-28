@@ -138,10 +138,10 @@ async function route(){const p=new URLSearchParams(location.search);
   if(p.get('v')==='sell')return pageSell();
   if(p.get('s')!==null||p.get('c'))return pageSearch(p);
   return pageHome()}
-function shell(inner,tab){return `<div class="hero"><div class="row1"><a href="${MKT_OWN_PAGE}" onclick="go('');return false" class="logo" style="color:#fff" aria-label="Afreasy Market"><img src="logo-full.png" alt="Afreasy Market" width="150" height="56"></a><span class="sp"></span><a class="pill" href="index.html">Ma tontine</a><a class="pill" href="?v=sell" onclick="go('v=sell');return false">Vendre</a></div>
+function shell(inner,tab){return `<div class="hero"><div class="row1"><a href="${MKT_OWN_PAGE}" onclick="go('');return false" class="logo" style="color:#fff" aria-label="Afreasy Market"><img src="logo-full.png" alt="Afreasy Market" width="150" height="56"></a><span class="sp"></span><a class="pill" href="index.html">Épargne</a><a class="pill" href="?v=sell" onclick="go('v=sell');return false">Vendre</a></div>
 <form class="sb" onsubmit="srch(event)"><input id="q" type="search" placeholder="Que cherchez-vous ?" value="${esc(S.f.q)}" enterkeyhint="search"><button>OK</button></form></div>${inner}${nav(tab)}`}
 function nav(t){const a=(k,h,i,l,fn)=>`<a href="${h}" class="${t===k?'on':''}" onclick="${fn};return false"><i>${i}</i>${l}</a>`;
-  return `<nav class="nav">${a('home','?','🏠','Accueil',"go('')")}${a('cat','?s=','🔎','Explorer',"S.f.cat='';go('s=')")}${a('sell','?v=sell','🏪','Vendre',"go('v=sell')")}${a('tg','index.html','💰','Ma tontine',"location.href='index.html'")}</nav>`}
+  return `<nav class="nav">${a('home','?','🏠','Accueil',"go('')")}${a('cat','?s=','🔎','Explorer',"S.f.cat='';go('s=')")}${a('sell','?v=sell','🏪','Vendre',"go('v=sell')")}${a('tg','index.html','💰','Épargne',"location.href='index.html'")}</nav>`}
 function srch(e){e.preventDefault();S.f.q=$('#q').value.trim();S.f.cat='';go('s='+encodeURIComponent(S.f.q))}
 const R=h=>{$('#app').innerHTML=h};
 function card(p){const d=pct(p),md=p.credit?minDaily(p.price):0;
@@ -372,8 +372,8 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
   toast(st==='active'?'Annonce publiée.':'Annonce enregistrée.','ok');ME=await api('mkMyShop');dash('prod')}
 
 </script>
-<script src="xmas.js?v=2.66"></script>
-<script src="gv2.js?v=2.66"></script>
+<script src="xmas.js?v=2.67"></script>
+<script src="gv2.js?v=2.67"></script>
 <script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
