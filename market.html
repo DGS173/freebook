@@ -268,7 +268,7 @@ function report(kind,target){const sh=document.createElement('div');sh.className
 /* ---------- boutique publique ---------- */
 async function pageShop(slug){R(shell(skel(2),''));await needCats();let j;
   try{j=await api('mkShop',{slug},true)}catch(e){R(shell(`<div class="empty"><i>🏪</i>${esc(e.message)}<br><a href="?" onclick="go('');return false">Retour au Market</a></div>`,''));return}
-  const s=j.shop,url=pageUrl('b='+s.slug);document.title=s.name+' · Afreasy Market';
+  const s=j.shop,url=('https://afreasy.com/boutique/'+s.slug);document.title=s.name+' · Afreasy Market';
   R(`<div class="shop-h" style="background-color:${esc(s.color)};${s.banner?`background-image:url('${esc(imgU(s.banner))}')`:''}"><div class="top" style="padding-top:0"><button class="ib" onclick="history.length>1?history.back():go('')">←</button><span style="flex:1"></span><button class="ib" onclick="share(${esc(JSON.stringify(s.name))},${esc(JSON.stringify(url))},${esc(JSON.stringify('Découvrez la boutique '+s.name+' sur le Afreasy Market'))})">⤴</button></div>
 <div class="av" style="${s.logo?`background-image:url('${esc(imgU(s.logo))}')`:''}">${s.logo?'':esc(s.name[0])}</div><h1 style="color:#fff;margin-top:8px">${esc(s.name)} ${s.verified?'<span style="color:#7cc4ff">✔</span>':''}</h1><div style="opacity:.92">${esc(catName(s.cat))}${s.city?' · '+esc(s.city):''}</div></div>
 ${s.descr?`<div class="bx"><p style="margin:0;white-space:pre-line">${esc(s.descr)}</p></div>`:''}
@@ -276,7 +276,7 @@ ${s.descr?`<div class="bx"><p style="margin:0;white-space:pre-line">${esc(s.desc
 <h2>${j.items.length} annonce${j.items.length>1?'s':''}</h2>${j.items.length?`<div class="grid">${j.items.map(x=>card(Object.assign(x,{shop:null}))).join('')}</div>`:'<div class="empty"><i>🛍️</i>Aucune annonce pour le moment.</div>'}
 <button class="g sm" onclick="report('shop',${s.id})">⚠ Signaler cette boutique</button>${nav('')}`);
   S.shop=s}
-function shareShop(){const s=S.shop,u=pageUrl('b='+s.slug);const sh=document.createElement('div');sh.className='sheet';
+function shareShop(){const s=S.shop,u=('https://afreasy.com/boutique/'+s.slug);const sh=document.createElement('div');sh.className='sheet';
   sh.innerHTML=`<div><h1>Partager ${esc(s.name)}</h1><input readonly value="${esc(u)}" onclick="this.select()"><div class="row"><button class="b" onclick="share(${esc(JSON.stringify(s.name))},${esc(JSON.stringify(u))})">Partager</button><a class="b wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Découvrez '+s.name+' : '+u)}">WhatsApp</a></div><a class="g" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}">Facebook</a><img alt="QR code" style="display:block;margin:10px auto;width:180px;height:180px;border-radius:12px;background:#fff" src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&data=${encodeURIComponent(u)}"><button class="g" onclick="this.closest('.sheet').remove()">Fermer</button></div>`;
   document.body.appendChild(sh)}
 
@@ -298,7 +298,7 @@ async function pageSell(){document.title='Vendre · Afreasy Market';
   R(shell('<div id="sl">'+skel(2)+'</div>','sell'));
   try{ME=await api('mkMyShop',{},true);CATS=ME.cats}catch(e){$('#sl').innerHTML=`<div class="empty"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></i>${esc(e.message)}<br><a href="index.html">Se reconnecter</a></div>`;return}
   if(!ME.shop)return shopForm();dash()}
-function dash(tab){if(!$('#sl'))R(shell('<div id="sl"></div>','sell'));tab=tab||S.stab||'prod';S.stab=tab;const s=ME.shop,url=pageUrl('b='+s.slug),late=ME.orders.filter(o=>o.status==='ready'||o.status==='paid').length;
+function dash(tab){if(!$('#sl'))R(shell('<div id="sl"></div>','sell'));tab=tab||S.stab||'prod';S.stab=tab;const s=ME.shop,url=('https://afreasy.com/boutique/'+s.slug),late=ME.orders.filter(o=>o.status==='ready'||o.status==='paid').length;
   $('#sl').innerHTML=`<div class="bx" style="margin-top:14px"><div class="row" style="align-items:center"><div style="flex:3"><b style="font-size:1.1rem">${esc(s.name)}</b> ${s.verified?'<span class="vb">✔</span>':''}<div class="mut">${s.status==='blocked'?'<span class="st d">Suspendue</span>':'<span class="st ok">En ligne</span>'} ${s.online?'· paiement en ligne activé':''}</div></div><button class="g sm" style="flex:1" onclick="shopForm()">Réglages</button></div>
 <div class="row"><a class="b" style="margin:8px 0 0;padding:10px" href="?b=${esc(s.slug)}" onclick="go('b=${esc(s.slug)}');return false">Voir ma boutique</a><button class="g" style="margin:8px 0 0;padding:10px" onclick="shareMine()">Partager le lien</button></div></div>
 <div class="stat"><div><b>${ME.products.filter(p=>p.status==='active').length}</b><span>annonces en ligne</span></div><div><b>${ME.views}</b><span>vues</span></div><div><b>${ME.orders.length}</b><span>commandes</span></div></div>
@@ -372,8 +372,8 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
   toast(st==='active'?'Annonce publiée.':'Annonce enregistrée.','ok');ME=await api('mkMyShop');dash('prod')}
 
 </script>
-<script src="xmas.js?v=2.67"></script>
-<script src="gv2.js?v=2.67"></script>
+<script src="xmas.js?v=2.68"></script>
+<script src="gv2.js?v=2.68"></script>
 <script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

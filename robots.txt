@@ -4,3 +4,4 @@ Disallow: /admin.html
 Disallow: /agent.html
 
 Sitemap: https://afreasy.com/sitemap.xml
+Sitemap: https://afreasy.com/sitemap-boutiques.xml
