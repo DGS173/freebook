@@ -49,7 +49,7 @@ const css=`
 .gvbtn.sm{display:inline-block;width:auto;padding:8px 13px;margin:4px 4px 0 0;font-size:.88rem}
 .gvbtn:disabled{opacity:.55}
 .gvc input,.gvc textarea,.gvc select,.gvs input,.gvs textarea,.gvs select{width:100%;font:inherit;padding:11px 12px;border-radius:12px;border:1.5px solid var(--gl);background:var(--gc);color:inherit;margin:4px 0 8px}
-.gvl{display:block;font-weight:700;font-size:.86rem;margin-top:8px}
+.gvl{display:block;font-weight:700;font-size:.86rem;margin-top:8px}.nav.gvsn{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}.nav.gvsn::-webkit-scrollbar{display:none}.nav.gvsn a{flex:0 0 18.4%;scroll-snap-align:start;white-space:nowrap}.gvbd{position:absolute;top:-6px;right:calc(50% - 22px);min-width:17px;height:17px;border-radius:9px;background:#e53935;color:#fff;font-size:.68rem;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 4px;line-height:1}#sl .flt{display:none}.nav a i{position:relative}.mv{padding:12px 14px}.mvt{display:flex;align-items:center;gap:12px}.mvi{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}.mvb{flex:1;min-width:0}.mvd{font-size:.82rem}.mva{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:1.05rem}.mvp{color:var(--ok)}.mvx{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line,#d9e2de);font-size:.88rem}.mvl{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.mvf{color:#6b7b75}.mvn{color:var(--ok);font-size:.98rem}.gvmore{margin-top:8px}.gvmore summary{cursor:pointer;color:var(--gp);font-weight:700;font-size:.88rem;padding:6px 0}.gvmore>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.oact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.oact .b,.oact .g{margin:0}
 .gvbtn:disabled[data-gb],button:disabled[data-gb]{opacity:1!important;filter:saturate(.85)}.gsp{display:inline-block;width:1.15em;height:1.15em;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:.5em;vertical-align:-.15em;animation:gsp .7s linear infinite}@keyframes gsp{to{transform:rotate(360deg)}}
 .gvchip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.76rem;font-weight:700;background:#e6f3ee;color:#0a5a52}
 .gvchip.w{background:#fff3d6;color:#8a5a00}.gvchip.d{background:#fde4df;color:#a42a16}.gvchip.ok{background:#dff5e8;color:#11683c}
@@ -690,19 +690,39 @@ const WLK={sale:'Vente',withdraw:'Retrait',refund:'Retrait refusé',reversal:'Ve
 const WST={pending:['w','En cours'],paid:['ok','Envoyé'],rejected:['d','Refusé']};
 const dashOrig=window.dash;
 window.dash=function(tab){tab=tab||S.stab||'prod';S.stab=tab;
-  if(!['wal','sav','bst','rel'].includes(tab)){dashOrig(tab);if(!$('#sl'))return;decorate();if(tab==='ord')ordExtras();return}
+  if(!['wal','sav','bst','rel'].includes(tab)){dashOrig(tab);if(!$('#sl'))return;decorate();if(tab==='ord'){tidyOrders();ordExtras()}return}
   const s=ME.shop;if(!$('#sl'))R(shell('<div id="sl"></div>','sell'));
   $('#sl').innerHTML=`<div id="gvh"></div><div class="flt" id="gvt"></div><div id="gvb">${skel(1)}</div>`;decorate(true);
   const f=tab==='wal'?walletTab:tab==='sav'?saversTab:tab==='rel'?relayTab:boostTab;f($('#gvb')).catch(e=>{$('#gvb').innerHTML=`<div class="empty"><i>😕</i>${esc(e.message)}</div>`})};
+/* Barre du bas du vendeur : une seule rangée. « Commandes » prend la place de « Messages » ; les autres rubriques sont dans la même rangée, visibles en tirant à gauche */
+const NAVORD='<path d="M7 3h10a2 2 0 012 2v16l-3-2-2 2-2-2-2 2-2-2-3 2V5a2 2 0 012-2z"/><path d="M9 8h6M9 12h6"/>';
+const NVX=[['prod','Annonces','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'],
+ ['bst','Boost','<path d="M12 3l6 7h-4v8h-4v-8H6z"/><path d="M8 21h8"/>'],
+ ['sav','Clients crédit','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 5a3.5 3.5 0 010 7M18 20a6.5 6.5 0 00-3-5.5"/>'],
+ ['wal','Solde','<path d="M3 7a2 2 0 012-2h13v3"/><path d="M3 7v11a2 2 0 002 2h14a1 1 0 001-1v-9a1 1 0 00-1-1H5a2 2 0 01-2-2z"/><circle cx="16.5" cy="14.5" r="1.2"/>'],
+ ['rel','Relais','<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/>'],
+ ['msg','Messages','<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>']];
+let NVSL=0;
+function sellBar(tab){const nv=document.querySelector('.nav');if(!nv||typeof ME==='undefined'||!ME||!ME.shop)return;
+  const late=ME.orders.filter(o=>o.status==='ready'||o.status==='paid').length;nv.classList.add('gvsn');
+  const as=[...nv.querySelectorAll('a:not(.gvnx)')],m=as.find(a=>/Messages|Commandes/.test(a.textContent));
+  if(m){m.className=tab==='ord'?'on':'';m.setAttribute('href','?v=sell');m.setAttribute('onclick',"dash('ord');return false");m.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+NAVORD+'</svg>'+(late?'<b class="gvbd">'+late+'</b>':'')+'</i>Commandes'}
+  const v=as.find(a=>/Vendre/.test(a.textContent));if(v)v.className=tab==='ord'?'':'on';
+  nv.querySelectorAll('a.gvnx').forEach(x=>x.remove());
+  NVX.forEach(e=>{const a=document.createElement('a');a.className='gvnx'+(tab===e[0]?' on':'');a.href='#';a.setAttribute('onclick',e[0]==='msg'?'GV.inbox();return false':"dash('"+e[0]+"');return false");
+    const n=e[0]==='rel'&&ME.offersN?'<b class="gvbd">'+ME.offersN+'</b>':'';a.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+e[2]+'</svg>'+n+'</i>'+e[1];nv.appendChild(a)});
+  nv.scrollLeft=NVSL;if(!nv._gvs){nv._gvs=1;nv.addEventListener('scroll',()=>{NVSL=nv.scrollLeft},{passive:true})}
+  let hs=0;try{hs=sessionStorage.getItem('gvhint')}catch(e){}
+  if(!hs&&NVSL===0){try{sessionStorage.setItem('gvhint','1')}catch(e){}setTimeout(()=>{if(!nv.isConnected||nv.scrollLeft>14)return;nv.style.scrollSnapType='none';nv.scrollTo({left:90,behavior:'smooth'});setTimeout(()=>{nv.scrollTo({left:0,behavior:'smooth'});setTimeout(()=>{nv.style.scrollSnapType=''},500)},750)},700)}}
 function tabsHtml(tab){const late=ME.orders.filter(o=>o.status==='ready'||o.status==='paid').length;
   return [['prod','Mes annonces'],['ord','Commandes'+(late?' ('+late+')':'')],['wal','💰 Solde'],['sav','👥 Clients crédit'],['bst','🚀 Boost'],['rel','🔁 Relais'+(ME.offersN?' ('+ME.offersN+')':'')]].map(t=>`<button class="fc ${tab===t[0]?'on':''}" onclick="dash('${t[0]}')">${t[1]}</button>`).join('')}
 /* remplace la rangée d'onglets d'origine et ajoute le badge / l'invitation à vérifier */
 function decorate(full){const tab=S.stab,fl=document.querySelector('#sl .flt'),hd=document.querySelector('#sl .bx');
   if(full){const s=ME.shop,url='https://afreasy.com/boutique/'+s.slug;const h=$('#gvh');h.innerHTML=`<div class="bx" style="margin-top:14px"><div class="row" style="align-items:center"><div style="flex:3"><b style="font-size:1.1rem">${esc(s.name)}</b> ${ME.uverified?'<span class="gvsh">🛡 Compte vérifié</span>':''}<div class="mut">${s.status==='blocked'?'<span class="st d">Suspendue</span>':'<span class="st ok">En ligne</span>'} ${s.online?'· paiement en ligne activé':''}</div></div><button class="g sm" style="flex:1" onclick="shopForm()">Réglages</button></div>
 <div class="row"><a class="b" style="margin:8px 0 0;padding:10px" href="?b=${esc(s.slug)}" onclick="go('b=${esc(s.slug)}');return false">Voir ma boutique</a><button class="g" style="margin:8px 0 0;padding:10px" onclick="shareMine()">Partager le lien</button></div></div>${verifyBanner()}`;
-    $('#gvt').innerHTML=tabsHtml(tab);$('#gvt').style.flexWrap='wrap';if(tab!=='wal')balChip();return}
+    $('#gvt').innerHTML=tabsHtml(tab);$('#gvt').style.flexWrap='wrap';if(tab!=='wal')balChip();sellBar(tab);return}
   if(fl){fl.innerHTML=tabsHtml(tab);fl.style.flexWrap='wrap'}
-  if(tab!=='wal')balChip();if(tab==='prod')impBtn();
+  if(tab!=='wal')balChip();if(tab==='prod')impBtn();sellBar(tab);
   if(hd&&!document.getElementById('gvv')){hd.insertAdjacentHTML('afterend',`<div id="gvv">${verifyBanner()}</div>`);const b=hd.querySelector('b');if(b&&ME.uverified&&!hd.querySelector('.gvsh'))b.insertAdjacentHTML('afterend',' <span class="gvsh">🛡 Compte vérifié</span>')}}
 function verifyBanner(){return ME.uverified?'':`<div class="note"><b>🪪 Vérifiez votre identité</b><div class="mut">Pour retirer l’argent de vos ventes et booster vos annonces. ${ME.idStatus==='pending'?'Votre dossier est en cours d’examen.':''}</div>${ME.idStatus==='pending'?'':'<button class="g sm" onclick="GV.id()">Vérifier mon identité</button>'}</div>`}
 
@@ -725,6 +745,19 @@ window.wdReceipt=function(id){const w=window.__wal,x=(w&&w.wds||[]).find(y=>y.id
 /* Solde */
 const fmtPct=n=>String(Number(n)||0).replace('.',',');
 const wdFee=(a,w)=>a>0?Math.min(a,Math.max(Number(w.feeMin)||0,Math.ceil(a*(Number(w.feePct)||0)/100))):0;
+const MVI={sale:['#e3f1ec','#0b5d4e','M17 7L7 17M7 9v8h8'],credit:['#e3f1ec','#0b5d4e','M17 7L7 17M7 9v8h8'],withdraw:['#eceff1','#37474f','M7 17L17 7M8 7h9v9'],refund:['#fdf1d8','#8a5a00','M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3'],reversal:['#fbe6e3','#b3261e','M18 6L6 18M6 6l12 12'],adjust:['#eceff1','#37474f','M12 5v14M5 12h14']};
+const mvNum=s=>Number(String(s||'').replace(/\s/g,''))||0;
+function mvLine(a,b,cl){return `<div class="mvl"><span>${a}</span><span${cl?` class="${cl}"`:''}>${b}</span></div>`}
+function mvRow(x,w){const am=Number(x.amount)||0,k=x.kind,nt=String(x.note||''),ic=MVI[k]||MVI.adjust;let ttl=WLK[k]||k,desc=esc(nt),right='',det='',chip='';
+  if(k==='withdraw'){const wd=(w.wds||[]).find(d=>'WD'+d.id===x.ref),gross=Math.abs(am),fee=wd?Number(wd.fee)||0:mvNum((/frais ([\d\s]+) F/.exec(nt)||[])[1]),net=wd&&wd.net!=null?Number(wd.net):gross-fee,pc=gross?String(Math.round(fee*1000/gross)/10).replace('.',','):'0';
+    const S=wd&&({paid:['ok','Envoyé'],pending:['w','En cours'],rejected:['d','Refusé']})[wd.status];if(S)chip=` <span class="st ${S[0]}">${S[1]}</span>`;
+    desc=wd&&wd.pay_net?'Vers '+esc(wd.pay_net)+(wd.pay_end?' ••• '+esc(wd.pay_end):''):'Retrait Mobile Money';
+    right=`<b class="mva">−${fF(gross)}</b>`;
+    det=`<div class="mvx">${mvLine('Montant retiré',fF(gross))}${mvLine('Frais de retrait ('+pc+' %)','−'+fF(fee),'mvf')}${mvLine('Montant reçu','<b>'+fF(net)+'</b>','mvn')}</div>`}
+  else if(k==='sale'||k==='credit'){const cm=mvNum((/commission ([\d\s]+) F/.exec(nt)||[])[1]);desc=esc(nt.split(' · ')[0]);right=`<b class="mva mvp">+${fF(am)}</b>`;
+    if(cm>0)det=`<div class="mvx">${mvLine('Prix de vente',fF(am+cm))}${mvLine('Commission Afreasy','−'+fF(cm),'mvf')}${mvLine('Crédité sur votre solde','<b>'+fF(am)+'</b>','mvn')}</div>`}
+  else right=`<b class="mva ${am>0?'mvp':''}">${am>0?'+':am<0?'−':''}${fF(Math.abs(am))}</b>`;
+  return `<div class="bx mv"><div class="mvt"><span class="mvi" style="background:${ic[0]};color:${ic[1]}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic[2]}"/></svg></span><span class="mvb"><b>${esc(ttl)}</b>${chip}<br><span class="mut mvd">${desc}${desc?' · ':''}${fdt(x.created)}</span></span>${right}</div>${det}</div>`}
 async function walletTab(el){const w=await gapi('mkWallet',{},true);window.__wal=w;const tot=(w.held||0)+(w.saving||0)+(w.verifying||0)+(w.releasing||0)+(w.available||0);
   el.innerHTML=`<div class="gvgrid" style="margin-top:12px"><div class="gvk big" style="grid-column:1/3"><span>Solde total</span><b style="font-size:1.7rem">${fF(tot)}</b></div>
 <div class="gvk"><b>${fF((w.held||0)+(w.saving||0))}</b><span>1 · En cours</span></div><div class="gvk"><b>${fF((w.verifying||0)+(w.releasing||0))}</b><span>2 · À vérifier</span></div>
@@ -734,7 +767,7 @@ ${w.reviewHold?`<div class="note">${fF(w.reviewHold)} de ventes de documents ser
 ${w.verified?(w.payAccount?`<button class="b" id="gvw">Retirer de l’argent</button><div class="mut" style="text-align:center">Versé sur : ${esc(w.pay)}</div>`:`<div class="note bad"><b>Compte de versement manquant</b><div class="mut">Enregistrez votre compte de retrait ci-dessous : l’équipe Afreasy l’approuve avant votre premier retrait.</div></div>`):`<div class="note bad"><b>Vérification d’identité requise</b><div class="mut">Pour retirer, faites d’abord vérifier votre identité.</div><button class="b sm" onclick="GV.id()">Vérifier mon identité</button></div>`}
 <div id="waccBox"></div>
 ${w.wds.length?`<h2>Mes retraits</h2>${w.wds.map(x=>wdCard(x,w)).join('')}`:''}
-<h2>Mouvements</h2>${w.log.length?w.log.map(x=>`<div class="bx" style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(WLK[x.kind]||x.kind)}</b><br><span class="mut">${esc(x.note||'')} ${fdt(x.created)}</span></span><b style="color:${x.amount<0?'var(--bad)':'var(--ok)'};white-space:nowrap">${x.amount>0?'+':''}${fF(x.amount)}</b></div>`).join(''):'<div class="empty"><i>💰</i>Aucun mouvement pour le moment.</div>'}`;
+<h2>Mouvements</h2>${w.log.length?w.log.map(x=>mvRow(x,w)).join(''):'<div class="empty"><i>💰</i>Aucun mouvement pour le moment.</div>'}`;
   window.gvWaccDone=()=>dash('wal');WACC.load().then(j=>{const e=q('#waccBox',el);if(e)e.innerHTML=WACC.box(j,'gvWaccDone')}).catch(()=>{});
   const b=$('#gvw');if(b)b.onclick=()=>{const sh=sheet(`<h1>Retirer de l’argent</h1><p class="gvm">Disponible : <b>${fF(w.available)}</b> · frais ${fmtPct(w.feePct)} %${w.feeMin?` (min. ${fF(w.feeMin)})`:''} · retrait minimum ${fF(w.min)}</p>
 <label class="gvl">Montant (F)</label><div style="display:flex;gap:8px;align-items:stretch"><input id="wa" type="number" inputmode="numeric" min="${w.min}" max="${w.available}" style="flex:1;min-width:0"><button type="button" class="gvbtn g" id="wmax" style="width:auto;margin:0;padding:0 20px">Max</button></div><div class="gvm" id="wn"></div>
@@ -770,7 +803,10 @@ ${b.boosts.length?`<h2>Mes boosts</h2>${b.boosts.map(x=>`<div class="bx" style="
 /* Commandes : service, mesures, message, retrait livreur */
 async function ordExtras(){
   document.querySelectorAll('#sl .bx').forEach(()=>{});
-  try{const dl=await gapi('sellerDeliv',{},true);dl.list.forEach(d=>{const b=document.querySelector('[data-rid="'+d.order_id+'"]');if(b)b.outerHTML='<span class="mut">🛵 Livreur demandé · '+(d.status==='open'?'en attente d’un livreur':'<b>'+esc(String(d.rname||'').split(' ')[0])+'</b> en route'+(d.rphone?' · <a href="tel:'+esc(d.rphone)+'">📞 Appeler</a>':''))+'</span>'});if(dl.list.length)$('#sl .flt').insertAdjacentHTML('afterend',`<div class="note"><b>🛵 Livreurs à venir</b>${dl.list.map(d=>`<div class="mut">${esc(d.title)} — ${d.status==='open'?'en attente d’un livreur':'livreur en route'}${d.status!=='open'&&d.rname?' · <b>'+esc(String(d.rname).split(' ')[0])+'</b> va vous appeler pour l’adresse de votre boutique':''}</div>`).join('')}</div>`)}catch(e){}}
+  try{const dl=await gapi('sellerDeliv',{},true);dl.list.forEach(d=>{const b=document.querySelector('[data-rid="'+d.order_id+'"]');if(b)b.outerHTML='<span class="mut" data-rs="1">🛵 Livreur demandé · '+(d.status==='open'?'en attente d’un livreur':'<b>'+esc(String(d.rname||'').split(' ')[0])+'</b> en route'+(d.rphone?' · <a href="tel:'+esc(d.rphone)+'">📞 Appeler</a>':''))+'</span>'});if(dl.list.length)$('#sl .flt').insertAdjacentHTML('afterend',`<div class="note"><b>🛵 Livreurs à venir</b>${dl.list.map(d=>`<div class="mut">${esc(d.title)} — ${d.status==='open'?'en attente d’un livreur':'livreur en route'}${d.status!=='open'&&d.rname?' · <b>'+esc(String(d.rname).split(' ')[0])+'</b> va vous appeler pour l’adresse de votre boutique':''}</div>`).join('')}</div>`)}catch(e){}tidyOrders()}
+function tidyOrders(){document.querySelectorAll('#sl .bx').forEach(c=>{const bt=[...c.querySelectorAll('button[data-rl],button[data-rid]')].filter(b=>!b.closest('.gvmore'));if(!bt.length)return;
+  let d=c.querySelector('.gvmore');if(!d){d=document.createElement('details');d.className='gvmore';d.innerHTML='<summary>Plus d’options</summary><div></div>';bt[0].before(d)}
+  const box=d.querySelector('div');bt.forEach(b=>box.appendChild(b))})}
 const ordOrig=window.ordCard;
 window.ordCard=function(o){let h=ordOrig(o);const ex=[],rl=o.relay;
   if(rl||o.relayShop)h=h.replace(/<button class="b sm" onclick="B\(this,\(\)=>deliver\(\d+\)\)">Marquer comme livré<\/button>/,'');

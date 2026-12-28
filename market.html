@@ -353,8 +353,8 @@ function ordCard(o){const st=OST[o.status]||['',o.status],pc=o.kind==='credit'&&
   return `<div class="bx"><div class="row" style="align-items:center"><b style="flex:3">${esc(o.title)}${o.qty>1?' × '+o.qty:''}</b><span class="st ${st[0]}" style="flex:none">${st[1]}</span></div>
 <div class="mut">${o.kind==='credit'?'Crédit · '+F(o.daily)+'/jour pendant '+o.days+' jours':'Paiement en ligne'} · ${F(o.total)}</div>${o.kind==='credit'?`<div class="pg"><i style="width:${pc}%"></i></div><div class="mut">${F(o.paid||0)} cotisés sur ${F(o.total)}</div>`:''}
 <div style="margin-top:6px"><b>${esc(o.buyer)}</b> · ${esc(o.phone)}<br><span class="mut">${esc(o.address)}</span></div>
-<div>${o.phone?`<a class="g sm" target="_blank" rel="noopener" href="${esc(waLink(o.phone,'Bonjour '+o.buyer+', au sujet de votre commande « '+o.title+' » sur le Afreasy Market.'))}">WhatsApp client</a>`:''}${['ready','paid'].includes(o.status)?`<button class="b sm" onclick="B(this,()=>deliver(${o.id}))">Marquer comme livré</button>`:''}</div>
-${o.status==='delivered'?`<div class="mut" style="margin-top:6px">${o.payout==='paid'?'✅ Versé':'Versement de '+F(o.payoutNet)+' avant le '+new Date(o.due).toLocaleString('fr-FR',{timeZone:'Africa/Lagos',dateStyle:'short',timeStyle:'short'})}</div>`:''}
+<div class="oact">${['ready','paid'].includes(o.status)?`<button class="b sm" onclick="B(this,()=>deliver(${o.id}))">Marquer comme livré</button>`:''}${o.phone?`<a class="g sm" target="_blank" rel="noopener" href="${esc(waLink(o.phone,'Bonjour '+o.buyer+', au sujet de votre commande « '+o.title+' » sur le Afreasy Market.'))}">WhatsApp client</a>`:''}</div>
+${o.status==='delivered'?`<div class="mut" style="margin-top:6px">${o.payout==='paid'?'✅ Versé':o.payout==='wallet'?'✅ '+F(o.payoutNet)+' dans votre solde':(o.due&&!isNaN(Date.parse(o.due))?'Versement de '+F(o.payoutNet)+' avant le '+new Date(o.due).toLocaleString('fr-FR',{timeZone:'Africa/Lagos',dateStyle:'short',timeStyle:'short'}):'🔎 L’équipe Afreasy vérifie la livraison. '+F(o.payoutNet)+' passeront ensuite dans votre solde.')}</div>`:''}
 ${o.status==='saving'?'<div class="mut" style="margin-top:6px">Vous pourrez livrer quand la cotisation sera complète. L’argent est gardé par Afreasy.</div>':''}</div>`}
 async function deliver(id){if(!confirm('Confirmez-vous avoir livré ce produit au client ? L’équipe Afreasy vérifie la livraison, puis l’argent passe dans votre solde.'))return;await api('mkOrderDeliver',{id});ME=await api('mkMyShop');toast('Livraison déclarée. Vérification en cours.','ok');dash('ord')}
 async function prodSt(id,st){await api('mkProdStatus',{id,status:st});ME=await api('mkMyShop');dash('prod')}
@@ -413,8 +413,8 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
   toast(st==='active'?'Annonce publiée.':'Annonce enregistrée.','ok');ME=await api('mkMyShop');dash('prod')}
 
 </script>
-<script src="xmas.js?v=2.74"></script>
-<script src="gv2.js?v=2.74"></script>
+<script src="xmas.js?v=2.75"></script>
+<script src="gv2.js?v=2.75"></script>
 <script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
