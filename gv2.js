@@ -578,9 +578,8 @@ ${!sv&&!dc?`<div class="qrow"><span>🚚 Livraison</span><b>${p.ship&&p.ship.mod
 ${dc?'<div class="note ok">📄 Après le paiement, le lien de téléchargement apparaît dans « Mes achats » (valable 48 h).</div>':`<label class="l">Votre nom</label><input id="on" autocomplete="name" placeholder="Nom et prénom">
 <label class="l">Téléphone (WhatsApp)</label><div class="phone"><button type="button" class="cob" id="cob"><span class="fl">${flag(CO[0][2])}</span> +${CO[0][1]} ▾</button><input id="op" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Ex. : 01 97 00 00 00"></div>
 <label class="l">${sv?'Adresse (facultatif)':'Adresse de livraison'}</label><textarea id="oa" rows="2" placeholder="Ville, quartier, repère"></textarea>
-<label style="display:flex;gap:10px;margin:10px 0;align-items:flex-start"><input type="checkbox" id="orc" style="width:auto;margin:3px 0"><span><b>Faire livrer quelqu’un d’autre</b><br><span class="mut">Vous commandez depuis un autre pays ? Indiquez la personne qui reçoit le colis (famille, ami).</span></span></label>
-<div id="orb" style="display:none"><label class="l">Nom du destinataire</label><input id="orn" maxlength="60" placeholder="Nom et prénom"><label class="l">Téléphone du destinataire (avec l’indicatif)</label><input id="orp" type="tel" inputmode="tel" placeholder="Ex. +229 01 97 00 00 00"><div class="mut">Le vendeur et le livreur appellent cette personne.</div></div>`}
-<div class="note">Vous payez par Mobile Money. Le vendeur est prévenu${dc?'':' et vous livre'}. Un problème ? Il peut être signalé depuis « Mes achats ».${!sv&&!dc?'<br>Si le produit est épuisé chez ce vendeur, il peut vous être livré par un vendeur partenaire certifié Afreasy, au même prix et avec la même référence. À défaut, vous êtes remboursé.':''}</div>
+`}
+<div class="note ok">🔒 <b>Votre argent est protégé par Afreasy.</b> Le vendeur ne peut le retirer qu’après la livraison. En cas de problème, vous êtes remboursé.</div>
 <button class="b" id="ob">Continuer vers le paiement</button><button class="g" onclick="this.closest('.sheet').remove()">Annuler</button></div>`;
   document.body.appendChild(sh);
   const upd=()=>{if($('#qv'))$('#qv').textContent=qn;$('#qt').textContent=F(unit()*qn);if($('#qm')){$('#qm').disabled=qn<=1;$('#qp').disabled=qn>=mx}};
