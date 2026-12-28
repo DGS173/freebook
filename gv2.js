@@ -145,7 +145,7 @@ function openChat(thread,title,opts){opts=opts||{};
     box.querySelectorAll('[data-e]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('[data-fid]'))return;const m=list.find(x=>x.id==e.dataset.e);if(!m)return;
       const sh=sheet(`<h1>Modifier mon message</h1><textarea id="gve" rows="3" maxlength="1000">${esc(m.body)}</textarea><button class="gvbtn" id="gvok">Enregistrer</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
       q('#gvok',sh).onclick=function(){busy(this,async()=>{await gapi('chatEdit',{id:m.id,text:q('#gve',sh).value});sh.remove();await load()})}})};
-  async function load(){try{const j=await gapi('chatList',{thread},true);role=j.role;if(j.canCall&&!w.querySelector('.gvcb')&&window.gvCall){const cb=document.createElement('button');cb.type='button';cb.className='gvcb';cb.textContent='📞 Appeler';cb.onclick=()=>window.gvCall.start(thread,title||'Vendeur');w.querySelector('.gvh').appendChild(cb)}draw(j.msgs)}catch(e){if(!stop){box.innerHTML=`<div class="gvx d">${esc(e.message)}</div>`;stop=true}}}
+  async function load(){try{const j=await gapi('chatList',{thread},true);role=j.role;draw(j.msgs)}catch(e){if(!stop){box.innerHTML=`<div class="gvx d">${esc(e.message)}</div>`;stop=true}}}
   q('#gvf',w).onsubmit=async ev=>{ev.preventDefault();const t=ta.value.trim();if(!t)return;ta.value='';ta.style.height='auto';
     try{await gapi('chatSend',{thread,text:t,productId:opts.productId||0});await load()}catch(e){ta.value=t}};
   q('#gva',w).onclick=()=>{const m=sheet(`<h1>Joindre un fichier</h1><p class="gvm">Photo, capture d’écran ou document PDF.</p><button class="gvbtn" data-a="cam">📷 Prendre une photo</button><button class="gvbtn g" data-a="gal">🖼️ Photo ou capture d’écran de la galerie</button><button class="gvbtn g" data-a="pdf">📄 Document PDF</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
@@ -1013,93 +1013,6 @@ window._gvimp=openImport;
   function start(){let on=false;try{on=localStorage.getItem('gvRd')==='1'&&!!tk()}catch(e){}if(!on||poll)return;poll=setInterval(()=>{look();sweep()},8000);setTimeout(look,2500)}
   window.addEventListener('load',start);document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});
   if(/[?&]rider=1\b/.test(location.search))window.addEventListener('load',()=>setTimeout(()=>{try{openRider()}catch(e){}},1200));
-})();
-/* ---------- Appels audio entre vendeurs (gratuits, dans l'application ; les numéros restent cachés) ---------- */
-(function(){
-const st=document.createElement('style');st.textContent=`.gvcb{border:0;background:var(--gp,#0a5a52);color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
-.gvcall{position:fixed;inset:0;z-index:300;background:linear-gradient(180deg,#0a3f39,#0b5d4e 55%,#0a3f39);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 64px) 24px calc(env(safe-area-inset-bottom,0px) + 52px);font:16px/1.4 'Bricolage Grotesque',system-ui,sans-serif;text-align:center}
-.gvcall .av{width:124px;height:124px;border-radius:50%;background:#fff;color:#0a5a52;display:flex;align-items:center;justify-content:center;font-size:3.4rem;font-weight:800;margin:0 auto 22px;position:relative}
-.gvcall.ring .av:before,.gvcall.ring .av:after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid rgba(255,255,255,.55);animation:gvrp 1.6s infinite}.gvcall.ring .av:after{animation-delay:.8s}
-@keyframes gvrp{from{transform:scale(.92);opacity:.9}to{transform:scale(1.32);opacity:0}}
-.gvcall h2{margin:0;font-size:1.65rem}.gvcall .tp{font-size:.9rem;opacity:.8;margin-bottom:6px}.gvcall .stx{opacity:.9;margin-top:8px;font-size:1.1rem;min-height:1.6em}
-.gvcall .sec{font-size:.8rem;opacity:.7;max-width:290px;margin:0 auto}
-.gvcall .bt{display:flex;gap:38px;justify-content:center;align-items:flex-start}
-.gvcall .bt div{display:flex;flex-direction:column;align-items:center}.gvcall .bt button{border:0;width:76px;height:76px;border-radius:50%;font-size:1.9rem;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.gvcall .bt span{font-size:.84rem;margin-top:9px;opacity:.92}
-.gvcall .rd{background:#d93a2b}.gvcall .gr{background:#1fa463;animation:gvpl 1.2s infinite}@keyframes gvpl{50%{transform:scale(1.08)}}.gvcall .mu{background:rgba(255,255,255,.2)}.gvcall .mu.on{background:#fff;color:#0a5a52}`;
-document.head.appendChild(st);
-let cur=null,ctx=null,rt=0,bt=0;
-const sel=()=>{try{const o=JSON.parse(localStorage.getItem('gvbal')||'null');return !!(o&&o.s&&o.k===tk().slice(-10))||!!(typeof ME!=='undefined'&&ME&&ME.shop)}catch(e){return false}};
-const unlock=()=>{try{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();if(cur&&cur.in&&!rt&&ctx.state!=='closed')ringStart()}catch(e){}};
-['touchstart','pointerdown','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true,capture:true}));
-function ringOnce(){if(!ctx||ctx.state!=='running')return;const t=ctx.currentTime;
-  for(let i=0;i<4;i++)[880,1175].forEach(f=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(ctx.destination);const s=t+i*.24;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.95,s+.02);g.gain.setValueAtTime(.95,s+.13);g.gain.linearRampToValueAtTime(0,s+.18);o.start(s);o.stop(s+.2)})}
-function ringStart(){if(rt)return;ringOnce();try{navigator.vibrate&&navigator.vibrate([500,200,500,200,500])}catch(e){}rt=setInterval(()=>{ringOnce();try{navigator.vibrate&&navigator.vibrate([500,200,500,200,500])}catch(e){}},2600)}
-function ringStop(){if(rt){clearInterval(rt);rt=0}try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
-function backStart(){if(bt)return;const f=()=>{if(!ctx||ctx.state!=='running')return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=425;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.03);g.gain.setValueAtTime(.22,t+1);g.gain.linearRampToValueAtTime(0,t+1.05);o.start(t);o.stop(t+1.1)};f();bt=setInterval(f,3500)}
-function backStop(){if(bt){clearInterval(bt);bt=0}}
-async function clearNotif(){try{const r=await navigator.serviceWorker.getRegistration();if(r)(await r.getNotifications({tag:'tg-call'})).forEach(n=>n.close())}catch(e){}}
-const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-function screen(o){const d=document.createElement('div');d.className='gvcall'+(o.mode==='in'||o.mode==='out'?' ring':'');d.setAttribute('role','dialog');d.setAttribute('aria-label','Appel');
-  const ini=(String(o.name||'?').trim()[0]||'?').toUpperCase();
-  d.innerHTML=`<div><div class="av">${esc(ini)}</div><div class="tp">${o.mode==='in'?'Appel entrant · Afreasy':'Appel Afreasy'}</div><h2>${esc(o.name||'Vendeur')}</h2><div class="stx" aria-live="polite">${esc(o.status||'')}</div></div><div class="sec">Appel gratuit dans l’application. Votre numéro reste caché.</div><div class="bt"></div>`;
-  document.body.appendChild(d);document.body.style.overflow='hidden';
-  const bts=d.querySelector('.bt'),add=(cls,ic,lb,fn)=>{const w=document.createElement('div');w.innerHTML=`<button type="button" class="${cls}" aria-label="${esc(lb)}">${ic}</button><span>${esc(lb)}</span>`;w.firstChild.onclick=fn;bts.appendChild(w);return w.firstChild};
-  return{el:d,add,clear:()=>{bts.innerHTML=''},status:t=>{d.querySelector('.stx').textContent=t},ring:on=>d.classList.toggle('ring',!!on),close:()=>{d.remove();if(!document.querySelector('.gvp'))document.body.style.overflow=''}}}
-function cleanup(){const c=cur;if(!c)return;ringStop();backStop();clearInterval(c.pt);clearInterval(c.tt);clearTimeout(c.to);try{c.pc&&c.pc.close()}catch(e){}try{c.stream&&c.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{c.au&&c.au.remove()}catch(e){}clearNotif()}
-function finish(msg,ms){const c=cur;if(!c||c.done)return;c.done=1;cleanup();c.ui.clear();c.ui.ring(false);c.ui.status(msg);setTimeout(()=>{c.ui.close()},ms||1800);cur=null}
-function wire(c){ // ce qui est commun à l'appelant et à l'appelé : micro coupé, raccrocher, durée, état de la ligne
-  c.ui.clear();
-  c.ui.add('rd','<i style="display:inline-block;transform:rotate(135deg);font-style:normal">📞</i>','Raccrocher',()=>hang(c));
-  c.ui.ring(false)}
-async function hang(c){if(c!==cur)return;const t=c.t0?' · '+mmss(Math.round((Date.now()-c.t0)/1000)):'';if(c.id)gapi('callEnd',{id:c.id},true).catch(()=>{});finish('Appel terminé'+t)}
-function connected(c){if(c.t0)return;c.t0=Date.now();ringStop();backStop();c.ui.ring(false);const sc=c.ui.el.querySelector('.sec');if(sc)sc.style.visibility='hidden';c.ui.status('00:00');c.tt=setInterval(()=>c.ui.status(mmss(Math.round((Date.now()-c.t0)/1000))),1000)}
-function watch(c){c.pc.onconnectionstatechange=()=>{const s=c.pc.connectionState;if(s==='connected')connected(c);else if(s==='failed')finish('Connexion perdue. Réessayez.',2200)};
-  c.pt=setInterval(async()=>{if(c!==cur)return;try{const j=await gapi('callPoll',{id:c.id},true);
-    if(c.out&&j.status==='live'&&j.answer&&!c.rem){c.rem=1;backStop();wire(c);c.ui.status('Connexion…');await c.pc.setRemoteDescription({type:'answer',sdp:j.answer})}
-    if(j.status==='declined')finish('Appel refusé');else if(j.status==='missed')finish(c.out?'Pas de réponse':'Appel manqué');else if(j.status==='ended'&&c!==null)finish('Appel terminé'+(c.t0?' · '+mmss(Math.round((Date.now()-c.t0)/1000)):''))}catch(e){}},1500)}
-const gathered=pc=>new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();let rl=0;const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);ok()}};pc.addEventListener('icegatheringstatechange',f);pc.addEventListener('icecandidate',e=>{if(e.candidate&&e.candidate.type==='relay'&&!rl){rl=1;setTimeout(ok,600)}});setTimeout(ok,3500)});
-async function mic(){try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){throw new Error('Autorisez le micro pour passer ou recevoir un appel.')}}
-function mkPC(c,ice){const pc=new RTCPeerConnection({iceServers:ice&&ice.length?ice:[{urls:'stun:stun.cloudflare.com:3478'}]});c.pc=pc;c.stream.getTracks().forEach(t=>pc.addTrack(t,c.stream));
-  const au=document.createElement('audio');au.autoplay=true;au.setAttribute('playsinline','');au.style.display='none';document.body.appendChild(au);c.au=au;pc.ontrack=e=>{au.srcObject=e.streams[0];au.play().catch(()=>{})};return pc}
-async function startCall(thread,name){
-  if(needLogin())return;if(cur){say('Un appel est déjà en cours.');return}
-  if(!window.RTCPeerConnection||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('Ce navigateur ne permet pas les appels. Ouvrez Afreasy dans Chrome.','bad');return}
-  unlock();const ui=screen({name,status:'Préparation…',mode:'out'});const c=cur={ui,out:1,name};
-  ui.add('rd','<i style="display:inline-block;transform:rotate(135deg);font-style:normal">📞</i>','Annuler',()=>hang(c));
-  try{
-    const [cfg,stream]=await Promise.all([gapi('callConfig',{},true),mic()]);if(c!==cur){stream.getTracks().forEach(t=>t.stop());return}
-    c.stream=stream;const pc=mkPC(c,cfg.ice);const off=await pc.createOffer();await pc.setLocalDescription(off);await gathered(pc);
-    const j=await gapi('callStart',{thread,offer:pc.localDescription.sdp},true);if(c!==cur){gapi('callEnd',{id:j.id},true).catch(()=>{});return}
-    c.id=j.id;ui.status('Ça sonne…');backStart();ui.ring(true);ui.clear();ui.add('rd','<i style="display:inline-block;transform:rotate(135deg);font-style:normal">📞</i>','Annuler',()=>hang(c));watch(c);
-    c.to=setTimeout(()=>{if(c===cur&&!c.t0){gapi('callEnd',{id:c.id},true).catch(()=>{});finish('Pas de réponse')}},46000)
-  }catch(e){if(c===cur)finish(e.message||'Appel impossible',2600)}}
-async function showIncoming(inc,ice){
-  if(cur){if(cur.id!==inc.id)gapi('callEnd',{id:inc.id},true).catch(()=>{});return}
-  const ui=screen({name:inc.from,status:'Appel entrant…',mode:'in'}),c=cur={ui,in:1,id:inc.id,name:inc.from};
-  ui.add('rd','<i style="display:inline-block;transform:rotate(135deg);font-style:normal">📞</i>','Refuser',()=>{gapi('callEnd',{id:c.id},true).catch(()=>{});finish('Appel refusé',900)});
-  ui.add('gr','📞','Répondre',async()=>{
-    ringStop();ui.status('Connexion…');
-    try{c.stream=await mic();const pc=mkPC(c,ice);await pc.setRemoteDescription({type:'offer',sdp:inc.offer});const an=await pc.createAnswer();await pc.setLocalDescription(an);await gathered(pc);
-      await gapi('callAnswer',{id:c.id,answer:pc.localDescription.sdp},true);if(c!==cur)return;wire(c);ui.status('Connexion…');watch(c);clearNotif()}
-    catch(e){if(c===cur){gapi('callEnd',{id:c.id},true).catch(()=>{});finish(e.message||'Réponse impossible',2600)}}});
-  c.pt=setInterval(async()=>{if(c!==cur||c.pc)return;try{const j=await gapi('callPoll',{id:c.id},true);if(j.status!=='ring'&&!c.pc)finish('Appel manqué')}catch(e){}},2000);
-  unlock();if(ctx&&ctx.state==='running')ringStart()}
-let chk=0;
-async function check(){if(cur||chk||!tk())return;chk=1;try{const j=await gapi('callPoll',{},true);if(j&&j.incoming)showIncoming(j.incoming,j.ice)}catch(e){}chk=0}
-try{const u=new URL(location.href);if(u.searchParams.get('call')){u.searchParams.delete('call');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);setTimeout(check,600)}}catch(e){}
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.call)check()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sel())check()});
-setInterval(()=>{if(!document.hidden&&sel())check()},20000);setInterval(micAsk,30000);setTimeout(micAsk,8000);
-async function micAsk(){
-  try{if(cur||!tk()||!sel()||!navigator.permissions||!navigator.mediaDevices)return;
-    if(document.querySelector('.gvs,.gvp,.gvcall'))return;
-    const last=+localStorage.getItem('gvmic')||0;if(last&&Date.now()-last<86400000)return;
-    const p=await navigator.permissions.query({name:'microphone'});if(p.state!=='prompt')return;
-    localStorage.setItem('gvmic',String(Date.now()));
-    const sh=sheet(`<h1>Activer les appels</h1><p class="gvm">Pour parler à un autre vendeur, Afreasy a besoin du micro. Votre téléphone vous le demande une seule fois, puis vous décrochez et vous parlez directement.</p><button class="gvbtn" id="gvmk">Autoriser le micro</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Plus tard</button>`);
-    sh.querySelector('#gvmk').onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());try{localStorage.setItem('gvmic','1')}catch(e){}sh.remove();say('Appels activés ✅','ok')}catch(e){sh.remove();say('Micro refusé. Vous pourrez l’autoriser dans les réglages du navigateur.','bad')}}}catch(e){}}
-window.gvCall={start:startCall,check,micAsk};
 })();
 window.GV={imp:()=>(window._gvimp?window._gvimp():null),chat:openChat,inbox:openInbox,id:openId,help:openHelp,ticket:newTicket,survey:maybeSurvey,usage:askUsage,deliv:delivRequest,track:delivTrack,rider:openRider,boot,
   download:async ref=>{const j=await gapi('mkDocLink',{ref});window.open(j.url,'_blank')},
