@@ -93,7 +93,7 @@ label.l{font-weight:600;font-size:.88rem;display:block;margin-top:6px}
 .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.stat div{background:var(--card);border-radius:14px;padding:10px;text-align:center;box-shadow:var(--shadow)}.stat b{display:block;font-size:1.2rem}.stat span{font-size:.74rem;color:var(--mut)}
 .pg{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}.pg i{display:block;height:100%;background:var(--pri2)}
 .leg{font-size:.8rem;color:var(--mut);text-align:center;margin:26px 0 10px}
-</style>
+.refrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.rf{white-space:nowrap;font-size:.95rem;letter-spacing:.01em}.cpy{border:1.5px solid #0b5d4e;background:#fff;color:#0b5d4e;font:inherit;font-weight:700;border-radius:999px;padding:7px 16px;cursor:pointer;flex:none}.cpy:active{background:#e3f1ee}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -114,6 +114,9 @@ async function api(a,d={},quiet){
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify({a,token:TK(),...d})});const j=await r.json();if(!j.ok)throw new Error(j.error||'Erreur');return j}
   catch(e){const m=e.message==='Failed to fetch'?'Connexion impossible. Vérifiez votre réseau.':e.message;if(!quiet)toast(m,'bad');throw new Error(m)}
 }
+function copyRef(t,b){const ok=()=>{if(b){b.textContent='Copié ✓';setTimeout(()=>{b.textContent='Copier'},2000)}toast('Référence copiée.','ok')};
+  const fb=()=>{try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}catch(e){toast('Copie impossible : appuyez longuement sur la référence.','bad')}};
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
 function toast(t,k){const e=document.createElement('div');e.className='toast '+(k||'');e.textContent=t;$('#tw').appendChild(e);setTimeout(()=>e.remove(),4200)}
 async function B(btn,fn){if(btn.dataset.busy)return;btn.dataset.busy=1;btn.disabled=true;const un=window.spinStart_?window.spinStart_(btn):()=>{};try{await fn()}catch(e){}finally{delete btn.dataset.busy;btn.disabled=false;un()}}
 const imgU=x=>/^https?:/.test(x)?x:API+'img/'+x;
@@ -135,6 +138,7 @@ async function route(){const p=new URLSearchParams(location.search);
   if(p.get('p'))return pageProduct(p.get('p'));
   if(p.get('b'))return pageShop(p.get('b'));
   if(p.get('o'))return pageOrder(p.get('o'));
+  if(p.get('v')==='track')return pageTrack();
   if(p.get('v')==='sell')return pageSell();
   if(p.get('s')!==null||p.get('c'))return pageSearch(p);
   return pageHome()}
@@ -162,7 +166,7 @@ function shopCard(s){return `<a class="shc" href="?b=${esc(s.slug)}" onclick="go
 /* ---------- accueil ---------- */
 async function pageHome(){document.title='Afreasy Market';
   R(shell(`<div class="cats" id="cts"></div><div class="ban"><div class="bn" style="background:linear-gradient(120deg,#0a5a52,#14907a)"><b>Payez petit à petit, recevez votre produit</b><span>Choisissez votre montant par jour. Votre argent est protégé jusqu’à la livraison.</span><a href="?s=&credit=1" onclick="S.f.credit=1;go('s=&credit=1');return false">Voir les produits à crédit</a></div><div class="bn" style="background:linear-gradient(120deg,#8a5a00,#d9961a)"><b>Vous vendez ? Ouvrez votre boutique en 2 minutes</b><span>Une boutique, un lien à partager, jusqu’à 5 photos par produit. Gratuit.</span><a href="?v=sell" onclick="go('v=sell');return false">Ouvrir ma boutique</a></div><div class="bn" style="background:linear-gradient(120deg,#142a52,#2f5fb0)"><b>Commandez directement sur WhatsApp</b><span>Discutez avec le vendeur, convenez de la livraison, payez à la réception.</span></div></div>
-<div class="trust"><div><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></i>Argent protégé jusqu’à la livraison</div><div><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg></i>Commande directe sur WhatsApp</div><div><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></i>Paiement Mobile Money</div></div><div id="hm">${skel(4)}</div>`,'home'));
+<div class="trust"><div><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></i>Argent protégé jusqu’à la livraison</div><div><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg></i>Commande directe sur WhatsApp</div><div><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></i>Paiement Mobile Money</div></div><a class="g" href="?v=track" onclick="go('v=track');return false" style="margin:4px 0 8px">📦 Suivre ma commande</a><div id="hm">${skel(4)}</div>`,'home'));
   if(window.autoSlide)autoSlide(document.querySelector('.ban'),4500);
   try{if(!HOME)HOME=await api('mkHome',{},true);CATS=HOME.cats;
     $('#cts').innerHTML=CATS.map(c=>`<div class="cat" onclick="S.f.cat='${c[0]}';S.f.q='';go('s=&c=${c[0]}')"><i>${ICO[c[0]]||'🛍️'}</i>${esc(c[1].split(' & ')[0])}</div>`).join('');
@@ -299,10 +303,34 @@ async function pageOrder(ref){R(shell('<div class="empty"><i>⏳</i>Vérificatio
   for(let i=0;i<14;i++){try{await fetch(WK+'verifier',{method:'POST',body:JSON.stringify({order_id:ref})})}catch(e){}
     let o;try{o=await api('mkOrderStatus',{ref},true)}catch(e){R(shell(`<div class="empty"><i>😕</i>${esc(e.message)}</div>`,''));return}
     if(o.status!=='pending'||i===13){const s=ST[o.status]||['',o.status];
-      R(shell(`<div class="bx" style="margin-top:16px"><h1>Votre commande</h1><span class="st ${s[0]}">${esc(s[1])}</span><p><b>${esc(o.title)}</b> × ${o.qty}<br>${F(o.total)} · ${esc(o.shop)}</p><p class="mut">Référence ${esc(o.ref)}</p>
+      R(shell(`<div class="bx" style="margin-top:16px"><h1>Votre commande</h1><span class="st ${s[0]}">${esc(s[1])}</span><p><b>${esc(o.title)}</b> × ${o.qty}<br>${F(o.total)} · ${esc(o.shop)}</p><div class="refrow"><span class="mut">Référence<br><b class="rf">${esc(o.ref)}</b></span><button type="button" class="cpy" onclick="copyRef('${esc(o.ref)}',this)">Copier</button></div>
 ${o.status==='paid'?'<div class="note ok">Paiement reçu ✅ Le vendeur vous contacte pour la livraison.</div>':o.status==='pending'?'<div class="note">Paiement non confirmé pour le moment. S’il a été débité, il sera confirmé automatiquement dans quelques minutes.</div>':''}
 ${o.whatsapp?`<a class="b wa" target="_blank" rel="noopener" href="${esc(waLink(o.whatsapp,'Bonjour, ma commande '+o.ref+' ('+o.title+').'))}">Écrire au vendeur</a>`:''}<a class="g" href="?" onclick="go('');return false">Retour au Market</a></div>`,''));return}
     await new Promise(r=>setTimeout(r,3000))}}
+
+/* ---------- suivre ma commande (sans compte) ---------- */
+const WA_SUPPORT='2290190637844';
+async function pageTrack(){document.title='Suivre ma commande · Afreasy Market';
+  let last='';try{last=localStorage.getItem('mkLast')||''}catch(e){}
+  R(shell(`<div class="bx" style="margin-top:16px"><h1>Suivre ma commande</h1><p class="mut">Pas besoin de compte. Entrez la référence reçue au paiement et les 4 derniers chiffres du téléphone utilisé pour la commande.</p>
+<label class="l">Référence de la commande</label><input id="tr" value="${esc(last)}" placeholder="MKT-XXXXXXXXXXXXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">
+<label class="l">4 derniers chiffres du téléphone</label><input id="t4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ex. 5467">
+<button class="b" id="tb">Voir ma commande</button><div id="tres"></div></div>`,''));
+  const go1=()=>B($('#tb'),async()=>{const ref=$('#tr').value.trim(),p4=$('#t4').value.trim();
+    if(ref.length<8){toast('Entrez la référence de la commande.','bad');return}
+    if(!/^\d{4}$/.test(p4)){toast('Entrez les 4 derniers chiffres du téléphone.','bad');return}
+    let o;try{o=await api('mkTrack',{ref,p4},true)}catch(e){$('#tres').innerHTML=`<div class="note bad">${esc(e.message)}</div>`;return}
+    const ST={pending:['w','En attente de paiement'],paid:['ok','Payée · le vendeur prépare la livraison'],delivered:['ok','Livrée'],cancelled:['d','Annulée'],dispute:['w','Problème signalé · l’équipe Afreasy s’en occupe']};
+    const DV={open:'Livreur en recherche',accepted:'Un livreur va chercher votre colis',picked:'Le livreur a récupéré votre colis',enroute:'Le livreur est en route vers vous',delivered:'Colis remis'};
+    const s=ST[o.status]||['',o.status],dv=o.delivery&&o.delivery.status&&o.delivery.status!=='cancelled'?o.delivery:null;
+    $('#tres').innerHTML=`<div style="margin-top:14px"><span class="st ${s[0]}">${esc(s[1])}</span><p><b>${esc(o.title)}</b> × ${o.qty}<br>${F(o.total)} · ${esc(o.shop)}</p><div class="refrow"><span class="mut">Référence<br><b class="rf">${esc(o.ref)}</b></span><button type="button" class="cpy" onclick="copyRef('${esc(o.ref)}',this)">Copier</button></div></div>
+${dv?`<div class="note">🛵 ${esc(DV[dv.status]||dv.status)}${dv.dropCode?`<br>Code à donner au livreur : <b>${esc(dv.dropCode)}</b>`:''}</div>`:''}
+${o.relay==='partner'?'<div class="note ok">🤝 Votre commande est livrée par un vendeur partenaire certifié Afreasy, au même prix. La référence ne change pas.</div>':o.relay==='search'?'<div class="note">🤝 Nous cherchons un vendeur partenaire pour livrer votre commande.</div>':''}
+${o.status==='paid'?'<div class="note ok">Paiement reçu ✅ Votre argent est protégé jusqu’à la livraison.</div>':o.status==='pending'?'<div class="note">Paiement non confirmé pour le moment. S’il a été débité, il sera confirmé automatiquement dans quelques minutes.</div>':''}
+${o.whatsapp?`<a class="b wa" target="_blank" rel="noopener" href="${esc(waLink(o.whatsapp,'Bonjour, ma commande '+o.ref+' ('+o.title+').'))}">Écrire au vendeur</a>`:''}
+<a class="g" target="_blank" rel="noopener" href="${esc(waLink(WA_SUPPORT,'Bonjour Afreasy, j’ai une question sur ma commande '+o.ref+'.'))}">Écrire à l’équipe Afreasy</a>`;
+    try{localStorage.setItem('mkLast',o.ref)}catch(e){}});
+  $('#tb').onclick=go1;$('#t4').onkeydown=e=>{if(e.key==='Enter')go1()}}
 
 /* ---------- espace vendeur ---------- */
 async function pageSell(){document.title='Vendre · Afreasy Market';
@@ -385,8 +413,8 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
   toast(st==='active'?'Annonce publiée.':'Annonce enregistrée.','ok');ME=await api('mkMyShop');dash('prod')}
 
 </script>
-<script src="xmas.js?v=2.73"></script>
-<script src="gv2.js?v=2.73"></script>
+<script src="xmas.js?v=2.74"></script>
+<script src="gv2.js?v=2.74"></script>
 <script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
