@@ -478,7 +478,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.71 · 28/12/2026';
+const APP_VERSION='2.72 · 28/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -724,7 +724,7 @@ function forgotH(){return `${head('Mot de passe oublié',"go('login')")}<div cla
 ${fld('fe','E-mail du compte','Ex. : jean@gmail.com','email','autocomplete="email"')}
 <button class="b" onclick="B(this,forgotSend)">Envoyer le code</button>
 <p class="mut">Pas d’e-mail enregistré sur votre compte ? Contactez l’assistance sur WhatsApp.</p></div>`}
-async function forgotSend(){const e=(val('fe')||'').trim();await api('forgotStart',{email:e});S.fe=e;go('forgot2');toast('Si cette adresse correspond à un compte, un code vient d’être envoyé.','ok')}
+async function forgotSend(){const e=(val('fe')||'').trim();await api('forgotStart',{email:e});S.fe=e;go('forgot2');toast('Un code vient d’être envoyé à cette adresse.','ok')}
 function forgot2H(){return `${head('Nouveau mot de passe',"go('forgot')")}<div class="box">
 <p class="mut" style="margin-top:0">Saisissez le code reçu à <b>${esc(S.fe)}</b> (valable 10 minutes), puis votre nouveau mot de passe.</p>
 ${fld('fc','Code reçu par e-mail','Ex. : 123456','text','inputmode="numeric" maxlength="6" autocomplete="one-time-code"')}${PB('fc')}
@@ -1278,8 +1278,8 @@ const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchP
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn())S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.71"></script>
-<script src="gv2.js?v=2.71"></script>
-<script src="grp.js?v=2.71"></script>
+<script src="xmas.js?v=2.72"></script>
+<script src="gv2.js?v=2.72"></script>
+<script src="grp.js?v=2.72"></script>
 </body>
 </html>
