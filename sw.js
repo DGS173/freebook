@@ -1,7 +1,7 @@
 /* Afreasy : service worker.
    À CHAQUE nouvelle version de l'application, changez le numéro ci-dessous (v1.6 -> v1.7...) :
    les clients voient alors « Mise à jour disponible ». */
-const VERSION = "tg-v2.68";
+const VERSION = "tg-v2.69";
 const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-afz-192.png", "icon-afz-512.png", "icon-afz-maskable-512.png", "logo-mark.png", "logo-full.png", "gv2.js", "grp.js", "xmas.js"];
 
 self.addEventListener("install", e => {
@@ -62,7 +62,8 @@ async function lire() {
       let max = after;
       for (const n of (j.notes || [])) {
         max = Math.max(max, n.id);
-        shown.push(self.registration.showNotification(n.title, { body: n.body, icon: ICON, badge: ICON, vibrate: [140, 70, 140], tag: "tg-n" + n.id, data: { url: n.url || ("?n=" + n.id) } }));
+        const ride = n.kind === "ride"; // course de livraison : alerte longue, reste affichée jusqu'à ce que le livreur la touche
+        shown.push(self.registration.showNotification(n.title, Object.assign({ body: n.body, icon: ICON, badge: ICON, vibrate: ride ? [600, 250, 600, 250, 600, 250, 600, 250, 600] : [140, 70, 140], tag: ride ? "tg-ride" : "tg-n" + n.id, data: { url: n.url || ("?n=" + n.id) } }, ride ? { requireInteraction: true, renotify: true } : {})));
       }
       if (max > after) await metaSet("last", max);
       let maxb = afterb;

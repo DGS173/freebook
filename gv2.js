@@ -411,7 +411,8 @@ async function openRider(){if(needLogin())return;await boot();
   try{me=(await gapi('riderMe',{},true)).rider}catch(e){c.innerHTML=`<div class="gvx d">${esc(e.message)}</div>`;return}
   if(!me||me.status==='rejected')return applyRider(w,me);
   if(me.status==='pending'){c.innerHTML='<div class="gvx w" style="text-align:center"><div style="font-size:2.6rem">⏳</div><b>Dossier en cours d’examen</b><p class="gvm">Vous serez prévenu dès que votre compte livreur est vérifié.</p></div>';return}
-  if(me.status==='blocked'){c.innerHTML='<div class="gvx d"><b>Compte livreur suspendu</b><div class="gvm">Contactez l’assistance.</div></div>';return}
+  if(me.status==='blocked'){try{localStorage.removeItem('gvRd')}catch(e){}c.innerHTML='<div class="gvx d"><b>Compte livreur suspendu</b><div class="gvm">Contactez l’assistance.</div></div>';return}
+  try{localStorage.setItem('gvRd','1')}catch(e){}
   let watch=null,last=0,active=new Set();
   const track=()=>{if(!navigator.geolocation||watch!==null||!active.size)return;
     watch=navigator.geolocation.watchPosition(p=>{const n=Date.now();if(n-last<12000)return;last=n;active.forEach(id=>gapi('riderLoc',{id,lat:p.coords.latitude,lng:p.coords.longitude},true).catch(()=>{}))},()=>{say('Activez la localisation du téléphone pour être suivi pendant la course.','bad')},{enableHighAccuracy:true,maximumAge:5000});};
@@ -419,17 +420,19 @@ async function openRider(){if(needLogin())return;await boot();
   w._timer=null;const oldDone=w._done;w._done=()=>{untrack();oldDone()};
   async function load(){let j;try{j=await gapi('riderOpen',{},true)}catch(e){c.innerHTML=`<div class="gvx d">${esc(e.message)}</div>`;return}
     active=new Set(j.mine.map(m=>m.id));if(active.size)track();else untrack();
-    c.innerHTML=`<div class="gvx ok"><span class="gvsh">✔ Livreur vérifié</span><div class="gvm" style="margin-top:6px">Zone : ${esc(me.zone||'')}. Le client vous paie à l’arrivée. Gardez l’application ouverte pendant une course : votre position n’est partagée que pendant la course.</div></div>
-<h2>Mes courses en cours</h2>${j.mine.length?j.mine.map(m=>`<div class="gvx w"><b>${esc(m.title)}</b> <span class="gvchip">${esc((DST[m.status]||[0,m.status])[1])}</span><div class="gvm">De : ${esc(m.from_txt)}<br>Vers : ${esc(m.to_txt)}<br>Prix : <b>${fF(m.price||m.offer)}</b> (payé par le client à l’arrivée)</div>
+    c.innerHTML=`<div class="gvx ok"><span class="gvsh">✔ Livreur vérifié</span><div class="gvm" style="margin-top:6px">Zone : ${esc(me.zone||'')}. Le client vous remet les frais de livraison en espèces à la réception. Gardez l’application ouverte pendant une course : votre position n’est partagée que pendant la course.</div></div>
+<h2>Mes courses en cours</h2>${j.mine.length?j.mine.map(m=>m.kind==='seller'?`<div class="gvx w"><b>📦 ${esc(m.title)}</b> <span class="gvchip">${esc((DST[m.status]||[0,m.status])[1])}</span><div class="gvm">📍 Retrait : ${esc(m.from_txt)}<br>🏁 Livraison : ${esc(m.to_txt)}<br>💵 ${m.fee>0?`À encaisser en espèces auprès du client : <b>${fF(m.fee)}</b>`:`Course payée par le vendeur : <b>${fF(m.price||m.offer)}</b>`}</div>
+${m.sphone?`<a class="gvbtn g sm" href="tel:+${esc(String(m.sphone).replace(/\D/g,''))}">📞 Appeler le vendeur (adresse de la boutique)</a>`:''}
+${m.status==='accepted'?`<button class="gvbtn sm" data-pk="${m.id}">Colis récupéré</button>`:`<button class="gvbtn sm" data-dl="${m.id}">Colis remis au client</button>`}</div>`:`<div class="gvx w"><b>${esc(m.title)}</b> <span class="gvchip">${esc((DST[m.status]||[0,m.status])[1])}</span><div class="gvm">De : ${esc(m.from_txt)}<br>Vers : ${esc(m.to_txt)}<br>Prix : <b>${fF(m.price||m.offer)}</b> (payé par le client à l’arrivée)</div>
 ${m.status==='accepted'?`<label class="gvl">Code de retrait donné par le vendeur</label><input data-pc="${m.id}" inputmode="numeric" maxlength="4" placeholder="4 chiffres"><button class="gvbtn sm" data-pk="${m.id}">Colis récupéré</button>`:`<label class="gvl">Code de remise donné par le client</label><input data-dc="${m.id}" inputmode="numeric" maxlength="4" placeholder="4 chiffres"><button class="gvbtn sm" data-dl="${m.id}">Colis remis</button>`}
 <button class="gvbtn g sm" data-ch="${m.id}">💬 Client</button></div>`).join(''):'<div class="gvm">Aucune course en cours.</div>'}
-<h2>Courses disponibles</h2>${j.open.length?j.open.map(m=>`<div class="gvx"><b>${esc(m.title)}</b><div class="gvm">De : ${esc(m.from_txt)}<br>Vers : ${esc(m.to_txt)}<br>Prix proposé : <b>${fF(m.offer)}</b> · ${fdt(m.created)}</div><button class="gvbtn sm" data-ac="${m.id}">Accepter</button><button class="gvbtn g sm" data-oc="${m.id}">💬 Négocier le prix</button></div>`).join(''):'<div class="gvm">Aucune course pour le moment. Cette page se met à jour toute seule.</div>'}`;
+<h2>Courses disponibles</h2>${j.open.length?j.open.map(m=>m.kind==='seller'?`<div class="gvx"><b>📦 ${esc(m.title)}</b><div class="gvm">📍 Retrait : ${esc(m.from_txt)}<br>🏁 Livraison : ${esc(m.to_txt)}<br>💵 ${m.fee>0?`À encaisser en espèces auprès du client : <b>${fF(m.fee)}</b>`:`Course payée par le vendeur : <b>${fF(m.offer)}</b>`} · ${fdt(m.created)}</div><button class="gvbtn sm" data-ac="${m.id}">Accepter la course</button></div>`:`<div class="gvx"><b>${esc(m.title)}</b><div class="gvm">De : ${esc(m.from_txt)}<br>Vers : ${esc(m.to_txt)}<br>Prix proposé : <b>${fF(m.offer)}</b> · ${fdt(m.created)}</div><button class="gvbtn sm" data-ac="${m.id}">Accepter</button><button class="gvbtn g sm" data-oc="${m.id}">💬 Négocier le prix</button></div>`).join(''):'<div class="gvm">Aucune course pour le moment. Cette page se met à jour toute seule.</div>'}`;
     const all=[...j.mine,...j.open];
     c.querySelectorAll('[data-ch],[data-oc]').forEach(b=>b.onclick=()=>{const m=all.find(x=>x.id==(b.dataset.ch||b.dataset.oc));if(m)openChat(m.thread,'Client')});
-    c.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{const sh=sheet(`<h1>Accepter la course</h1><p class="gvm">Vous allez récupérer le colis chez le vendeur puis le remettre au client contre son code.</p><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="rs" style="width:auto;margin-top:5px"><span>J’autorise le partage de ma position <b>pendant cette course uniquement</b>.</span></label><button class="gvbtn" id="rok">Accepter la course</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
+    c.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{const sh=sheet(`<h1>Accepter la course</h1><p class="gvm">Vous allez appeler le vendeur pour l’adresse de sa boutique, récupérer le colis, puis le remettre au client.</p><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="rs" style="width:auto;margin-top:5px"><span>J’autorise le partage de ma position <b>pendant cette course uniquement</b>.</span></label><button class="gvbtn" id="rok">Accepter la course</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
       q('#rok',sh).onclick=function(){busy(this,async()=>{if(!q('#rs',sh).checked){say('Cochez l’autorisation pour accepter.','bad');return}await gapi('riderAccept',{id:Number(b.dataset.ac),share:true});sh.remove();say('Course acceptée.','ok');load()})}});
-    c.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>busy(b,async()=>{await gapi('riderPickup',{id:Number(b.dataset.pk),code:q('[data-pc="'+b.dataset.pk+'"]',c).value});say('Retrait confirmé.','ok');load()}));
-    c.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>busy(b,async()=>{await gapi('riderDeliver',{id:Number(b.dataset.dl),code:q('[data-dc="'+b.dataset.dl+'"]',c).value});say('Livraison confirmée. Faites-vous payer par le client.','ok');load()}))}
+    c.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>busy(b,async()=>{const ci=q('[data-pc="'+b.dataset.pk+'"]',c);await gapi('riderPickup',{id:Number(b.dataset.pk),code:ci?ci.value:''});say('Retrait confirmé.','ok');load()}));
+    c.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>busy(b,async()=>{const ci=q('[data-dc="'+b.dataset.dl+'"]',c),r=await gapi('riderDeliver',{id:Number(b.dataset.dl),code:ci?ci.value:''});say(r.collect>0?'Livraison confirmée. Encaissez '+fF(r.collect)+' en espèces auprès du client.':'Livraison confirmée.','ok');load()}))}
   load();w._timer=setInterval(()=>{if(!document.hidden&&!stack.some(x=>x!==w&&x.classList.contains('gvp')&&x.parentNode)&&!document.querySelector('.gvs'))load()},9000)}
 async function applyRider(w,me){const c=q('.gvc',w);
   let s;try{s=await gapi('idStatus',{},true)}catch(e){c.innerHTML=`<div class="gvx d">${esc(e.message)}</div>`;return}
@@ -444,6 +447,44 @@ async function applyRider(w,me){const c=q('.gvc',w);
 <div class="gvx" style="font-size:.86rem">🔒 Votre pièce et votre selfie restent visibles uniquement par l’équipe Afreasy. Après votre candidature, l’équipe valide votre profil de livreur.</div><button class="gvbtn" id="rsd">Envoyer ma candidature</button>`;
   q('#rsd',c).onclick=function(){busy(this,async()=>{await gapi('riderApply',{zone:q('#rz',c).value,vehicle:q('#rv',c).value});say('Candidature envoyée. L’équipe vous répond vite.','ok');w.close()})}}
 
+/* ---------- Compte de retrait unique (logos MTN / Moov / Celtiis), commun à l'Épargne et au Market ---------- */
+const NETIMG={'MTN MoMo':'net-momo.png','Moov Money':'net-moov.png','Celtiis Cash':'net-celtiis.png'};
+const netImg=(n,sz)=>NETIMG[n]?`<img src="${NETIMG[n]}" alt="" style="width:${sz||30}px;height:${sz||30}px;object-fit:contain;border-radius:8px;flex:none" onerror="this.remove()">`:'';
+const WCOUNTRIES=['Bénin','Togo','Côte d’Ivoire','Burkina Faso','Niger','Mali','Sénégal','Guinée','Nigeria','Ghana','Cameroun','Gabon','Congo','RD Congo','Tchad','Mauritanie'];
+const wcNets=c=>c==='Bénin'?['MTN MoMo','Moov Money','Celtiis Cash']:c==='Togo'?['Moov Money','T-Money']:['MTN MoMo','Moov Money','Orange Money','Wave'];
+const wcNetBtns=(c,sel)=>wcNets(c).map(n=>`<button type="button" data-n="${esc(n)}" style="border:2px solid ${sel===n?'#0b5d4e':'#d5dedb'};background:${sel===n?'#e6f2ef':'#fff'};border-radius:14px;padding:9px 4px;display:grid;justify-items:center;gap:5px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;color:inherit">${netImg(n,34)||'<span style="height:34px"></span>'}<span>${esc(n)}</span></button>`).join('');
+const wcDt=t=>{try{return new Date(t).toLocaleString('fr-FR',Object.assign({day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'},tz))}catch(e){return''}};
+const WACC={
+  load:()=>gapi('wdAccount',{},true),
+  box(j,done){
+    const a=j.acc,p=j.pend,card='border:1px solid #d5dedb;border-radius:16px;background:#fff;padding:14px;margin:12px 0';
+    let h=`<div style="${card}"><b>Compte de retrait</b>`;
+    h+=a?`<div style="display:flex;align-items:center;gap:12px;margin:10px 0">${netImg(a.net,42)}<div style="min-width:0"><b>${esc(a.net)}</b> · ${esc(a.num)}<br><span class="mut">${esc(a.name)} · <span style="color:#0b7a4b;font-weight:700">approuvé ✓</span></span></div></div>`
+      :`<p class="mut" style="margin:8px 0">Aucun compte de retrait approuvé. Enregistrez votre numéro Mobile Money : l’équipe Afreasy le vérifie avant votre premier retrait.</p>`;
+    if(p)h+=`<div style="background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:10px;margin:8px 0;font-size:.88rem"><b>${p.first?'En cours de vérification':'Changement demandé'}</b><br>${netImg(p.net,22)} ${esc(p.net)} · ${esc(p.num)}<br><span class="mut">${p.first?'Il sera utilisé dès son approbation par l’équipe.':'Votre ancien compte reste utilisé. L’équipe Afreasy vérifie la demande à partir du '+esc(wcDt(p.readyAt))+'.'}</span><br><a href="#" onclick="WACC.cancel('${done}');return false" style="color:#b3261e;font-weight:700">Annuler la demande</a></div>`;
+    if(j.holdUntil)h+=`<div style="background:#fdecea;border:1px solid #f1b5af;border-radius:12px;padding:10px;margin:8px 0;font-size:.88rem"><b>Retraits suspendus par sécurité</b><br><span class="mut">Votre mot de passe, PIN, e-mail ou numéro a changé : les retraits reprennent le ${esc(wcDt(j.holdUntil))}.</span></div>`;
+    h+=`<div class="mut" style="font-size:.82rem;margin:6px 0 10px">Les retraits sont envoyés uniquement sur ce compte. Limite : ${fF(j.dayMax)} par 24 h. Un changement de numéro est vérifié par l’équipe après ${j.chgH} h.</div>`;
+    h+=`<button style="width:100%;border:2px solid #0b5d4e;background:#fff;color:#0b5d4e;border-radius:999px;padding:11px;font:inherit;font-weight:700;cursor:pointer" onclick="WACC.open('${done}')">${a?'Changer de compte de retrait':'Enregistrer mon compte de retrait'}</button></div>`;return h},
+  async cancel(done){if(!confirm('Annuler la demande de compte de retrait ?'))return;try{await gapi('wdAccountCancel',{});say('Demande annulée.','ok');if(window[done])window[done]()}catch(e){}},
+  async open(done){let j;try{j=await WACC.load()}catch(e){return}
+    if(j.holdUntil){say('Retraits suspendus jusqu’au '+wcDt(j.holdUntil)+' (sécurité).','bad');return}
+    let country=(j.acc&&j.acc.country)||'Bénin',net='';
+    const sh=sheet(`<h1>Compte de retrait</h1><p class="gvm">Vos retraits sont envoyés uniquement sur ce compte, après approbation par l’équipe Afreasy.${j.acc?` Un changement est vérifié après ${j.chgH} h : votre ancien compte reste utilisé en attendant.`:''}</p>
+<label class="gvl">Pays</label><select id="wcc">${WCOUNTRIES.map(c=>`<option ${c===country?'selected':''}>${esc(c)}</option>`).join('')}</select>
+<label class="gvl">Réseau Mobile Money</label><div id="wcn" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+<label class="gvl">Numéro Mobile Money (sans l’indicatif du pays)</label><input id="wcm" type="tel" inputmode="tel" autocomplete="off" placeholder="Ex. 01 97 00 00 00">
+<label class="gvl">Nom du titulaire (comme sur le compte)</label><input id="wct" maxlength="60" autocomplete="off">
+${j.pin?`<label class="gvl">Code PIN</label><input id="wcp" type="password" inputmode="numeric" maxlength="6" autocomplete="off">`:''}${j.otp?`<label class="gvl">Code Google Authenticator</label><input id="wco" inputmode="numeric" maxlength="6" autocomplete="off">`:''}
+<button class="gvbtn" id="wcs">Envoyer pour approbation</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
+    const draw=()=>{const z=q('#wcn',sh);z.style.gridTemplateColumns='repeat('+Math.min(3,wcNets(country).length)+',1fr)';z.innerHTML=wcNetBtns(country,net);z.querySelectorAll('button').forEach(b=>b.onclick=()=>{net=b.dataset.n;draw()})};draw();
+    q('#wcc',sh).onchange=function(){country=this.value;net='';draw()};
+    q('#wcs',sh).onclick=function(){busy(this,async()=>{
+      if(!net){say('Choisissez votre réseau : MTN, Moov ou Celtiis.','bad');return}
+      const r=await gapi('wdAccountSet',{country,network:net,number:q('#wcm',sh).value,name:q('#wct',sh).value,pin:(q('#wcp',sh)||{}).value||undefined,otp:(q('#wco',sh)||{}).value||undefined});
+      sh.remove();say(r.first?'Compte envoyé : l’équipe Afreasy le vérifie.':'Demande envoyée : l’équipe la vérifie après '+j.chgH+' h.','ok');if(window[done])window[done]()})}}
+};
+window.WACC=WACC;
+
 /* =====================================================================
    AFREASY MARKET — écrans ajoutés (uniquement sur market.html)
    ===================================================================== */
@@ -456,7 +497,7 @@ const OPT={labor:'Main-d’œuvre seulement',full:'Tout fourni'};
 window.card=function(p){const d=pct(p),cp=p.creditPrice||p.price,md=p.credit?minDaily(cp):0,sv=p.type==='service',dc=p.type==='document';
   const pr=sv?(p.labor&&p.full?'dès '+F(Math.min(p.labor,p.full)):F(p.labor||p.full||p.price)):F(p.price);
   return `<div class="pc" onclick="go('p=${p.id}')"><div class="im" style="background-image:url('${esc(cover(p))}')">${d?`<span class="tag">-${d}%</span>`:''}${p.stock===0?'<span class="tag z">Épuisé</span>':dc?'<span class="tag o">📄 PDF</span>':sv?'<span class="tag o">Service</span>':p.cond==='occasion'?'<span class="tag o">Occasion</span>':''}</div>
-<div class="bd"><div class="t">${esc(p.title)}</div><div class="pr">${pr}${p.old>p.price?`<s>${F(p.old)}</s>`:''}</div>${md?`<div class="cr">dès ${F(md)}/jour</div>`:''}${p.shop?`<div class="sh">${esc(p.shop.name)}${p.shop.verified?' <span class="vb">✔</span>':''}${p.shop.city?' · '+esc(p.shop.city):''}</div>`:''}</div></div>`};
+<div class="bd"><div class="t">${esc(p.title)}</div><div class="pr">${pr}${p.old>p.price?`<s>${F(p.old)}</s>`:''}</div>${md?`<div class="cr">dès ${F(md)}/jour</div>`:''}${shipTag(p)}${p.shop?`<div class="sh">${esc(p.shop.name)}${p.shop.verified?' <span class="vb">✔</span>':''}</div>${shLoc(p.shop,1)||p.km!=null?`<div class="sh">${shLoc(p.shop,1)}${p.km!=null?(shLoc(p.shop,1)?' · ':'')+'<b>'+String(p.km).replace('.',',')+' km</b>':''}</div>`:''}`:''}</div></div>`};
 
 /* --- barre du bas --- */
 const NAVI={"home": "<path d=\"M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z\"/>", "cat": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-3.5-3.5\"/>", "sell": "<path d=\"M4 9l1.5-5h13L20 9\"/><path d=\"M4 9a2.65 2.65 0 005.3 0 2.65 2.65 0 005.4 0A2.65 2.65 0 0020 9\"/><path d=\"M5 12v8h14v-8\"/><path d=\"M10 20v-5h4v5\"/>", "msg": "<path d=\"M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z\"/>", "me": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0116 0\"/>"};
@@ -495,20 +536,23 @@ window.pageProduct=async function(id){R(shell(skel(2),''));await needCats();awai
   const cp=p.creditPrice||p.price,md=p.credit?minDaily(cp):0;
   S.pr={p,s};S.opt=sv?(p.full&&!p.labor?'full':p.labor?'labor':'full'):'';document.title=p.title+' · Afreasy Market';
   const msg=m=>`Bonjour ${s.name}, ${m}\n\n${p.title} — ${p.price?F(p.price):'prix à convenir'}\n${url}`;
+  const lo=[];
+  if(!dc&&(p.wa||sv))lo.push(`<a class="b wa" href="${esc(waLink(wa,msg(sv?'je suis intéressé(e) par votre service.':'je souhaite commander ce produit.')))}" target="_blank" rel="noopener">${sv?'Contacter sur WhatsApp':'Commander sur WhatsApp'}</a>`);
+  if(p.cod&&!out)lo.push(`<a class="b wa" href="${esc(waLink(wa,msg('je souhaite commander avec paiement à la livraison.')))}" target="_blank" rel="noopener">Payer à la livraison (WhatsApp)</a>`);
+  if(p.credit&&!out)lo.push(`<button class="b" onclick="buyCredit()">Acheter à crédit${md?'<small>dès '+F(md)+' par jour</small>':''}</button>`);
+  S.mo=lo;
   const modes=[];
-  if(p.credit&&!out)modes.push(`<button class="b" onclick="buyCredit()">Acheter à crédit${md?'<small>dès '+F(md)+' par jour</small>':''}</button>`);
-  if(p.online&&!out)modes.push(`<button class="b gold" onclick="buyOnline()">${dc?'Acheter et télécharger':'Payer en ligne'}</button>`);
-  if(p.cod&&!out)modes.push(`<a class="b" href="${esc(waLink(wa,msg('je souhaite commander avec paiement à la livraison.')))}" target="_blank" rel="noopener">Payer à la livraison</a>`);
-  if(!dc&&(p.wa||sv))modes.push(`<a class="b wa" href="${esc(waLink(wa,msg(sv?'je suis intéressé(e) par votre service.':'je souhaite commander ce produit.')))}" target="_blank" rel="noopener">${sv?'Contacter sur WhatsApp':'Commander sur WhatsApp'}</a>`);
+  if(lo.length)modes.push(lo.length===1?lo[0]:`<button class="b" onclick="modeSheet()">${p.credit&&!out&&(p.wa||p.cod||sv)?'WhatsApp ou à crédit':'WhatsApp'}</button>`);
+  if(p.online&&!out)modes.push(`<button class="b gold" onclick="buyOnline()">${dc?'Acheter et télécharger':'Payer maintenant en ligne'}</button>`);
   const priceBlock=sv?`<div style="margin-top:4px">${p.labor?`<div class="gvx" style="margin:6px 0;display:flex;justify-content:space-between"><span><b>${OPT.labor}</b><br><span class="gvm">Vous apportez le tissu / les matériaux</span></span><b style="font-size:1.1rem;white-space:nowrap">${F(p.labor)}</b></div>`:''}${p.full?`<div class="gvx" style="margin:6px 0;display:flex;justify-content:space-between"><span><b>${OPT.full}</b><br><span class="gvm">Le vendeur fournit tout</span></span><b style="font-size:1.1rem;white-space:nowrap">${F(p.full)}</b></div>`:''}${p.delay?`<div class="mut">⏱ Délai : ${esc(p.delay)}</div>`:''}</div>`
     :`<div class="price">${F(p.price)}${p.old>p.price?`<s>${F(p.old)}</s> <span class="tag" style="position:static;display:inline-block;margin-left:6px">-${d}%</span>`:''}</div>`;
   R(`<div class="top"><button class="ib" onclick="history.length>1?history.back():go('')" aria-label="Retour">←</button><h1>${esc(p.title)}</h1><button class="ib" onclick="share(${esc(JSON.stringify(p.title))},${esc(JSON.stringify(url))},${esc(JSON.stringify(p.title+' — '+F(p.price)))})" aria-label="Partager">⤴</button></div>
 <div class="gal" onscroll="dot(this)">${p.photos.map(x=>`<img src="${esc(imgU(x))}" alt="${esc(p.title)}" loading="lazy">`).join('')||'<img alt="">'}</div><div class="dots" id="dots">${p.photos.length>1?p.photos.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):''}</div>
 <div class="bx">${priceBlock}
 <div class="mut">${esc(catName(p.cat))}${p.cond?' · '+(p.cond==='occasion'?'Occasion':'Neuf'):''}${dc?' · 📄 Document PDF, livré tout de suite après paiement':''}${p.stock>=0&&p.type==='produit'?' · '+(out?'<b style="color:var(--bad)">Épuisé</b>':p.stock<=5?'<b style="color:var(--bad)">Plus que '+p.stock+'</b>':p.stock+' en stock'):''}</div>
-${md?`<div class="note ok" style="margin-top:10px"><b>À crédit : ${F(cp)}${cp>p.price?` <span class="mut">(comptant ${F(p.price)})</span>`:''}</b><div class="mut">Payez dès ${F(md)} par jour. Vous choisissez le montant par jour et la durée. Votre argent est gardé par Afreasy jusqu’à la livraison.</div></div>`:''}</div>
+${shipInfo(p)}${md?`<div class="note ok" style="margin-top:10px"><b>À crédit : ${F(cp)}${cp>p.price?` <span class="mut">(comptant ${F(p.price)})</span>`:''}</b><div class="mut">Payez dès ${F(md)} par jour. Vous choisissez le montant par jour et la durée. Votre argent est gardé par Afreasy jusqu’à la livraison.</div></div>`:''}</div>
 ${p.descr?`<div class="bx"><b>Description</b><p style="white-space:pre-line;margin:.4em 0 0">${esc(p.descr)}</p></div>`:''}
-<a class="bx" href="?b=${esc(s.slug)}" onclick="go('b=${esc(s.slug)}');return false" style="display:flex;gap:12px;align-items:center;color:var(--ink)"><div class="shc" style="width:56px"><div class="av" style="width:52px;height:52px;margin:0;${s.logo?`background-image:url('${esc(imgU(s.logo))}')`:''}">${s.logo?'':esc(s.name[0])}</div></div><div style="flex:1"><b>${esc(s.name)}${s.verified?' <span class="gvsh">🛡 Compte vérifié</span>':''}</b><div class="mut">${esc(s.city||'')} · Voir la boutique</div></div><span>›</span></a>
+<a class="bx" href="?b=${esc(s.slug)}" onclick="go('b=${esc(s.slug)}');return false" style="display:flex;gap:12px;align-items:center;color:var(--ink)"><div class="shc" style="width:56px"><div class="av" style="width:52px;height:52px;margin:0;${s.logo?`background-image:url('${esc(imgU(s.logo))}')`:''}">${s.logo?'':esc(s.name[0])}</div></div><div style="flex:1"><b>${esc(s.name)}${s.verified?' <span class="gvsh">🛡 Compte vérifié</span>':''}</b><div class="mut">${shLoc(s)||esc(s.city||'')} · Voir la boutique</div></div><span>›</span></a>
 <div class="bx"><button class="g" style="width:100%" onclick="GV.chatShop(${s.id},${esc(JSON.stringify(s.name))},${p.id})">💬 Écrire au vendeur (message privé)</button></div>
 <div class="bx"><b>Comment acheter ?</b><div class="mut" style="margin-top:4px">${p.credit?'• <b>À crédit</b> : vous cotisez chaque jour sur votre carte Afreasy, le vendeur livre quand la cotisation est complète.<br>':''}${p.cod?'• <b>À la livraison</b> : vous convenez avec le vendeur et payez à la réception.<br>':''}${!dc&&(p.wa||sv)?'💬 <b>WhatsApp</b> : vous discutez directement avec le vendeur.<br>':''}${p.online?'📲 <b>En ligne</b> : paiement Mobile Money sécurisé.':''}</div></div>
 <div class="row"><button class="g sm" style="flex:1" onclick="report('product',${p.id})">⚠ Signaler cette annonce</button></div>
@@ -516,7 +560,9 @@ ${j.related.length?`<h2>Vous aimerez aussi</h2><div class="hs">${j.related.map(c
 <div class="bar"><div>${modes.length?modes.slice(0,2).join(''):'<button class="g" disabled>Indisponible</button>'}</div></div>
 ${modes.length>2?`<div class="bx" style="margin-bottom:90px"><b>Autres façons de commander</b>${modes.slice(2).join('')}</div>`:''}`)};
 window.buyCredit=function(){const p=S.pr.p;location.href='index.html?credit='+p.id};
+window.modeSheet=function(){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML='<div><h1>Comment commander ?</h1>'+(S.mo||[]).join('')+'<button class="g" onclick="this.closest(\'.sheet\').remove()">Annuler</button></div>';document.body.appendChild(sh)};
 
+const shipInfo=p=>p.type!=='produit'?'':p.ship&&p.ship.mode==='free'?'<div class="note ok" style="margin-top:10px">🚚 <b>Livraison gratuite</b> : le vendeur vous livre.</div>':p.ship&&p.ship.mode==='fixed'?`<div class="note" style="margin-top:10px">🚚 <b>Livraison : ${F(p.ship.fee)}</b> à payer en espèces au livreur, à la réception. Ce n’est pas inclus dans le paiement en ligne.</div>`:'<div class="mut" style="margin-top:8px">🚚 Livraison à convenir avec le vendeur.</div>';
 /* --- commande en ligne (produit, service, document) --- */
 window.buyOnline=function(){const {p,s}=S.pr;const sv=p.type==='service',dc=p.type==='document';
   if(dc&&needLogin())return;
@@ -527,22 +573,27 @@ window.buyOnline=function(){const {p,s}=S.pr;const sv=p.type==='service',dc=p.ty
 ${sv?`<div id="gvo">${p.labor?`<label class="gvopt ${opt==='labor'?'on':''}" data-o="labor"><input type="radio" name="o" ${opt==='labor'?'checked':''}><span><b>${OPT.labor}</b> · ${F(p.labor)}<br><span class="gvm">Vous apportez le tissu / les matériaux</span></span></label>`:''}${p.full?`<label class="gvopt ${opt==='full'?'on':''}" data-o="full"><input type="radio" name="o" ${opt==='full'?'checked':''}><span><b>${OPT.full}</b> · ${F(p.full)}<br><span class="gvm">Le vendeur fournit tout</span></span></label>`:''}</div>
 ${p.measures?`<label class="l">Vos mesures (le vendeur les demande)</label><textarea id="om" rows="3" maxlength="300" placeholder="Ex. Taille 40, poitrine 92, hanches 98, longueur 110…"></textarea>`:`<label class="l">Vos mesures ou précisions (facultatif)</label><textarea id="om" rows="2" maxlength="300"></textarea>`}`:''}
 ${!sv&&!dc?`<div class="qrow"><span>Quantité</span><div class="qty"><button type="button" id="qm" aria-label="Moins" disabled>−</button><b id="qv">1</b><button type="button" id="qp" aria-label="Plus"${mx<2?' disabled':''}>+</button></div></div>`:''}
-<div class="tot"><span>Total à payer</span><b id="qt">${F(unit())}</b></div>
+${!sv&&!dc?`<div class="qrow"><span>🚚 Livraison</span><b>${p.ship&&p.ship.mode==='fixed'?F(p.ship.fee):p.ship&&p.ship.mode==='free'?'Gratuite':'À convenir avec le vendeur'}</b></div>${p.ship&&p.ship.mode==='fixed'?'<div class="mut" style="margin:-2px 0 8px">À payer en espèces au livreur, à la réception. Non incluse dans le paiement ci-dessous.</div>':''}`:''}
+<div class="tot"><span>Total à payer en ligne</span><b id="qt">${F(unit())}</b></div>
 ${dc?'<div class="note ok">📄 Après le paiement, le lien de téléchargement apparaît dans « Mes achats » (valable 48 h).</div>':`<label class="l">Votre nom</label><input id="on" autocomplete="name" placeholder="Nom et prénom">
 <label class="l">Téléphone (WhatsApp)</label><div class="phone"><button type="button" class="cob" id="cob"><span class="fl">${flag(CO[0][2])}</span> +${CO[0][1]} ▾</button><input id="op" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Ex. : 01 97 00 00 00"></div>
-<label class="l">${sv?'Adresse (facultatif)':'Adresse de livraison'}</label><textarea id="oa" rows="2" placeholder="Ville, quartier, repère"></textarea>`}
+<label class="l">${sv?'Adresse (facultatif)':'Adresse de livraison'}</label><textarea id="oa" rows="2" placeholder="Ville, quartier, repère"></textarea>
+<label style="display:flex;gap:10px;margin:10px 0;align-items:flex-start"><input type="checkbox" id="orc" style="width:auto;margin:3px 0"><span><b>Faire livrer quelqu’un d’autre</b><br><span class="mut">Vous commandez depuis un autre pays ? Indiquez la personne qui reçoit le colis (famille, ami).</span></span></label>
+<div id="orb" style="display:none"><label class="l">Nom du destinataire</label><input id="orn" maxlength="60" placeholder="Nom et prénom"><label class="l">Téléphone du destinataire (avec l’indicatif)</label><input id="orp" type="tel" inputmode="tel" placeholder="Ex. +229 01 97 00 00 00"><div class="mut">Le vendeur et le livreur appellent cette personne.</div></div>`}
 <div class="note">Vous payez par Mobile Money. Le vendeur est prévenu${dc?'':' et vous livre'}. Un problème ? Il peut être signalé depuis « Mes achats ».</div>
 <button class="b" id="ob">Continuer vers le paiement</button><button class="g" onclick="this.closest('.sheet').remove()">Annuler</button></div>`;
   document.body.appendChild(sh);
   const upd=()=>{if($('#qv'))$('#qv').textContent=qn;$('#qt').textContent=F(unit()*qn);if($('#qm')){$('#qm').disabled=qn<=1;$('#qp').disabled=qn>=mx}};
   if($('#qm')){$('#qm').onclick=()=>{if(qn>1){qn--;upd()}};$('#qp').onclick=()=>{if(qn<mx){qn++;upd()}}}
   sh.querySelectorAll('[data-o]').forEach(l=>l.onclick=()=>{opt=l.dataset.o;sh.querySelectorAll('[data-o]').forEach(x=>{x.classList.toggle('on',x===l);x.querySelector('input').checked=x===l});upd()});
+  if($('#orc'))$('#orc').onchange=()=>{$('#orb').style.display=$('#orc').checked?'':'none'};
   if($('#cob'))$('#cob').onclick=()=>coPick(ci,i=>{ci=i;$('#cob').innerHTML=`<span class="fl">${flag(CO[i][2])}</span> +${CO[i][1]} ▾`});
   $('#ob').onclick=function(){B(this,async()=>{let phone='',name='';
     if(!dc){const c=CO[ci];let loc=String($('#op').value||'').replace(/\D/g,'');if(c[2]!=='BJ')loc=loc.replace(/^0/,'');
       if($('#on').value.trim().length<2){toast('Indiquez votre nom.','bad');return}if(loc.length<6){toast('Indiquez votre numéro de téléphone.','bad');return}phone='+'+c[1]+' '+loc;name=$('#on').value}
     if(sv&&p.measures&&String($('#om').value||'').trim().length<3){toast('Indiquez vos mesures.','bad');return}
-    const j=await api('mkOrderCreate',{productId:p.id,qty:qn,name,phone,address:$('#oa')?$('#oa').value:'',opt:sv?opt:undefined,measures:sv?$('#om').value:undefined});
+    const rc=!dc&&$('#orc')&&$('#orc').checked;if(rc&&($('#orn').value.trim().length<2||String($('#orp').value||'').replace(/\D/g,'').length<8)){toast('Indiquez le nom et le téléphone (avec indicatif) du destinataire.','bad');return}
+    const j=await api('mkOrderCreate',{productId:p.id,qty:qn,name,phone,address:$('#oa')?$('#oa').value:'',opt:sv?opt:undefined,measures:sv?$('#om').value:undefined,rName:rc?$('#orn').value:undefined,rPhone:rc?$('#orp').value:undefined});
     try{localStorage.setItem('mkLast',j.ref)}catch(e){}
     let t={};try{const r=await fetch(WK,{method:'POST',body:JSON.stringify({order_id:j.ref,nom:name||'Client',pays:dc?'BJ':CO[ci][2]})});t=await r.json().catch(()=>({}))}catch(e){toast('Le service de paiement ne répond pas.','bad');return}
     if(!t.checkout_url){toast(t.error||'Le paiement n’a pas pu démarrer.','bad');return}
@@ -553,6 +604,10 @@ const orderOrig=window.pageOrder;
 window.pageOrder=async function(ref){await orderOrig(ref);
   try{const o=await api('mkOrderStatus',{ref},true),b=document.querySelector('.bx');if(!b)return;
     if(o.doc&&o.status==='delivered')b.insertAdjacentHTML('beforeend',`<button class="b gold" id="gvdl">📥 Télécharger mon document</button>`),$('#gvdl').onclick=function(){B(this,()=>GV.download(ref))};
+    if(o.ship>0&&!['delivered','cancelled'].includes(o.status))b.insertAdjacentHTML('beforeend',`<div class="note"><b>🚚 Frais de livraison : ${F(o.ship)}</b><div class="mut">À remettre en espèces au livreur, à la réception de votre colis. Ils ne sont pas inclus dans votre paiement en ligne.</div></div>`);
+    if(o.delivery&&o.delivery.status==='open')b.insertAdjacentHTML('beforeend','<div class="note">🛵 Un livreur Afreasy est demandé par le vendeur. Les livreurs vérifiés sont prévenus.</div>');
+    if(o.delivery&&o.delivery.kind==='seller'&&['accepted','picked','enroute'].includes(o.delivery.status))b.insertAdjacentHTML('beforeend','<div class="note ok">🛵 Un livreur vérifié a pris votre colis en charge.</div>');
+    if(o.delivery&&o.delivery.dropCode)b.insertAdjacentHTML('beforeend',`<div class="note ok"><b>Code de remise : <span style="font-size:1.2rem">${esc(o.delivery.dropCode)}</span></b><div class="mut">Donnez ce code au livreur seulement quand le colis est entre vos mains${o.recipName?' (ou entre celles de '+esc(o.recipName)+')':''}.</div></div>`);
     b.insertAdjacentHTML('beforeend',`<a class="g" href="?v=orders" onclick="go('v=orders');return false">Voir « Mes achats »</a>`)}catch(e){}};
 async function download(ref){const j=await gapi('mkDocLink',{ref});window.open(j.url,'_blank')}
 
@@ -613,7 +668,7 @@ ${j.deliveryOn&&!o.doc&&['paid','ready'].includes(o.status)?(o.delivery&&o.deliv
 /* --- Moi --- */
 async function pageMe(){document.title='Mon compte · Afreasy Market';
   if(!tk()){R(shell(`<div class="bx" style="margin-top:16px"><h1>Mon compte</h1><p>Connectez-vous pour acheter, vendre et suivre vos commandes.</p><a class="b" href="index.html">Se connecter ou créer un compte</a></div>`,'me'));return}
-  R(shell('<div id="mm">'+skel(1)+'</div>','me'));await boot();const u=await myUser();
+  R(shell('<div id="mm">'+skel(1)+'</div>','me'));await boot();const u=await myUser();try{if(u&&u.rider)localStorage.setItem('gvRd',u.rider==='approved'?'1':'')}catch(e){}
   const row=(i,t,sub,fn)=>`<button class="bx" style="display:flex;width:100%;text-align:left;gap:12px;align-items:center;border:0;font:inherit;color:inherit;cursor:pointer" onclick="${fn}"><span style="font-size:1.5rem">${i}</span><span style="flex:1"><b>${t}</b><br><span class="mut">${sub}</span></span><span>›</span></button>`;
   const vf=u&&u.verified;
   $('#mm').innerHTML=`<div class="bx" style="margin-top:14px"><b style="font-size:1.1rem">${esc(u?u.name:'')}</b> ${vf?'<span class="gvsh">🛡 Compte vérifié</span>':''}<div class="mut">${esc(u?u.phone:'')}</div></div>
@@ -654,22 +709,39 @@ function verifyBanner(){return ME.uverified?'':`<div class="note"><b>🪪 Vérif
 async function balChip(){try{if(document.getElementById('gvbal'))return;const w=await gapi('mkWallet',{},true),a=document.getElementById('gvh')||document.querySelector('#sl .bx');if(!a||document.getElementById('gvbal'))return;
   const h=`<button class="bx" id="gvbal" onclick="dash('wal')" style="display:flex;width:100%;text-align:left;gap:12px;align-items:center;border:0;font:inherit;color:inherit;cursor:pointer;margin-top:10px"><span style="width:40px;height:40px;border-radius:12px;background:#e3f1ec;color:#0b5d4e;display:flex;align-items:center;justify-content:center;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h13v3"/><path d="M3 7v11a2 2 0 002 2h14a1 1 0 001-1v-9a1 1 0 00-1-1H5a2 2 0 01-2-2z"/><circle cx="16.5" cy="14.5" r="1.2"/></svg></span><span style="flex:1;min-width:0"><span class="mut" style="font-size:.8rem">Solde disponible</span><br><b style="font-size:1.35rem;font-variant-numeric:tabular-nums">${fF(w.available)}</b>${w.releasing||w.held?`<br><span class="mut" style="font-size:.78rem">${w.releasing?fF(w.releasing)+' bientôt libérés':''}${w.releasing&&w.held?' · ':''}${w.held?fF(w.held)+' en attente de livraison':''}</span>`:''}</span><span style="background:#0b5d4e;color:#fff;padding:8px 16px;border-radius:999px;font-size:.84rem;font-weight:700">Retirer</span></button>`;
   if(a.id==='gvh')a.insertAdjacentHTML('beforeend',h);else a.insertAdjacentHTML('afterend',h)}catch(e){}}
+/* Suivi d'un retrait en étapes + reçu */
+const wdDot=(c,last)=>`<span style="display:flex;flex-direction:column;align-items:center;flex:none"><span style="width:16px;height:16px;border-radius:50%;background:${c};flex:none"></span>${last?'':`<span style="width:3px;flex:1;min-height:24px;background:${c==='#c9d3cf'?'#c9d3cf':c}"></span>`}</span>`;
+function wdCard(x,w){const rej=x.status==='rejected',ok=x.status==='paid',G='#0b5d4e',R='#c0392b',N='#c9d3cf';
+  const steps=[[G,'Demande reçue',fdt(x.created)],rej?[R,'Demande refusée','Le montant est remis dans votre solde']:[ok?G:'#e6a817','Vérification par l’équipe Afreasy',ok?'Terminé':'En cours'],...(rej?[]:[[ok?G:N,'Argent envoyé sur '+esc(x.pay_net||'Mobile Money')+(x.pay_end?' ••• '+esc(x.pay_end):''),ok?fdt(x.paid_at):'En attente']])];
+  return `<div class="bx" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><span><b>${fF(x.gross)}</b> <span class="mut">· frais ${fF(x.fee)}</span><br><span style="font-weight:700;color:${G}">Vous recevez ${fF(x.net)}</span></span><span class="st ${(WST[x.status]||['',''])[0]}" style="flex:none">${(WST[x.status]||['',x.status])[1]}</span></div>
+<div style="margin-top:12px">${steps.map((t,i)=>`<div style="display:flex;gap:12px;align-items:stretch">${wdDot(t[0],i===steps.length-1)}<div style="padding-bottom:${i===steps.length-1?0:12}px"><b style="font-size:.92rem">${t[1]}</b><br><span class="mut" style="font-size:.82rem">${t[2]}</span></div></div>`).join('')}</div>
+<button style="margin-top:12px;width:100%;border:2px solid #0b5d4e;background:#fff;color:#0b5d4e;border-radius:999px;padding:11px;font:inherit;font-weight:700;cursor:pointer" onclick="wdReceipt(${x.id})">Voir le reçu</button></div>`}
+window.wdReceipt=function(id){const w=window.__wal,x=(w&&w.wds||[]).find(y=>y.id===id);if(!x)return;const nm=(typeof ME!=='undefined'&&ME&&ME.shop&&ME.shop.name)||'',st=x.status==='paid'?'Envoyé':x.status==='rejected'?'Refusé':'En cours';
+  const rows=[['Numéro du reçu','RET-'+String(x.id).padStart(5,'0')],['Boutique',nm],['Date de la demande',fdt(x.created)],['Montant retiré',fF(x.gross)],['Frais de retrait',fF(x.fee)],['Montant envoyé',fF(x.net)],['Compte Mobile Money',(x.pay_net||'')+(x.pay_end?' ••• '+x.pay_end:'')],['Statut',st],...(x.status==='paid'&&x.paid_at?[['Envoyé le',fdt(x.paid_at)]]:[])];
+  const sh=sheet(`<h1>Reçu de retrait</h1><div class="gvm">Afreasy · reçu pour votre information</div>${rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #e3ebe8"><span class="mut">${r[0]}</span><b style="text-align:right">${esc(r[1])}</b></div>`).join('')}<div class="gvm" style="margin-top:10px">Ce reçu confirme votre demande de retrait et son traitement. Gardez-le pour vos comptes.</div><button class="gvbtn" id="wrs">Partager le reçu</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Fermer</button>`);
+  const txt='Reçu de retrait Afreasy RET-'+String(x.id).padStart(5,'0')+'\n'+rows.slice(1).map(r=>r[0]+' : '+r[1]).join('\n');
+  q('#wrs',sh).onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Reçu de retrait Afreasy',text:txt})}else{await navigator.clipboard.writeText(txt);say('Reçu copié.','ok')}}catch(e){}}};
 /* Solde */
-async function walletTab(el){const w=await gapi('mkWallet',{},true);
-  el.innerHTML=`<div class="gvgrid" style="margin-top:12px"><div class="gvk big" style="grid-column:1/3"><span>Disponible pour retrait</span><b style="font-size:1.7rem">${fF(w.available)}</b></div>
-<div class="gvk"><b>${fF(w.releasing)}</b><span>Livré · se libère bientôt</span></div><div class="gvk"><b>${fF(w.held)}</b><span>Payé · en attente de livraison</span></div>
-<div class="gvk"><b>${fF(w.saving)}</b><span>Clients qui cotisent</span></div><div class="gvk"><b>${fF(w.withdrawn)}</b><span>Déjà retiré</span></div></div>
+const fmtPct=n=>String(Number(n)||0).replace('.',',');
+const wdFee=(a,w)=>a>0?Math.min(a,Math.max(Number(w.feeMin)||0,Math.ceil(a*(Number(w.feePct)||0)/100))):0;
+async function walletTab(el){const w=await gapi('mkWallet',{},true);window.__wal=w;const tot=(w.held||0)+(w.saving||0)+(w.verifying||0)+(w.releasing||0)+(w.available||0);
+  el.innerHTML=`<div class="gvgrid" style="margin-top:12px"><div class="gvk big" style="grid-column:1/3"><span>Solde total</span><b style="font-size:1.7rem">${fF(tot)}</b></div>
+<div class="gvk"><b>${fF((w.held||0)+(w.saving||0))}</b><span>1 · En cours</span></div><div class="gvk"><b>${fF((w.verifying||0)+(w.releasing||0))}</b><span>2 · À vérifier</span></div>
+<div class="gvk" style="grid-column:1/3;border:2px solid #0b5d4e"><b style="font-size:1.35rem">${fF(w.available)}</b><span>3 · Disponible pour retrait</span></div>
+<div class="gvk" style="grid-column:1/3"><b>${fF(w.withdrawn)}</b><span>Déjà retiré</span></div></div>
 ${w.reviewHold?`<div class="note">${fF(w.reviewHold)} de ventes de documents seront disponibles après la vérification de vos documents.</div>`:''}
-<div class="note"><b>Comment ça marche ?</b><div class="mut">L’argent d’une vente reste protégé jusqu’à la livraison, puis devient disponible. Commission Afreasy : ${w.commission} % sur les ventes payées en ligne (les ventes WhatsApp sont gratuites). Frais de retrait : ${w.feePct} % (minimum ${fF(w.min)}).</div></div>
-${w.verified?(w.payAccount?`<button class="b" id="gvw">Retirer de l’argent</button><div class="mut" style="text-align:center">Versé sur : ${esc(w.pay)}</div>`:`<div class="note bad"><b>Compte de versement manquant</b><div class="mut">Ajoutez votre numéro Mobile Money dans « Réglages ».</div></div>`):`<div class="note bad"><b>Vérification d’identité requise</b><div class="mut">Pour retirer, faites d’abord vérifier votre identité.</div><button class="b sm" onclick="GV.id()">Vérifier mon identité</button></div>`}
-${w.wds.length?`<h2>Mes retraits</h2>${w.wds.map(x=>{const s=WST[x.status]||['',x.status];return `<div class="bx" style="display:flex;justify-content:space-between;align-items:center"><span>${fF(x.gross)} <span class="mut">(reçu ${fF(x.net)})</span><br><span class="mut">${fdt(x.created)}</span></span><span class="st ${s[0]}" style="align-self:center;flex:none">${s[1]}</span></div>`}).join('')}`:''}
+<div class="note"><b>Comment ça marche ?</b><div class="mut"><b>1. En cours</b> : le client cotise ou attend sa livraison. <b>2. À vérifier</b> : vous avez livré, l’équipe Afreasy contrôle la livraison. <b>3. Disponible</b> : vous retirez quand vous voulez. Le solde total regroupe les 3 étapes : chaque retrait le fait baisser automatiquement. Commission Afreasy : ${w.commission} % sur les ventes payées en ligne (les ventes WhatsApp sont gratuites). Frais de retrait : ${fmtPct(w.feePct)} % du montant retiré${w.feeMin?` (minimum ${fF(w.feeMin)})`:''}, calculés à chaque retrait. Retrait minimum : ${fF(w.min)}.</div></div>
+${w.verified?(w.payAccount?`<button class="b" id="gvw">Retirer de l’argent</button><div class="mut" style="text-align:center">Versé sur : ${esc(w.pay)}</div>`:`<div class="note bad"><b>Compte de versement manquant</b><div class="mut">Enregistrez votre compte de retrait ci-dessous : l’équipe Afreasy l’approuve avant votre premier retrait.</div></div>`):`<div class="note bad"><b>Vérification d’identité requise</b><div class="mut">Pour retirer, faites d’abord vérifier votre identité.</div><button class="b sm" onclick="GV.id()">Vérifier mon identité</button></div>`}
+<div id="waccBox"></div>
+${w.wds.length?`<h2>Mes retraits</h2>${w.wds.map(x=>wdCard(x,w)).join('')}`:''}
 <h2>Mouvements</h2>${w.log.length?w.log.map(x=>`<div class="bx" style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(WLK[x.kind]||x.kind)}</b><br><span class="mut">${esc(x.note||'')} ${fdt(x.created)}</span></span><b style="color:${x.amount<0?'var(--bad)':'var(--ok)'};white-space:nowrap">${x.amount>0?'+':''}${fF(x.amount)}</b></div>`).join(''):'<div class="empty"><i>💰</i>Aucun mouvement pour le moment.</div>'}`;
-  const b=$('#gvw');if(b)b.onclick=()=>{const sh=sheet(`<h1>Retirer de l’argent</h1><p class="gvm">Disponible : <b>${fF(w.available)}</b> · frais ${w.feePct} % · minimum ${fF(w.min)}</p>
+  window.gvWaccDone=()=>dash('wal');WACC.load().then(j=>{const e=q('#waccBox',el);if(e)e.innerHTML=WACC.box(j,'gvWaccDone')}).catch(()=>{});
+  const b=$('#gvw');if(b)b.onclick=()=>{const sh=sheet(`<h1>Retirer de l’argent</h1><p class="gvm">Disponible : <b>${fF(w.available)}</b> · frais ${fmtPct(w.feePct)} %${w.feeMin?` (min. ${fF(w.feeMin)})`:''} · retrait minimum ${fF(w.min)}</p>
 <label class="gvl">Montant (F)</label><input id="wa" type="number" inputmode="numeric" min="${w.min}" max="${w.available}"><div class="gvm" id="wn"></div>
 <label class="gvl">Code PIN (si vous en avez un)</label><input id="wp" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
 <div class="gvm">Envoyé sur ${esc(w.pay)}. Le versement est fait par l’équipe Afreasy.</div>
 <button class="gvbtn" id="wk">Demander le retrait</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
-    q('#wa',sh).oninput=function(){const a=Math.floor(Number(this.value)||0),fee=Math.ceil(a*w.feePct/100);q('#wn',sh).textContent=a>=w.min?`Vous recevrez ${fF(a-fee)} (frais ${fF(fee)})`:''};
+    q('#wa',sh).oninput=function(){const a=Math.floor(Number(this.value)||0),fee=wdFee(a,w);q('#wn',sh).textContent=a>=w.min?`Frais : ${fF(fee)} (${fmtPct(w.feePct)} %) · vous recevrez ${fF(a-fee)}`:''};
     q('#wk',sh).onclick=function(){busy(this,async()=>{const a=Math.floor(Number(q('#wa',sh).value)||0);if(a<w.min){say('Montant minimum : '+fF(w.min),'bad');return}if(a>w.available){say('Solde disponible insuffisant.','bad');return}
       const r=await gapi('mkWithdraw',{amount:a,pin:q('#wp',sh).value||undefined});sh.remove();say('Retrait demandé : vous recevrez '+fF(r.net)+'.','ok');dash('wal')})}}}
 
@@ -697,14 +769,19 @@ ${b.boosts.length?`<h2>Mes boosts</h2>${b.boosts.map(x=>`<div class="bx" style="
 /* Commandes : service, mesures, message, retrait livreur */
 async function ordExtras(){
   document.querySelectorAll('#sl .bx').forEach(()=>{});
-  try{const dl=await gapi('sellerDeliv',{},true);if(dl.list.length)$('#sl .flt').insertAdjacentHTML('afterend',`<div class="note"><b>🛵 Livreurs à venir</b>${dl.list.map(d=>`<div class="mut">${esc(d.title)} — ${d.status==='open'?'en attente d’un livreur':'livreur en route'}${d.status==='accepted'?' · <b>Code de retrait à donner au livreur : <span style="font-size:1.1rem">'+esc(d.pick_code)+'</span></b>':''}</div>`).join('')}</div>`)}catch(e){}}
+  try{const dl=await gapi('sellerDeliv',{},true);dl.list.forEach(d=>{const b=document.querySelector('[data-rid="'+d.order_id+'"]');if(b)b.outerHTML='<span class="mut">🛵 Livreur demandé · '+(d.status==='open'?'en attente d’un livreur':'<b>'+esc(String(d.rname||'').split(' ')[0])+'</b> en route'+(d.rphone?' · <a href="tel:'+esc(d.rphone)+'">📞 Appeler</a>':''))+'</span>'});if(dl.list.length)$('#sl .flt').insertAdjacentHTML('afterend',`<div class="note"><b>🛵 Livreurs à venir</b>${dl.list.map(d=>`<div class="mut">${esc(d.title)} — ${d.status==='open'?'en attente d’un livreur':'livreur en route'}${d.status!=='open'&&d.rname?' · <b>'+esc(String(d.rname).split(' ')[0])+'</b> va vous appeler pour l’adresse de votre boutique':''}</div>`).join('')}</div>`)}catch(e){}}
 const ordOrig=window.ordCard;
 window.ordCard=function(o){let h=ordOrig(o);const ex=[];
   if(o.opt)ex.push(`<div class="mut" style="margin-top:6px">Option : <b>${esc(OPT[o.opt]||o.opt)}</b></div>`);
   if(o.measures)ex.push(`<div class="note" style="margin:6px 0"><b>Mesures du client</b><div style="white-space:pre-line">${esc(o.measures)}</div></div>`);
+  if(o.rName)ex.push(`<div class="note" style="margin:6px 0"><b>Livrer à : ${esc(o.rName)}</b> · ${esc(o.rPhone)}<div class="mut">Le client commande pour cette personne (peut être dans un autre pays).</div></div>`);
+  if(o.ship)ex.push(`<div class="mut">🚚 Livraison : <b>${F(o.ship)}</b> que le client remet en espèces au livreur (hors paiement en ligne, rien pour Afreasy)</div>`);
+  if(o.kind==='online'&&['paid','ready'].includes(o.status))ex.push(`<button class="g sm" data-rid="${o.id}" onclick="callRider(${o.id},${o.ship||0})">🛵 Appeler un livreur</button>`);
   if(o.thread)ex.push(`<button class="g sm" onclick="GV.chat(${esc(JSON.stringify(o.thread))},${esc(JSON.stringify(o.buyer))})">💬 Message privé</button>`);
   return ex.length?h.replace(/<\/div>$/,ex.join('')+'</div>'):h};
 
+window.callRider=function(id,ship){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML=`<div><h1>Appeler un livreur</h1><p class="mut">Tous les livreurs vérifiés d’Afreasy sont prévenus par une alerte sonore. Le premier qui accepte vous appelle pour l’adresse de votre boutique. Il voit le colis commandé et l’adresse de livraison choisie par le client, rien d’autre : aucun code à donner.</p>${ship?`<div class="note ok">🚚 Le client remet <b>${F(ship)}</b> en espèces au livreur à la réception. Vous n’avez rien à régler.</div>`:`<label class="l">Prix de la course proposé au livreur (F)</label><input id="rof" type="number" inputmode="numeric" min="0" placeholder="Ex. 1500"><div class="mut">Livraison gratuite ou à convenir : c’est vous qui réglez le livreur.</div>`}<button class="b" id="rob">Appeler un livreur</button><button class="g" onclick="this.closest('.sheet').remove()">Annuler</button></div>`;
+  document.body.appendChild(sh);$('#rob').onclick=function(){B(this,async()=>{const j=await gapi('sellerDelivCreate',{orderId:id,offer:ship?0:(Number($('#rof').value)||0)});sh.remove();toast('Livreurs prévenus. Le premier qui accepte vous appelle.','ok');ME=await api('mkMyShop');dash('ord')})}};
 /* --- formulaire d'annonce (produit, service, document) --- */
 window.prodForm=function(id){const p=id?ME.products.find(x=>x.id===id):null;S.ed=p?p.id:0;S.ph=p?p.photos.slice():[];S.pt=p?p.type:'produit';S.doc=p&&p.docId?{id:p.docId,name:'Document déjà envoyé'}:null;
   const pay=ME.shop.payNum&&ME.shop.payNet,docs=ME.docs&&!!ME.shop.online;
@@ -719,6 +796,8 @@ ${ME.ai?`<button type="button" class="g" id="aib" onclick="B(this,()=>GV.ai())">
 <div id="pxd"><label class="l">Fichier PDF (maximum environ 900 Ko)</label><button type="button" class="g" id="pdb">📄 Choisir le PDF</button><div class="mut" id="pdn">${S.doc?esc(S.doc.name):'Aucun fichier choisi'}</div><div class="note">Votre document est vérifié par l’équipe quelques minutes après la publication. L’argent des ventes est libéré après cette vérification. Les vidéos sont interdites.${docs?'':'<br><b>Le paiement en ligne doit d’abord être activé sur votre boutique : contactez l’assistance.</b>'}</div></div>
 <div class="row" id="pxp0"><div><label class="l" id="plb">Prix comptant (F)</label><input id="ppr" type="number" inputmode="numeric" min="0" value="${p&&p.type!=='service'?p.price:''}"></div><div id="pxo"><label class="l">Ancien prix (promo)</label><input id="pol" type="number" inputmode="numeric" min="0" value="${p&&p.old?p.old:''}"></div></div>
 <div id="pxp"><div class="row"><div><label class="l">État</label><select id="pcd"><option value="neuf" ${p&&p.cond==='occasion'?'':'selected'}>Neuf</option><option value="occasion" ${p&&p.cond==='occasion'?'selected':''}>Occasion</option></select></div><div><label class="l">Stock (vide = illimité)</label><input id="pst" type="number" inputmode="numeric" min="0" value="${p&&p.stock>=0?p.stock:''}"></div></div></div>
+<label class="l">Livraison</label><select id="psm" onchange="$('#psfw').style.display=this.value==='fixed'?'':'none'"><option value="" ${!p||!p.ship||!p.ship.mode?'selected':''}>À convenir avec le client</option><option value="free" ${p&&p.ship&&p.ship.mode==='free'?'selected':''}>Livraison gratuite (je livre)</option><option value="fixed" ${p&&p.ship&&p.ship.mode==='fixed'?'selected':''}>Prix de livraison fixe</option></select>
+<div id="psfw" style="display:${p&&p.ship&&p.ship.mode==='fixed'?'':'none'}"><label class="gvl">Frais de livraison (F)</label><input id="psf" type="number" inputmode="numeric" min="100" value="${p&&p.ship&&p.ship.fee?p.ship.fee:''}" placeholder="Ex. 2000"><span class="mut">Le client les paie en espèces à la réception (au livreur ou à vous), pas en ligne. Vous livrez vous-même ou vous appelez un livreur Afreasy depuis la commande.</span></div>
 <label class="l">Description</label><textarea id="pde" rows="4" maxlength="1000" placeholder="Caractéristiques, garantie, délai de livraison…">${esc(p?p.descr:'')}</textarea></div>
 <div class="bx" id="pmd"><b>Comment vendez-vous ?</b><div class="mut">Choisissez une, deux ou toutes les options.</div>
 <div id="mc"><label style="display:flex;gap:10px;margin:10px 0;align-items:flex-start"><input type="checkbox" id="m1" style="width:auto;margin:3px 0" ${p&&p.credit?'checked':''}><span><b>À crédit</b><br><span class="mut">Le client cotise chaque jour sur Afreasy (produits de 2 000 F et plus). Vous livrez quand c’est payé, argent protégé.${pay?'':' <b style="color:var(--bad)">Compte de versement requis.</b>'}</span></span></label>
@@ -744,7 +823,7 @@ window.saveProd=async function(st){const t=S.pt,g=i=>$('#'+i)&&$('#'+i).checked,
   const b={id:S.ed||undefined,type:t,title:$('#pti').value,cat:dc?'docs':$('#pc').value,descr:$('#pde').value,photos:S.ph,status:st};
   if(sv)Object.assign(b,{labor:Number($('#pl').value)||0,full:Number($('#pf').value)||0,delay:$('#pdl').value,measures:g('pme'),wa:true,online:g('m4')});
   else if(dc){if(!S.doc){toast('Choisissez d’abord le fichier PDF.','bad');return}Object.assign(b,{price:Number($('#ppr').value)||0,docId:S.doc.id})}
-  else Object.assign(b,{price:Number($('#ppr').value)||0,old:Number($('#pol').value)||0,cond:$('#pcd').value,stock:$('#pst').value===''?-1:Number($('#pst').value),credit:g('m1'),creditPrice:Number($('#pcp').value)||0,priv:g('m1')&&g('mpv'),cod:g('m2'),wa:g('m3'),online:g('m4')});
+  else Object.assign(b,{price:Number($('#ppr').value)||0,old:Number($('#pol').value)||0,cond:$('#pcd').value,stock:$('#pst').value===''?-1:Number($('#pst').value),credit:g('m1'),creditPrice:Number($('#pcp').value)||0,priv:g('m1')&&g('mpv'),cod:g('m2'),wa:g('m3'),online:g('m4'),shipMode:$('#psm').value,shipFee:Number($('#psf').value)||0});
   const j=await api('mkProdSave',b);
   toast(j.review&&st==='active'?'Annonce publiée : elle sera vérifiée par l’équipe avant d’apparaître.':(st==='active'?'Annonce publiée.':'Annonce enregistrée.'),'ok');ME=await api('mkMyShop');dash('prod')};
 
@@ -817,6 +896,26 @@ window._gvimp=openImport;
 }/* fin IS_MK */
 
 /* ---------- API publique ---------- */
+
+/* --- sonnerie des livreurs : une course demandée par un vendeur fait sonner l'application ; le premier livreur qui accepte la prend --- */
+(function(){
+  let ac=null,tm=null,ov=null,poll=null;const dis=new Set();
+  const st=document.createElement('style');st.textContent='.gvring{position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#0a3d38,#0f6f62);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}.gvring .ic{font-size:4.5rem;animation:gvr 1s infinite}.gvring h1{color:#fff;margin:.3em 0}.gvring p{margin:.2em 0;opacity:.95}.gvring .btn{display:block;width:100%;max-width:340px;border:0;border-radius:16px;padding:16px;font-size:1.1rem;font-weight:700;margin-top:12px}.gvring .ok{background:#1fa855;color:#fff}.gvring .no{background:rgba(255,255,255,.16);color:#fff}@keyframes gvr{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}';document.head.appendChild(st);
+  function stop(){clearInterval(tm);tm=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}if(ov){ov.remove();ov=null}}
+  function beep(){try{const t=ac.currentTime;[[0,659],[.35,523]].forEach(x=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=x[1];g.gain.setValueAtTime(.0001,t+x[0]);g.gain.exponentialRampToValueAtTime(.4,t+x[0]+.03);g.gain.exponentialRampToValueAtTime(.0001,t+x[0]+.3);o.connect(g);g.connect(ac.destination);o.start(t+x[0]);o.stop(t+x[0]+.32)});navigator.vibrate&&navigator.vibrate([500,200,500])}catch(e){}}
+  function ring(m){if(ov)return;dis.add(m.id);
+    ov=document.createElement('div');ov.className='gvring';ov.dataset.id=m.id;
+    ov.innerHTML=`<div class="ic">🛵</div><h1>Nouvelle course</h1><p><b>📦 ${esc(m.title)}</b></p><p>📍 ${esc(m.from_txt)}</p><p>🏁 ${esc(m.to_txt)}</p><p>💵 ${m.fee>0?'À encaisser : '+fF(m.fee):'Payé par le vendeur : '+fF(m.offer)}</p><button class="btn ok" id="gvrok">Voir la course</button><button class="btn no" id="gvrno">Plus tard</button>`;
+    document.body.appendChild(ov);
+    try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();beep();tm=setInterval(beep,1700)}catch(e){}
+    q('#gvrok',ov).onclick=()=>{stop();openRider()};q('#gvrno',ov).onclick=stop}
+  async function look(){if(document.hidden||ov)return;let j;try{j=await gapi('riderOpen',{},true)}catch(e){if(/non vérifié/i.test(e&&e.message||''))try{localStorage.removeItem('gvRd')}catch(x){}return}
+    const m=(j.open||[]).find(x=>x.kind==='seller'&&!dis.has(x.id));if(m)ring(m)}
+  async function sweep(){if(!ov)return;try{const j=await gapi('riderOpen',{},true);if(!(j.open||[]).some(x=>x.id==ov.dataset.id))stop()}catch(e){}}
+  function start(){let on=false;try{on=localStorage.getItem('gvRd')==='1'&&!!tk()}catch(e){}if(!on||poll)return;poll=setInterval(()=>{look();sweep()},8000);setTimeout(look,2500)}
+  window.addEventListener('load',start);document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});
+  if(/[?&]rider=1\b/.test(location.search))window.addEventListener('load',()=>setTimeout(()=>{try{openRider()}catch(e){}},1200));
+})();
 window.GV={imp:()=>(window._gvimp?window._gvimp():null),chat:openChat,inbox:openInbox,id:openId,help:openHelp,ticket:newTicket,survey:maybeSurvey,usage:askUsage,deliv:delivRequest,track:delivTrack,rider:openRider,boot,
   download:async ref=>{const j=await gapi('mkDocLink',{ref});window.open(j.url,'_blank')},
   chatShop:async(shopId,name,productId)=>{if(needLogin())return;await boot();const id=await myId();openChat('m:'+shopId+':'+id,name,{productId})},

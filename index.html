@@ -478,7 +478,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.68 · 28/12/2026';
+const APP_VERSION='2.69 · 28/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -630,7 +630,7 @@ ${stp(4,'Partagez votre lien','Un lien et un QR code à envoyer sur WhatsApp et 
 <div class="who"><span>💇 Coiffeuse</span><span>🍽️ Bar et restaurant</span><span>🎨 Peintre</span><span>🔌 Électroménager</span><span>📱 Neuf ou occasion</span><span>🛠️ Services</span><span>👜 Sacs & bijoux</span><span>🏍️ Motos</span><span>🚗 Voitures</span><span>🔊 Sonorisation</span><span>🍲 Plats & menus</span></div>
 <p class="mut" style="margin:8px 0 0">Règle du Market : les vidéos sont interdites dans les annonces ; les documents PDF sont vérifiés avant livraison. Chaque annonce peut être signalée.</p></div>
 ${vidH(1)}
-<h2>Vendez près de chez vous, plus vite et en confiance</h2><div class="box"><div class="mut">• Indiquez votre ville : vos clients voient d’où vous vendez.<br>• Trois façons de vendre : à crédit avec la tontine, à la livraison ou sur WhatsApp.<br>• Vente à crédit : l’argent du client est gardé jusqu’à la livraison, puis versé au vendeur.<br>• Paiement en ligne : le vendeur est payé sous 72 h après la livraison (sur activation de la boutique).<br>• Un problème ? Le client peut le signaler, et l’équipe Afreasy intervient.</div></div>
+<h2>Vendez près de chez vous, plus vite et en confiance</h2><div class="box"><div class="mut">• Indiquez votre ville : vos clients voient d’où vous vendez.<br>• Trois façons de vendre : à crédit avec la tontine, à la livraison ou sur WhatsApp.<br>• Vente à crédit : l’argent du client est gardé jusqu’à la livraison, puis versé au vendeur.<br>• Paiement en ligne : après vérification de la livraison, l’argent passe dans le solde du vendeur, qui le retire quand il veut (sur activation de la boutique).<br>• Un problème ? Le client peut le signaler, et l’équipe Afreasy intervient.</div></div>
 ${vidH(2)}
 </div>`}
 /* vidéos : lecture automatique en défilant (muette au départ), arrêt dès qu'on les dépasse, une seule à la fois */
@@ -952,7 +952,7 @@ ${urg.length?'<h2>Retrait d’urgence</h2><p class="mut">Avant la fin de la cart
 ${!ready.length&&!urg.length?'<p class="mut">Vous pourrez demander un retrait quand les 31 cases d’une carte seront signées. En cas d’urgence, un retrait anticipé est possible avec des frais.</p>':''}
 <h2>Mes demandes</h2>${evList(w)}`}
 const wdSum=c=>`<div class="mut" style="margin:6px 0">Cotisations signées : ${F(c.paid.length*c.daily)}<br>− Commission (${c.months} jour) : ${F(c.commission)}${c.cardFeeDue?`<br>− Frais de carte : ${F(c.cardFeeDue)}`:''}${c.agencyFee?`<br>− Frais d’agence (urgence) : ${F(c.agencyFee)}`:''}<br><b style="color:var(--ink)">= Vous recevez : ${F(c.net)}</b></div>`;
-function startWd(id){S.wdSent=false;S.wf=null;S.wnet='';go('wd',{cid:id})}
+function startWd(id){S.wdSent=false;S.wf=null;S.wnet='';S.wacc=null;go('wd',{cid:id})}
 
 function histH(){const cl=S.me.cards.filter(c=>c.status==='closed');
 return `<h1>Historique</h1>${evList(S.me.events)}${cl.length?'<h2>Cartes terminées</h2>'+cl.map(row).join(''):''}`}
@@ -1181,11 +1181,11 @@ async function waitPaid(ref){S.v='main';S.tab='cards';await load();toast('Vérif
   toast('Paiement en cours de traitement. Il apparaîtra dans votre historique dès confirmation.')}
 
 /* ---- Retrait : code e-mail + PIN / Authenticator / empreinte ---- */
-function wdH(){const c=card(),u=S.me.user,f=S.wf||{};return `${head('Retrait',`go('card',{cid:${c.id}})`)}<div class="box">
+function wdAccLoad(){if(S.waccBusy)return;S.waccBusy=1;WACC.load().then(j=>{S.wacc=j}).catch(()=>{S.wacc={acc:null,pend:null,dayMax:500000,chgH:72}}).finally(()=>{S.waccBusy=0;render(true)})}
+window.wdAccDone=async()=>{S.wacc=await WACC.load();render(true)};
+function wdH(){const c=card(),u=S.me.user,f=S.wf||{};if(!S.wacc){wdAccLoad();return `${head('Retrait',`go('card',{cid:${c.id}})`)}<div class="box"><p class="mut">Chargement…</p></div>`}return `${head('Retrait',`go('card',{cid:${c.id}})`)}<div class="box">
 ${c.early?`<p><b>Retrait d’urgence</b> : la carte sera clôturée avec ${c.paid.length}/${c.days} cases signées.</p>`:'<p>La carte sera clôturée après le retrait.</p>'}${wdSum(c)}${u.bonus>=500?`<label class="chk"><input type="checkbox" id="wb" ${f.bonus===false?'':'checked'} onchange="tgB()"><span>Ajouter mon bonus de parrainage de <b>${F(u.bonus)}</b> à ce retrait.<br><b id="wbt">Total à recevoir : ${F(c.net+(f.bonus===false?0:u.bonus))}</b></span></label>`:''}
-<input id="wn" value="${esc(f.name||u.name)}" placeholder="Nom du bénéficiaire (comme sur le compte)"><label class="l" for="wm">Pays et numéro Mobile Money</label><div class="phone">${coSel(wdCo(f))}<input id="wm" type="tel" inputmode="tel" value="${esc(f.number||'')}" placeholder="Ex. : 01 97 00 00 00" autocomplete="off" oninput="wdNumInput()"></div><p class="mut" id="wfull" style="margin:2px 0 8px">${wdFull(wdCo(f),f.number)?'Numéro complet : <b>'+wdFull(wdCo(f),f.number)+'</b>':'Choisissez le pays, puis saisissez le numéro sans l’indicatif.'}</p>
-<label class="l">Réseau Mobile Money</label><div class="nets">${netsFor(wdCo(f)).map(n=>`<button type="button" class="${S.wnet===n[0]?'on':''}" onclick="pickNet('${n[0]}')">${n[1]?`<img src="${n[1]}" alt="" onerror="this.remove()">`:''}<span>${n[0]}</span></button>`).join('')}</div>
-${S.wnet==='Autre'?`<input id="wk" value="${esc(f.networkOther||'')}" placeholder="Nom du réseau">`:''}
+${WACC.box(S.wacc,'wdAccDone')}
 ${u.hasPin?`<input id="wp" type="password" inputmode="numeric" maxlength="4" value="${esc(f.pin||'')}" placeholder="Votre code PIN (4 chiffres)" autocomplete="off">`:''}
 ${u.totpOn?`<input id="wg" inputmode="numeric" maxlength="6" value="${esc(f.otp||'')}" placeholder="Code Google Authenticator" autocomplete="off">`:''}
 ${S.wdSent?`<p>Un code de confirmation a été envoyé à <b>${esc(S.sentTo)}</b>.</p><input id="wcode" inputmode="numeric" maxlength="6" placeholder="Code reçu par e-mail" autocomplete="one-time-code">${PB('wcode')}
@@ -1200,14 +1200,12 @@ function pickNet(n){S.wf=wdFields();S.wnet=n;S.wf.network=n==='Autre'?'':n;rende
 const wdFields=()=>({name:val('wn'),country:val('co')||(S.wf&&S.wf.country)||'Bénin',network:S.wnet==='Autre'?(val('wk')||''):(S.wnet||''),networkOther:val('wk')||'',number:val('wm'),pin:val('wp'),otp:val('wg'),bonus:$('#wb')?$('#wb').checked:undefined});
 function tgB(){const c=card(),on=$('#wb').checked;$('#wbt').textContent='Total à recevoir : '+F(c.net+(on?S.me.user.bonus:0))}
 async function wdSend(){const f=wdFields();S.wf=f;
-  if(!String(f.network||'').trim()){toast('Choisissez votre réseau : MTN, Moov ou Celtiis.','bad');return}
-  if(['name','country','number'].some(k=>!String(f[k]||'').trim())){toast('Remplissez tous les champs du retrait.','bad');return}
-  if(digits(f.number).length<8){toast('Numéro Mobile Money trop court.','bad');return}
+  if(!(S.wacc&&S.wacc.acc)){toast('Enregistrez d’abord votre compte de retrait : il doit être approuvé par l’équipe Afreasy.','bad');return}
   const j=await api('withdrawCode',{cardId:S.cid});S.sentTo=j.sentTo;S.wdSent=true;render();toast('Code envoyé par e-mail.','ok')}
 async function wd(){const f=wdFields();S.wf=f;
   if(bioOn()){try{await bioCheck()}catch(e){toast('Vérification par empreinte refusée.','bad');return}}
-  const j=await api('withdraw',{cardId:S.cid,name:f.name,country:f.country,network:f.network,number:wdFull(f.country,f.number),pin:f.pin,otp:f.otp,withBonus:S.me.user.bonus>=500&&f.bonus!==false,code:val('wcode')});
-  S.wdSent=false;S.wf=null;await load();tab('wds');
+  const j=await api('withdraw',{cardId:S.cid,pin:f.pin,otp:f.otp,withBonus:S.me.user.bonus>=500&&f.bonus!==false,code:val('wcode')});
+  S.wdSent=false;S.wf=null;S.wacc=null;await load();tab('wds');
   dlg('Demande envoyée',F(j.net)+' seront transférés après vérification par l’administration.','OK')}
 
 function addEyes(){document.querySelectorAll('#app input[type=password]').forEach(i=>{
@@ -1280,8 +1278,8 @@ const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchP
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn()&&Date.now()-(Number(localStorage.getItem('tgact'))||0)>LOCK_MS)S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.68"></script>
-<script src="gv2.js?v=2.68"></script>
-<script src="grp.js?v=2.68"></script>
+<script src="xmas.js?v=2.69"></script>
+<script src="gv2.js?v=2.69"></script>
+<script src="grp.js?v=2.69"></script>
 </body>
 </html>

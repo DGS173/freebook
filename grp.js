@@ -174,20 +174,18 @@ window.waitGPaid=async function(ref){S.v='main';S.tab='wallet';render();await lo
   toast('Paiement en cours de traitement. Il apparaîtra dans le groupe dès confirmation.')};
 
 /* ---------- retrait du bénéficiaire ---------- */
-window.grWdOpen=function(r){S.gwr=r;S.wf=null;S.wnet=null;go('gwd')};
+window.grWdOpen=function(r){S.gwr=r;S.wf=null;S.wnet=null;S.wacc=null;go('gwd')};
+window.gwdAccDone=async()=>{S.wacc=await WACC.load();render(true)};
 window.gwdH=function(){const u=S.me.user,f=S.wf||{},d=S.gd,rd=d&&d.rounds[S.gwr];if(!rd)return head('Retrait',"openGroup("+S.gid+")");
+  if(!S.wacc){if(!S.waccBusy){S.waccBusy=1;WACC.load().then(j=>{S.wacc=j}).catch(()=>{S.wacc={acc:null,pend:null,dayMax:500000,chgH:72}}).finally(()=>{S.waccBusy=0;render(true)})}return head('Retrait',"openGroup("+S.gid+")")+'<div class="box"><p class="mut">Chargement…</p></div>'}
   return `${head('Retrait de mon tour',"openGroup("+S.gid+")")}<div class="box"><p><b>${F(rd.collected-rd.wd)}</b> disponibles pour votre tour. Le transfert est fait sous 24 h après vérification par l’équipe.</p>
-<label class="l" for="wn">Nom du bénéficiaire (comme sur le compte Mobile Money)</label><input id="wn" value="${esc(f.name||u.name)}">
-<label class="l" for="wm">Pays et numéro Mobile Money</label><div class="phone">${coSel(wdCo(f))}<input id="wm" type="tel" inputmode="tel" value="${esc(f.number||'')}" placeholder="Ex. : 01 97 00 00 00" autocomplete="off" oninput="wdNumInput()"></div><div class="mut" id="wfull"></div>
-<label class="l">Réseau Mobile Money</label><div class="nets">${netsFor(wdCo(f)).map(n=>`<button type="button" class="${S.wnet===n[0]?'on':''}" onclick="pickNet('${n[0]}')">${n[1]?`<img src="${n[1]}" alt="" onerror="this.remove()">`:''}<span>${n[0]}</span></button>`).join('')}</div>
-${S.wnet==='Autre'?`<input id="wk" value="${esc(f.networkOther||'')}" placeholder="Nom du réseau">`:''}
+${WACC.box(S.wacc,'gwdAccDone')}
 ${u.hasPin?`<input id="wp" type="password" inputmode="numeric" maxlength="4" value="${esc(f.pin||'')}" placeholder="Votre code PIN (4 chiffres)" autocomplete="off">`:''}
 ${u.totpOn?`<input id="wg" inputmode="numeric" maxlength="6" value="${esc(f.otp||'')}" placeholder="Code Google Authenticator" autocomplete="off">`:''}
 <button class="b" onclick="B(this,grWd)">Envoyer la demande de retrait</button></div>`};
 window.grWd=async function(){const f=wdFields();S.wf=f;
-  if(!String(f.network||'').trim()){toast('Choisissez votre réseau : MTN, Moov ou Celtiis.','bad');return}
-  if(['name','country','number'].some(k=>!String(f[k]||'').trim())||digits(f.number).length<8){toast('Remplissez correctement tous les champs du retrait.','bad');return}
+  if(!(S.wacc&&S.wacc.acc)){toast('Enregistrez d’abord votre compte de retrait : il doit être approuvé par l’équipe Afreasy.','bad');return}
   if(bioOn()){try{await bioCheck()}catch(e){toast('Vérification par empreinte refusée.','bad');return}}
-  const j=await api('grpWd',{id:S.gid,round:S.gwr,name:f.name,country:f.country,network:f.network,number:wdFull(f.country,f.number),pin:f.pin,otp:f.otp});
-  S.wf=null;await grLoad();go('group');dlg('Demande envoyée',F(j.amount)+' seront envoyés sur votre Mobile Money sous 24 h, après vérification par l’équipe.','OK')};
+  const j=await api('grpWd',{id:S.gid,round:S.gwr,pin:f.pin,otp:f.otp});
+  S.wf=null;S.wacc=null;await grLoad();go('group');dlg('Demande envoyée',F(j.amount)+' seront envoyés sur votre Mobile Money sous 24 h, après vérification par l’équipe.'+(j.capped?' Limite de retrait par 24 h : le reste ('+F(j.rest)+') pourra être retiré demain.':''),'OK')};
 })();
