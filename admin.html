@@ -7,6 +7,11 @@
 <script>try{if(top!==self)top.location.replace(self.location.href)}catch(e){document.documentElement.style.display='none'}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Administration · Afreasy</title>
+<link rel="manifest" href="admin.webmanifest">
+<meta name="theme-color" content="#0a4f4a">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Admin"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="icon-admin-192.png"><link rel="apple-touch-icon" href="apple-touch-admin.png">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
@@ -86,7 +91,7 @@ function ask(t){return new Promise(r=>{const m=$('#md');m.innerHTML='<div class=
 async function act(op,id,q){if(q&&!(await ask(q)))return;try{await api(op,{id});await refresh()}catch(e){toast(e.message)}}
 function quit(){KEY='';D=null;PD=null;CL=null;CD=null;RK=null;TAB='ops';render()}
 function loginH(m){return `<h1>Administration</h1><p class=mut>Afreasy · accès réservé</p><div class=box><input id=k type=password placeholder="Clé administrateur" autocomplete=current-password>
-${m?`<p class=err>${esc(m)}</p>`:''}<button class=b onclick="enter()">Entrer</button></div>`}
+${m?`<p class=err>${esc(m)}</p>`:''}<button class=b onclick="enter()">Entrer</button></div>${instH()}`}
 function payH(){const p=PD;return `<h2>Moyen de paiement</h2><div class=box>
 <p class=mut>Changez ici la clé d’API ou le fournisseur de paiement : <b>aucun code à modifier</b>, effet immédiat pour tous les clients. La clé est enregistrée chiffrée.</p>
 <p>État : ${p.keySet&&p.base?'<span class="pill ok">Paiement configuré</span>':'<span class="pill bad">Incomplet</span>'} ${p.keySet?`· clé actuelle <b>${esc(p.keyHint)}</b> <span class=mut>(${p.keyFrom==='admin'?'enregistrée ici':'variable Cloudflare'})</span>`:''}</p>
@@ -161,6 +166,16 @@ function opsH(d){return `<button class=g onclick="refresh()">Actualiser</button>
 <h2>Retraits à effectuer</h2>${d.wds.map(w=>`<div class=box><b>${esc(w.name)}</b> · ${esc(w.country)} · ${esc(w.network)}<br>N° <b>${esc(w.number)}</b><br>${w.kind==='early'?'<span class=err><b>RETRAIT D’URGENCE</b> (avant la fin de la carte, frais d’agence '+F(w.agencyFee)+')</span><br>':''}${w.flags&&w.flags.length?`<div>${flagsH(w.flags)} <a href=# onclick="openClient(${w.userId});return false">Voir le client</a></div>`:`<a href=# onclick="openClient(${w.userId});return false">Voir le client</a><br>`}À envoyer : <b>${F(w.net)}</b>${w.bonus?` <span class=mut>(dont bonus de parrainage ${F(w.bonus)})</span>`:''} (carte ${w.cardId}, ${esc(w.card)})<button class=b onclick="act('adminWdPaid',${w.id},'Confirmer que ${F(w.net)} ont été envoyés ?')">Marquer comme payé</button></div>`).join('')||'<p class=mut>Aucun retrait en attente.</p>'}
 <h2>Clients en retard</h2>${d.late.map(l=>`<div class=box>${esc(l.name)} · ${l.n} case(s) manquée(s) · <a target=_blank rel=noopener href="https://wa.me/${esc(l.phone)}?text=${encodeURIComponent('Bonjour, pensez à signer votre case Afreasy aujourd’hui.')}">WhatsApp</a></div>`).join('')||'<p class=mut>Aucun retard.</p>'}`}
 function render(m){$('#app').innerHTML=D?dashH():loginH(m);window.scrollTo(0,0)}
+
+/* ---- installation de l'administration sur le téléphone ---- */
+let IP=null;const STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;if(!D)render()});
+window.addEventListener('appinstalled',()=>{IP=null;try{toast('Administration installée ✓')}catch(e){}if(!D)render()});
+function instH(){if(STANDALONE||D)return '';const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+return `<div class=box><b>📲 Installer l’administration</b><p class=mut>Une icône « Admin » sur votre téléphone, qui s’ouvre en plein écran.</p>`+
+(IP?`<button class=b onclick="instApp()">Installer sur ce téléphone</button>`:ios?`<p class=mut>Touchez <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>.</p>`:`<p class=mut>Dans le menu du navigateur (⋮), choisissez <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.</p>`)+`</div>`}
+async function instApp(){if(!IP)return;IP.prompt();try{await IP.userChoice}catch(e){}IP=null;if(!D)render()}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
 </script>
 <script>document.write('<script src="admin2.js?t='+Date.now()+'"><\/script>')</script>
