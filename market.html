@@ -334,8 +334,7 @@ ${j.free?`<label class="l">Montant à payer (FCFA)</label><input id="pa" type="n
 
 /* ---------- liens de paiement : espace vendeur ---------- */
 function linksTab(){const s=ME.shop,can=s.verified&&s.online&&s.payNum;setTimeout(loadLinks,0);
-  return `<div class="note">🔗 <b>Encaissez un client à distance.</b><div class="mut">Créez un lien et envoyez-le sur WhatsApp : le client paie par Mobile Money, sans créer de compte. L’argent est gardé par Afreasy, puis passe dans votre solde après la livraison et la vérification.${ME.fee?' Commission Afreasy : '+ME.fee+' %.':''}</div></div>
-${can?`<button class="b" onclick="linkForm()">+ Créer un lien de paiement</button>`:`<div class="note bad"><b>Réservé aux vendeurs vérifiés.</b><div class="mut">${!s.payNum?'Ajoutez d’abord votre compte de versement dans « Réglages ».':'Confirmez votre identité pour activer les liens de paiement.'}</div></div>`}
+  return `${can?`<button class="b" onclick="linkForm()">+ Créer un lien de paiement</button>`:`<div class="note bad"><b>Réservé aux vendeurs vérifiés.</b><div class="mut">${!s.payNum?'Ajoutez d’abord votre compte de versement dans « Réglages ».':'Confirmez votre identité pour activer les liens de paiement.'}</div></div>`}
 <div id="lkl"><div class="mut" style="text-align:center;padding:14px">Chargement…</div></div>`}
 async function loadLinks(){const box=$('#lkl');if(!box)return;let j;try{j=await api('mkLinkList',{},true)}catch(e){box.innerHTML=`<div class="mut">${esc(e.message)}</div>`;return}
   S.lk=j.list;S.lkDays=j.days||14;box.innerHTML=j.list.length?j.list.map(lnkCard).join(''):'<div class="empty"><i>🔗</i>Aucun lien pour le moment.<br>Créez-en un pour encaisser un client à distance.</div>'}
@@ -358,9 +357,8 @@ function linkForm(){const sh=document.createElement('div');sh.className='sheet';
 <div id="lkf1"><label class="l">Montant à recevoir (FCFA)</label><input id="lka" type="number" inputmode="numeric" min="500" max="500000" placeholder="Ex. 25000"><div class="mut">Le client paie exactement cette somme.</div></div>
 <div id="lkf2" style="display:none"><label class="l">Montant maximum par paiement (FCFA)</label><input id="lkx" type="number" inputmode="numeric" min="500" max="500000" placeholder="500000"><div class="mut">Le client écrit lui-même la somme (500 F au minimum). Ce maximum évite les erreurs de saisie. Le lien peut servir plusieurs fois.</div></div>
 <label class="l">Pour quoi le client paie-t-il ?</label><input id="lkt" maxlength="80" placeholder="Ex. Robe sur mesure, acompte">
-<div class="note ok">🔒 Le client paie par Mobile Money. L’argent est gardé par Afreasy, puis passe dans votre solde après la livraison et la vérification.${ME.fee?' Commission Afreasy : '+ME.fee+' %.':''} <span id="lkv"> Le lien à montant précisé est valable ${S.lkDays||14} jours.</span></div>
 <button class="b" id="lkb">Créer le lien</button><button class="g" onclick="this.closest('.sheet').remove()">Annuler</button></div>`;document.body.appendChild(sh);
-  let free=false;const mode=f=>{free=f;$('#lkf1').style.display=f?'none':'';$('#lkf2').style.display=f?'':'none';$('#lkm1').className=(f?'g':'b')+' sm';$('#lkm2').className=(f?'b':'g')+' sm';$('#lkv').innerHTML=f?' Ce lien reste actif jusqu’à ce que vous le désactiviez.':' Le lien à montant précisé est valable '+(S.lkDays||14)+' jours.'};
+  let free=false;const mode=f=>{free=f;$('#lkf1').style.display=f?'none':'';$('#lkf2').style.display=f?'':'none';$('#lkm1').className=(f?'g':'b')+' sm';$('#lkm2').className=(f?'b':'g')+' sm'};
   $('#lkm1').onclick=()=>mode(false);$('#lkm2').onclick=()=>mode(true);
   $('#lkb').onclick=function(){B(this,async()=>{const title=$('#lkt').value.trim();const j=free?await api('mkLinkCreate',{free:true,max:$('#lkx').value||500000,title}):await api('mkLinkCreate',{amount:$('#lka').value,title});sh.remove();linkSheet({ref:j.ref,title,total:j.total||0,free:!!j.free,max:j.max,url:j.url});if(S.stab==='lnk')loadLinks()})}}
 function linkShare(ref){const o=(S.lk||[]).find(x=>x.ref===ref);if(o)linkSheet(o)}
@@ -475,8 +473,8 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
   toast(st==='active'?'Annonce publiée.':'Annonce enregistrée.','ok');ME=await api('mkMyShop');dash('prod')}
 
 </script>
-<script src="xmas.js?v=2.82"></script>
-<script src="gv2.js?v=2.82"></script>
+<script src="xmas.js?v=2.83"></script>
+<script src="gv2.js?v=2.83"></script>
 <script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
