@@ -9,6 +9,10 @@
 <meta name="theme-color" content="#0b5d3f">
 <meta name="robots" content="noindex,nofollow">
 <title>Espace conseiller · Afreasy</title>
+<link rel="manifest" href="agent.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Conseiller"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="icon-agent-192.png"><link rel="apple-touch-icon" href="apple-touch-agent.png">
 <style>
 :root{--bg:#eef3f0;--card:#fff;--ink:#14261e;--mut:#5d7068;--pri:#0b5d3f;--on:#fff;--gold:#f2b705;--bad:#c4361f;--ok:#17874f;--line:#d3ddd7;--me:#d8f0e4}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1815;--card:#18251f;--ink:#edf4ef;--mut:#9ab0a5;--pri:#4fd19a;--on:#08140f;--bad:#ff7b66;--ok:#4fd19a;--line:#2a3b33;--me:#1f3a2e}}
@@ -52,6 +56,15 @@ details pre{white-space:pre-wrap;margin:6px 0 0;font:inherit;font-size:.88rem;co
 <body>
 <div id="tw"></div>
 <div id="app"></div>
+<div id="inst" style="max-width:560px;margin:0 auto;padding:0 16px 40px"></div>
+<script>
+(function(){var IP=null,SA=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+function paint(){var h=document.getElementById("inst");if(!h)return;if(SA){h.innerHTML="";return}var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+h.innerHTML="<div style=\"background:#fff;border:1px solid #d3ddd7;border-radius:14px;padding:14px\"><b>📲 Installer l’espace conseiller</b><p style=\"color:#5d7068;font-size:.9rem;margin:.4em 0\">Une icône « Équipe » sur votre téléphone, en plein écran.</p>"+(IP?"<button id=\"iab\" style=\"display:block;width:100%;padding:13px;border-radius:10px;border:2px solid #0b5d3f;background:#0b5d3f;color:#fff;font:inherit;font-weight:600;cursor:pointer\">Installer sur ce téléphone</button>":ios?"<p style=\"color:#5d7068;font-size:.9rem;margin:.4em 0\">Touchez <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>.</p>":"<p style=\"color:#5d7068;font-size:.9rem;margin:.4em 0\">Menu du navigateur (⋮) : <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.</p>")+"</div>";
+var b=document.getElementById("iab");if(b)b.onclick=async function(){IP.prompt();try{await IP.userChoice}catch(e){}IP=null;paint()}}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();IP=e;paint()});window.addEventListener("appinstalled",function(){IP=null;paint()});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});paint()})();
+</script>
 <script>
 (function(){
 const API='https://soncopaytontine.lapatience195.workers.dev/';

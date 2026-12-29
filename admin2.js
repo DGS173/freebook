@@ -17,7 +17,28 @@ window.loginH=function(m){
   :`<input id=k type=password placeholder="Clé de secours" autocomplete=current-password><button class=b onclick="enter()">Entrer avec la clé de secours</button><button class=g id="gback">Retour</button>`;
   return `<div style="text-align:center;margin:20px 0 6px"><img src="icon-admin-192.png" alt="Afreasy Admin" width="84" height="84" style="border-radius:20px;display:block;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.15)"><h1>Administration</h1><p class=mut>Afreasy · accès réservé</p></div><div class=box>${body}${m?`<p class=err>${esc(m)}</p>`:''}</div>${STEP!=='key'?'<p style="text-align:center"><a href=# id="gkey" class=mut style="font-weight:400">Accès de secours</a></p>':''}${typeof instH==='function'?instH():''}`};
 const baseRender=window.render;
-window.render=function(m){baseRender(m);if(!D)bindLogin()};
+window.render=function(m){baseRender(m);if(!D)bindLogin();else admPush()};
+/* ---- alertes immédiates sur le téléphone (paiements, retraits, problèmes), même application fermée ---- */
+const u8=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+let APR=false;
+async function admPush(){
+  let h=document.getElementById('apb');if(!h){h=document.createElement('div');h.id='apb';const a=document.getElementById('app');if(!a)return;a.insertBefore(h,a.firstChild)}
+  try{
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){h.innerHTML='<p class=mut>Pour recevoir des alertes application fermée : installez l’application Admin (menu du navigateur), puis rouvrez-la.</p>';return}
+    if(Notification.permission==='denied'){h.innerHTML='<p class=mut>Les notifications sont bloquées pour ce site : autorisez-les dans les réglages du navigateur.</p>';return}
+    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    if(Notification.permission==='granted'&&sub){h.innerHTML='';if(!APR){APR=true;try{await api('adminPushOn',{endpoint:sub.endpoint})}catch(e){APR=false}}return}
+    h.innerHTML='<button class=b id="apn">🔔 Activer les alertes sur ce téléphone</button>';
+    document.getElementById('apn').onclick=async function(){this.disabled=true;try{
+      const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Alertes non autorisées.');this.disabled=false;return}
+      try{(await caches.open('tg-meta')).put('api',new Response(API))}catch(e){}
+      const k=(await api('pushKey')).key,key=Uint8Array.from(atob((k+'='.repeat((4-k.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+      let s2=await reg.pushManager.getSubscription();if(s2&&s2.options&&s2.options.applicationServerKey&&u8(s2.options.applicationServerKey)!==k){await s2.unsubscribe();s2=null}
+      if(!s2)s2=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+      await api('adminPushOn',{endpoint:s2.endpoint});APR=true;toast('Alertes activées ✓');h.innerHTML=''}catch(e){toast(e.message||'Impossible d’activer les alertes.');this.disabled=false}}
+  }catch(e){}
+}
 function bindLogin(){
   if(STEP==='ts'){loadTs(()=>{});const b=q('#gsend');if(b)b.onclick=async()=>{if(!TS){toast('Cochez d’abord « Je suis un humain ».');return}b.disabled=true;try{await api('adminCodeSend',{ts:TS});STEP='code';render()}catch(e){b.disabled=false;TS='';try{turnstile.reset()}catch(x){}toast(e.message)}}}
   if(STEP==='code'){const c=q('#gcode');if(c){c.focus();q('#gok').onclick=async()=>{try{const j=await api('adminCodeCheck',{code:c.value.trim()});setAtk(j.atk);KEY='';STEP='ts';await refresh()}catch(e){toast(e.message)}};c.onkeydown=e=>{if(e.key==='Enter')q('#gok').click()}}}
