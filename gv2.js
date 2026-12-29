@@ -682,6 +682,7 @@ const NVX=[['prod','Annonces','<rect x="4" y="4" width="7" height="7" rx="1.5"/>
  ['sav','Clients crédit','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 5a3.5 3.5 0 010 7M18 20a6.5 6.5 0 00-3-5.5"/>'],
  ['wal','Solde','<path d="M3 7a2 2 0 012-2h13v3"/><path d="M3 7v11a2 2 0 002 2h14a1 1 0 001-1v-9a1 1 0 00-1-1H5a2 2 0 01-2-2z"/><circle cx="16.5" cy="14.5" r="1.2"/>'],
  ['rel','Relais','<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/>'],
+ ['lnk','Liens','<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>'],
  ['msg','Messages','<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>']];
 let NVSL=0,NVHINT=0;
 function sellGo(t){if(t==='msg'){GV.inbox();return}
@@ -711,7 +712,7 @@ function sellBar(tab){const nv=document.querySelector('.nav');if(!nv)return;
   if(!nv._gvs){nv._gvs=1;nv.addEventListener('scroll',()=>{if(!NVHINT)NVSL=nv.scrollLeft},{passive:true})}
   nudge(nv)}
 function tabsHtml(tab){const late=ME.orders.filter(o=>o.status==='ready'||o.status==='paid').length;
-  return [['prod','Mes annonces'],['ord','Commandes'+(late?' ('+late+')':'')],['wal','💰 Solde'],['sav','👥 Clients crédit'],['bst','🚀 Boost'],['rel','🔁 Relais'+(ME.offersN?' ('+ME.offersN+')':'')]].map(t=>`<button class="fc ${tab===t[0]?'on':''}" onclick="dash('${t[0]}')">${t[1]}</button>`).join('')}
+  return [['prod','Mes annonces'],['ord','Commandes'+(late?' ('+late+')':'')],['wal','💰 Solde'],['sav','👥 Clients crédit'],['bst','🚀 Boost'],['rel','🔁 Relais'+(ME.offersN?' ('+ME.offersN+')':'')],['lnk','🔗 Liens de paiement']].map(t=>`<button class="fc ${tab===t[0]?'on':''}" onclick="dash('${t[0]}')">${t[1]}</button>`).join('')}
 /* remplace la rangée d'onglets d'origine et ajoute le badge / l'invitation à vérifier */
 function decorate(full){const tab=S.stab,fl=document.querySelector('#sl .flt'),hd=document.querySelector('#sl .bx');
   if(full){const s=ME.shop,url='https://afreasy.com/boutique/'+s.slug;const h=$('#gvh');h.innerHTML=`<div class="bx" style="margin-top:14px"><div class="row" style="align-items:center"><div style="flex:3"><b style="font-size:1.1rem">${esc(s.name)}</b> ${ME.uverified?'<span class="gvsh">🛡 Compte vérifié</span>':''}<div class="mut">${s.status==='blocked'?'<span class="st d">Suspendue</span>':'<span class="st ok">En ligne</span>'} ${s.online?'· paiement en ligne activé':''}</div></div><button class="g sm" style="flex:1" onclick="shopForm()">Réglages</button></div>
@@ -759,6 +760,7 @@ async function walletTab(el){const w=await gapi('mkWallet',{},true);window.__wal
 <div class="gvk"><b>${fF((w.held||0)+(w.saving||0))}</b><span>1 · En cours</span></div><div class="gvk"><b>${fF((w.verifying||0)+(w.releasing||0))}</b><span>2 · À vérifier</span></div>
 <div class="gvk" style="grid-column:1/3;border:2px solid #0b5d4e"><b style="font-size:1.35rem">${fF(w.available)}</b><span>3 · Disponible pour retrait</span></div>
 <div class="gvk" style="grid-column:1/3"><b>${fF(w.withdrawn)}</b><span>Déjà retiré</span></div></div>
+<button class="g" onclick="dash('lnk')" style="margin-top:10px">🔗 Encaisser un client avec un lien de paiement</button>
 ${w.reviewHold?`<div class="note">${fF(w.reviewHold)} de ventes de documents seront disponibles après la vérification de vos documents.</div>`:''}
 ${w.verified?(w.payAccount?`<button class="b" id="gvw">Retirer de l’argent</button><div class="mut" style="text-align:center">Versé sur : ${esc(w.pay)}</div>`:`<div class="note bad"><b>Compte de versement manquant</b><div class="mut">Enregistrez votre compte de retrait ci-dessous : l’équipe Afreasy l’approuve avant votre premier retrait.</div></div>`):`<div class="note bad"><b>Vérification d’identité requise</b><div class="mut">Pour retirer, faites d’abord vérifier votre identité.</div><button class="b sm" onclick="GV.id()">Vérifier mon identité</button></div>`}
 <div id="waccBox"></div>

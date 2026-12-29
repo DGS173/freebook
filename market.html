@@ -137,6 +137,7 @@ window.addEventListener('popstate',route);
 async function route(){const p=new URLSearchParams(location.search);
   if(p.get('p'))return pageProduct(p.get('p'));
   if(p.get('b'))return pageShop(p.get('b'));
+  if(p.get('pl'))return pagePayLink(p.get('pl'));
   if(p.get('o'))return pageOrder(p.get('o'));
   if(p.get('v')==='track')return pageTrack();
   if(p.get('v')==='sell')return pageSell();
@@ -303,10 +304,71 @@ async function pageOrder(ref){R(shell('<div class="empty"><i>⏳</i>Vérificatio
   for(let i=0;i<14;i++){try{await fetch(WK+'verifier',{method:'POST',body:JSON.stringify({order_id:ref})})}catch(e){}
     let o;try{o=await api('mkOrderStatus',{ref},true)}catch(e){R(shell(`<div class="empty"><i>😕</i>${esc(e.message)}</div>`,''));return}
     if(o.status!=='pending'||i===13){const s=ST[o.status]||['',o.status];
-      R(shell(`<div class="bx" style="margin-top:16px"><h1>Votre commande</h1><span class="st ${s[0]}">${esc(s[1])}</span><p><b>${esc(o.title)}</b> × ${o.qty}<br>${F(o.total)} · ${esc(o.shop)}</p><div class="refrow"><span class="mut">Référence<br><b class="rf">${esc(o.ref)}</b></span><button type="button" class="cpy" onclick="copyRef('${esc(o.ref)}',this)">Copier</button></div>
-${o.status==='paid'?'<div class="note ok">Paiement reçu ✅ Le vendeur vous contacte pour la livraison.</div>':o.status==='pending'?'<div class="note">Paiement non confirmé pour le moment. S’il a été débité, il sera confirmé automatiquement dans quelques minutes.</div>':''}
+      R(shell(`<div class="bx" style="margin-top:16px"><h1>${o.kind==='link'?'Votre paiement':'Votre commande'}</h1><span class="st ${s[0]}">${esc(o.kind==='link'&&o.status==='paid'?'Payé · le vendeur est prévenu':s[1])}</span><p><b>${esc(o.title)}</b>${o.kind==='link'?'':' × '+o.qty}<br>${F(o.total)} · ${esc(o.shop)}</p><div class="refrow"><span class="mut">Référence<br><b class="rf">${esc(o.ref)}</b></span><button type="button" class="cpy" onclick="copyRef('${esc(o.ref)}',this)">Copier</button></div>
+${o.status==='paid'?`<div class="note ok">Paiement reçu ✅ ${o.kind==='link'?'Le vendeur a été prévenu. Votre argent est protégé par Afreasy jusqu’à la livraison.':'Le vendeur vous contacte pour la livraison.'}</div>`:o.status==='pending'?'<div class="note">Paiement non confirmé pour le moment. S’il a été débité, il sera confirmé automatiquement dans quelques minutes.</div>':''}
 ${o.whatsapp?`<a class="b wa" target="_blank" rel="noopener" href="${esc(waLink(o.whatsapp,'Bonjour, ma commande '+o.ref+' ('+o.title+').'))}">Écrire au vendeur</a>`:''}<a class="g" href="?" onclick="go('');return false">Retour au Market</a></div>`,''));return}
     await new Promise(r=>setTimeout(r,3000))}}
+
+/* ---------- liens de paiement : page du client (sans compte) ---------- */
+async function pagePayLink(ref){document.title='Paiement · Afreasy Market';R(shell('<div class="empty"><i>⏳</i>Chargement du paiement…</div>',''));
+  let j;try{j=await api('mkLinkInfo',{ref},true)}catch(e){R(shell(`<div class="empty"><i>⚠️</i>${esc(e.message)}<br><a href="?" onclick="go('');return false">Retour au Market</a></div>`,''));return}
+  const head=`<div class="bx" style="margin-top:16px"><div class="mut">Paiement demandé par</div><h1 style="margin:2px 0 0">${esc(j.shop)} ${j.verified?'<span class="vb" title="Vendeur vérifié">✔</span>':''}</h1>${j.city?`<div class="mut">${esc(j.city)}</div>`:''}
+<p style="margin:12px 0 6px"><b>${esc(j.title)}</b></p>${j.free?'':`<div class="tot"><span>Montant à payer</span><b>${F(j.total)}</b></div>`}`;
+  if(j.status!=='open'){const msg={paid:['ok','Ce lien est déjà payé ✅'],expired:['w','Ce lien a expiré. Demandez-en un nouveau au vendeur.'],cancelled:['d','Ce lien a été annulé par le vendeur.'],closed:['w','Cette boutique est momentanément indisponible.']}[j.status]||['w','Ce lien n’est plus disponible.'];
+    R(shell(`${head}<div class="note ${msg[0]}" style="margin-top:10px">${msg[1]}</div>${j.status==='paid'?`<a class="g" href="?o=${esc(ref)}" onclick="go('o=${esc(ref)}');return false">Voir mon paiement</a>`:''}</div>`,''));return}
+  R(shell(`${head}
+${j.free?`<label class="l">Montant à payer (FCFA)</label><input id="pa" type="number" inputmode="numeric" min="${j.min}" max="${j.max}" placeholder="Ex. 5000"><div class="mut">De ${F(j.min)} à ${F(j.max)}.</div>`:''}
+<label class="l">Votre nom</label><input id="pn" autocomplete="name" placeholder="Nom et prénom">
+<label class="l">Téléphone (WhatsApp)</label><div class="phone"><button type="button" class="cob" id="cob"><span class="fl">${flag(CO[0][2])}</span> +${CO[0][1]} ▾</button><input id="pp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Ex. : 01 97 00 00 00"></div>
+<div class="note ok">🔒 <b>Votre argent est protégé par Afreasy.</b> Le vendeur ne le reçoit qu’après la livraison. En cas de problème, vous pouvez le signaler à l’équipe.</div>
+<button class="b" id="pb">${j.free?'Payer':'Payer '+F(j.total)}</button><div class="mut" style="text-align:center;margin-top:8px">Paiement par Mobile Money. Afreasy ne vous demandera jamais votre code secret.</div></div>`,''));
+  let ci=0;
+  $('#cob').onclick=()=>coPick(ci,i=>{ci=i;$('#cob').innerHTML=`<span class="fl">${flag(CO[i][2])}</span> +${CO[i][1]} ▾`});
+  if(j.free)$('#pa').oninput=function(){const v=Math.round(Number(this.value));$('#pb').textContent=v>0?'Payer '+F(v):'Payer'};
+  $('#pb').onclick=function(){B(this,async()=>{const c=CO[ci];let amount=0;if(j.free){amount=Math.round(Number($('#pa').value));if(!(amount>=j.min)){toast('Le montant minimum est de '+F(j.min)+'.','bad');return}if(amount>j.max){toast('Le montant maximum est de '+F(j.max)+'.','bad');return}}let loc=String($('#pp').value||'').replace(/\D/g,'');if(c[2]!=='BJ')loc=loc.replace(/^0/,'');const name=$('#pn').value.trim();
+    if(name.length<2){toast('Indiquez votre nom.','bad');return}if(loc.length<6){toast('Indiquez votre numéro de téléphone.','bad');return}
+    const lp=await api('mkLinkPay',{ref,name,phone:'+'+c[1]+' '+loc,amount});
+    let t={};try{const r=await fetch(WK,{method:'POST',body:JSON.stringify({order_id:lp.ref,nom:name,pays:c[2]})});t=await r.json().catch(()=>({}))}catch(e){toast('Le service de paiement ne répond pas.','bad');return}
+    if(!t.checkout_url){toast(t.error||'Le paiement n’a pas pu démarrer.','bad');return}
+    location.href=t.checkout_url})}}
+
+/* ---------- liens de paiement : espace vendeur ---------- */
+function linksTab(){const s=ME.shop,can=s.verified&&s.online&&s.payNum;setTimeout(loadLinks,0);
+  return `<div class="note">🔗 <b>Encaissez un client à distance.</b><div class="mut">Créez un lien et envoyez-le sur WhatsApp : le client paie par Mobile Money, sans créer de compte. L’argent est gardé par Afreasy, puis passe dans votre solde après la livraison et la vérification.${ME.fee?' Commission Afreasy : '+ME.fee+' %.':''}</div></div>
+${can?`<button class="b" onclick="linkForm()">+ Créer un lien de paiement</button>`:`<div class="note bad"><b>Réservé aux vendeurs vérifiés.</b><div class="mut">${!s.payNum?'Ajoutez d’abord votre compte de versement dans « Réglages ».':'Confirmez votre identité pour activer les liens de paiement.'}</div></div>`}
+<div id="lkl"><div class="mut" style="text-align:center;padding:14px">Chargement…</div></div>`}
+async function loadLinks(){const box=$('#lkl');if(!box)return;let j;try{j=await api('mkLinkList',{},true)}catch(e){box.innerHTML=`<div class="mut">${esc(e.message)}</div>`;return}
+  S.lk=j.list;S.lkDays=j.days||14;box.innerHTML=j.list.length?j.list.map(lnkCard).join(''):'<div class="empty"><i>🔗</i>Aucun lien pour le moment.<br>Créez-en un pour encaisser un client à distance.</div>'}
+function lnkCard(o){const dt=new Date(o.at).toLocaleDateString('fr-FR',{timeZone:'Africa/Lagos',day:'numeric',month:'short'});
+  if(o.free){const st=o.status==='cancelled'?['d','Annulé']:['ok','Actif'];
+    return `<div class="bx"><div class="row" style="align-items:center"><b style="flex:3">${esc(o.title)}</b><span class="st ${st[0]}" style="flex:none">${st[1]}</span></div>
+<div class="mut">Montant libre (jusqu’à ${F(o.max)}) · créé le ${dt}</div>
+<div style="margin-top:6px">${o.n?`<b>${o.n}</b> paiement${o.n>1?'s':''} reçu${o.n>1?'s':''} · ${F(o.sum)}`:'Aucun paiement reçu pour le moment.'}</div>
+<div class="oact">${o.status==='open'?`<button class="b sm" onclick="linkShare('${o.ref}')">Envoyer le lien</button><button class="g sm" onclick="linkCancel('${o.ref}')">Désactiver</button>`:''}</div>
+${o.status==='open'?'<div class="mut" style="margin-top:6px">Ce lien reste actif jusqu’à ce que vous le désactiviez. Chaque paiement apparaît ci-dessous avec le nom du client.</div>':''}</div>`}
+  const st=o.status==='cancelled'?['d','Annulé']:o.expired?['w','Expiré']:o.status==='pending'?['w','En attente de paiement']:o.status==='delivered'?['ok','Payé · livré']:['ok','Payé · à livrer'];
+  return `<div class="bx"><div class="row" style="align-items:center"><b style="flex:3">${esc(o.title)}</b><span class="st ${st[0]}" style="flex:none">${st[1]}</span></div>
+<div class="mut">${F(o.total)} · créé le ${dt}${o.viaFree?' · lien libre':''}${o.status==='pending'&&!o.expired?' · valable '+(S.lkDays||14)+' jours':''}</div>
+${o.buyer?`<div style="margin-top:6px"><b>${esc(o.buyer)}</b> · ${esc(o.phone)}</div>`:''}
+<div class="oact">${o.status==='pending'&&!o.expired?`<button class="b sm" onclick="linkShare('${o.ref}')">Envoyer le lien</button><button class="g sm" onclick="linkCancel('${o.ref}')">Annuler</button>`:''}${o.status==='paid'?`<button class="b sm" onclick="dash('ord')">Marquer comme livré</button>`:''}</div>
+${o.status==='paid'?'<div class="mut" style="margin-top:6px">Remettez le produit ou terminez le travail, puis touchez « Marquer comme livré » dans « Commandes ».</div>':''}
+${o.status==='delivered'?`<div class="mut" style="margin-top:6px">${o.payout==='wallet'?'✅ '+F(o.net)+' dans votre solde':o.payout==='paid'?'✅ Versé':'🔎 L’équipe Afreasy vérifie la livraison. '+F(o.net)+' passeront ensuite dans votre solde.'}</div>`:''}</div>`}
+function linkForm(){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML=`<div><h1>Nouveau lien de paiement</h1>
+<div class="seg" style="display:flex;gap:6px;margin:6px 0 4px"><button type="button" class="b sm" id="lkm1" style="flex:1">Montant précisé</button><button type="button" class="g sm" id="lkm2" style="flex:1">Le client choisit</button></div>
+<div id="lkf1"><label class="l">Montant à recevoir (FCFA)</label><input id="lka" type="number" inputmode="numeric" min="500" max="500000" placeholder="Ex. 25000"><div class="mut">Le client paie exactement cette somme.</div></div>
+<div id="lkf2" style="display:none"><label class="l">Montant maximum par paiement (FCFA)</label><input id="lkx" type="number" inputmode="numeric" min="500" max="500000" placeholder="500000"><div class="mut">Le client écrit lui-même la somme (500 F au minimum). Ce maximum évite les erreurs de saisie. Le lien peut servir plusieurs fois.</div></div>
+<label class="l">Pour quoi le client paie-t-il ?</label><input id="lkt" maxlength="80" placeholder="Ex. Robe sur mesure, acompte">
+<div class="note ok">🔒 Le client paie par Mobile Money. L’argent est gardé par Afreasy, puis passe dans votre solde après la livraison et la vérification.${ME.fee?' Commission Afreasy : '+ME.fee+' %.':''} <span id="lkv"> Le lien à montant précisé est valable ${S.lkDays||14} jours.</span></div>
+<button class="b" id="lkb">Créer le lien</button><button class="g" onclick="this.closest('.sheet').remove()">Annuler</button></div>`;document.body.appendChild(sh);
+  let free=false;const mode=f=>{free=f;$('#lkf1').style.display=f?'none':'';$('#lkf2').style.display=f?'':'none';$('#lkm1').className=(f?'g':'b')+' sm';$('#lkm2').className=(f?'b':'g')+' sm';$('#lkv').innerHTML=f?' Ce lien reste actif jusqu’à ce que vous le désactiviez.':' Le lien à montant précisé est valable '+(S.lkDays||14)+' jours.'};
+  $('#lkm1').onclick=()=>mode(false);$('#lkm2').onclick=()=>mode(true);
+  $('#lkb').onclick=function(){B(this,async()=>{const title=$('#lkt').value.trim();const j=free?await api('mkLinkCreate',{free:true,max:$('#lkx').value||500000,title}):await api('mkLinkCreate',{amount:$('#lka').value,title});sh.remove();linkSheet({ref:j.ref,title,total:j.total||0,free:!!j.free,max:j.max,url:j.url});if(S.stab==='lnk')loadLinks()})}}
+function linkShare(ref){const o=(S.lk||[]).find(x=>x.ref===ref);if(o)linkSheet(o)}
+function linkSheet(o){const msg=o.free?'Bonjour, voici le lien pour payer « '+o.title+' » chez '+ME.shop.name+' (vous choisissez le montant) : '+o.url:'Bonjour, voici le lien pour payer « '+o.title+' » ('+F(o.total)+') chez '+ME.shop.name+' : '+o.url,sh=document.createElement('div');sh.className='sheet';
+  sh.innerHTML=`<div><h1>Lien prêt à envoyer</h1><p class="mut">${esc(o.title)} · <b>${o.free?'Montant libre':F(o.total)}</b></p><div class="refrow"><span class="mut" style="word-break:break-all">${esc(o.url)}</span><button type="button" class="cpy" id="lkc">Copier</button></div>
+<a class="b wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Envoyer sur WhatsApp</a><button class="g" onclick="this.closest('.sheet').remove()">Fermer</button></div>`;document.body.appendChild(sh);
+  $('#lkc').onclick=async function(){try{await navigator.clipboard.writeText(o.url);this.textContent='Copié ✓';toast('Lien copié.','ok')}catch(e){toast('Copiez le lien à la main.','bad')}}}
+async function linkCancel(ref){const o=(S.lk||[]).find(x=>x.ref===ref),fr=o&&o.free;if(!await GV.ask(fr?'Désactiver ce lien ?':'Annuler ce lien ?','Le client ne pourra plus payer avec ce lien.'+(fr?' Les paiements déjà reçus ne changent pas.':''),fr?'Oui, désactiver':'Oui, annuler',{danger:1,no:'Non'}))return;try{await api('mkLinkCancel',{ref});toast(fr?'Lien désactivé.':'Lien annulé.','ok');loadLinks()}catch(e){}}
 
 /* ---------- suivre ma commande (sans compte) ---------- */
 const WA_SUPPORT='2290190637844';
@@ -345,13 +407,13 @@ function dash(tab){if(!$('#sl'))R(shell('<div id="sl"></div>','sell'));tab=tab||
 <div class="stat"><div><b>${ME.products.filter(p=>p.status==='active').length}</b><span>annonces en ligne</span></div><div><b>${ME.views}</b><span>vues</span></div><div><b>${ME.orders.length}</b><span>commandes</span></div></div>
 ${ME.due?`<div class="note ok"><b>${F(ME.due)} à recevoir</b><div class="mut">Versés sur votre compte Mobile Money dans les 72 h suivant la livraison.</div></div>`:''}
 ${!s.payNum?'<div class="note bad"><b>Compte de versement manquant.</b><div class="mut">Ajoutez votre numéro Mobile Money dans « Réglages » pour vendre à crédit.</div></div>':''}
-<div class="flt"><button class="fc ${tab==='prod'?'on':''}" onclick="dash('prod')">Mes annonces</button><button class="fc ${tab==='ord'?'on':''}" onclick="dash('ord')">Commandes${late?' ('+late+')':''}</button></div>
+<div class="flt"><button class="fc ${tab==='prod'?'on':''}" onclick="dash('prod')">Mes annonces</button><button class="fc ${tab==='ord'?'on':''}" onclick="dash('ord')">Commandes${late?' ('+late+')':''}</button><button class="fc ${tab==='lnk'?'on':''}" onclick="dash('lnk')">Liens de paiement</button></div>
 ${tab==='prod'?`<button class="b" onclick="prodForm()">+ Nouvelle annonce</button>${ME.products.length?ME.products.map(p=>`<div class="bx" style="display:flex;gap:10px;align-items:center"><div style="width:62px;height:62px;border-radius:12px;background:var(--line) center/cover;flex:none;background-image:url('${esc(cover(p))}')"></div><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.title)}</b><div class="mut">${p.type==='service'&&!p.price?'Sur devis':F(p.price)} · ${p.status==='active'?'<span class="st ok">En ligne</span>':'<span class="st w">Masquée</span>'} · ${p.views||0} vues${p.stock>=0&&p.type==='produit'?' · stock '+p.stock:''}</div><div>${p.resell?'<span class="st ok">Revendable '+F(p.resell)+'</span> ':''}${p.copy?'<span class="st">Revente</span> ':''}${p.credit?'<span class="st">Crédit</span> ':''}${p.cod?'<span class="st">Livraison</span> ':''}${p.wa?'<span class="st">WhatsApp</span> ':''}${p.online?'<span class="st">En ligne</span>':''}</div><div><button class="g sm" onclick="prodForm(${p.id})">Modifier</button><button class="g sm" onclick="B(this,()=>prodSt(${p.id},'${p.status==='active'?'hidden':'active'}'))">${p.status==='active'?'Masquer':'Afficher'}</button><button class="g sm" style="color:var(--bad);border-color:var(--bad)" onclick="B(this,()=>prodDel(${p.id}))">Supprimer</button></div></div></div>`).join(''):'<div class="empty"><i>📦</i>Ajoutez votre première annonce.</div>'}`
-   :ME.orders.length?ME.orders.map(ordCard).join(''):'<div class="empty"><i>🧾</i>Aucune commande pour le moment.<br>Les achats à crédit apparaissent dès la 1re cotisation payée.</div>'}`}
+   :tab==='lnk'?linksTab():ME.orders.length?ME.orders.map(ordCard).join(''):'<div class="empty"><i>🧾</i>Aucune commande pour le moment.<br>Les achats à crédit apparaissent dès la 1re cotisation payée.</div>'}`}
 const OST={saving:['w','Cotisation en cours'],ready:['ok','Prêt à livrer'],paid:['ok','Payée · à livrer'],delivered:['ok','Livrée'],dispute:['d','Problème signalé']};
 function ordCard(o){const st=OST[o.status]||['',o.status],pc=o.kind==='credit'&&o.total?Math.min(100,Math.round((o.paid||0)*100/o.total)):0;
   return `<div class="bx"><div class="row" style="align-items:center"><b style="flex:3">${esc(o.title)}${o.qty>1?' × '+o.qty:''}</b><span class="st ${st[0]}" style="flex:none">${st[1]}</span></div>
-<div class="mut">${o.kind==='credit'?'Crédit · '+F(o.daily)+'/jour pendant '+o.days+' jours':'Paiement en ligne'} · ${F(o.total)}</div>${o.kind==='credit'?`<div class="pg"><i style="width:${pc}%"></i></div><div class="mut">${F(o.paid||0)} cotisés sur ${F(o.total)}</div>`:''}
+<div class="mut">${o.kind==='credit'?'Crédit · '+F(o.daily)+'/jour pendant '+o.days+' jours':o.kind==='link'?'Lien de paiement':'Paiement en ligne'} · ${F(o.total)}</div>${o.kind==='credit'?`<div class="pg"><i style="width:${pc}%"></i></div><div class="mut">${F(o.paid||0)} cotisés sur ${F(o.total)}</div>`:''}
 <div style="margin-top:6px"><b>${esc(o.buyer)}</b> · ${esc(o.phone)}<br><span class="mut">${esc(o.address)}</span></div>
 <div class="oact">${['ready','paid'].includes(o.status)?`<button class="b sm" onclick="B(this,()=>deliver(${o.id}))">Marquer comme livré</button>`:''}${o.phone?`<a class="g sm" target="_blank" rel="noopener" href="${esc(waLink(o.phone,'Bonjour '+o.buyer+', au sujet de votre commande « '+o.title+' » sur le Afreasy Market.'))}">WhatsApp client</a>`:''}</div>
 ${o.status==='delivered'?`<div class="mut" style="margin-top:6px">${o.payout==='paid'?'✅ Versé':o.payout==='wallet'?'✅ '+F(o.payoutNet)+' dans votre solde':(o.due&&!isNaN(Date.parse(o.due))?'Versement de '+F(o.payoutNet)+' avant le '+new Date(o.due).toLocaleString('fr-FR',{timeZone:'Africa/Lagos',dateStyle:'short',timeStyle:'short'}):'🔎 L’équipe Afreasy vérifie la livraison. '+F(o.payoutNet)+' passeront ensuite dans votre solde.')}</div>`:''}
@@ -413,8 +475,8 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
   toast(st==='active'?'Annonce publiée.':'Annonce enregistrée.','ok');ME=await api('mkMyShop');dash('prod')}
 
 </script>
-<script src="xmas.js?v=2.81"></script>
-<script src="gv2.js?v=2.81"></script>
+<script src="xmas.js?v=2.82"></script>
+<script src="gv2.js?v=2.82"></script>
 <script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
