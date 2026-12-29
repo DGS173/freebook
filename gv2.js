@@ -67,8 +67,8 @@ const css=`
 .gvmsg.me{align-self:flex-end;background:#d6f1e6;color:#10261d}
 #hb .gvmsg{max-width:94%}
 .gvimg{display:block;width:100%;max-width:240px;border-radius:12px;margin-bottom:4px;min-height:70px;background:rgba(0,0,0,.08);cursor:zoom-in}.gvfile{display:block;width:100%;text-align:left;border:0;background:rgba(0,0,0,.07);border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;color:inherit;cursor:pointer;margin-bottom:4px}.gvfile small{display:block;font-weight:400;opacity:.7;text-align:left;margin:0}
-.gvmsg small{display:block;text-align:right;font-size:.7rem;opacity:.75;margin-top:2px}
-.gvtick{letter-spacing:-3px;margin-left:3px}.gvtick.r{color:#1a73e8;font-weight:800}
+.gvmsg small{display:block;text-align:right;font-size:.7rem;color:#66746d;margin-top:2px}
+.gvtick{letter-spacing:-3px;margin-left:3px;color:#7d8b84;font-weight:700}.gvtick.r{color:#1a73e8;font-weight:800}
 .gvin{display:flex;gap:8px;padding:8px 10px;background:var(--gc);border-top:1px solid var(--gl)}
 .gvin textarea{flex:1;margin:0;resize:none;max-height:110px}.gvin button{border:0;background:var(--gp);color:#fff;border-radius:14px;width:48px;font-size:1.2rem;cursor:pointer}
 .gvstar{font-size:2rem;cursor:pointer;color:#c9d3cd;background:none;border:0;padding:0 2px}.gvstar.on{color:#f0b52f}
@@ -146,7 +146,7 @@ function openChat(thread,title,opts){opts=opts||{};
   const hydrate=()=>{box.querySelectorAll('img[data-fid]').forEach(im=>{if(im.dataset.ok)return;im.dataset.ok=1;chatFileGet(thread,im.dataset.fid).then(f=>{im.src=f.data;im.onclick=()=>{const sh=sheet(`<h1>Photo</h1><img src="${f.data}" alt="" style="width:100%;border-radius:12px"><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Fermer</button>`)}}).catch(()=>{im.alt='Photo indisponible'})});
     box.querySelectorAll('button[data-fid]').forEach(b=>{b.onclick=async()=>{try{const f=await chatFileGet(thread,b.dataset.fid),bin=atob(f.data.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);const u=URL.createObjectURL(new Blob([a],{type:'application/pdf'})),l=document.createElement('a');l.href=u;l.target='_blank';l.download=b.dataset.n||'document.pdf';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){say(e.message,'bad')}}})};
   const draw=list=>{const s=JSON.stringify(list);if(s===sig)return;sig=s;const atEnd=box.parentNode.scrollHeight-box.parentNode.scrollTop-box.parentNode.clientHeight<90;
-    box.innerHTML=list.length?list.map(m=>`<div class="gvmsg ${m.mine?'me':''}" ${m.mine&&m.canEdit?`data-e="${m.id}"`:''}>${m.file?fileHtml(m.file):''}${m.body?esc(m.body):''}<small>${fhm(m.t)}${m.edited?' · modifié':''}${m.mine?`<span class="gvtick ${m.read?'r':''}">${m.read?'✓✓':'✓'}</span>`:''}</small></div>`).join(''):'<div class="gvm" style="text-align:center">Aucun message. Écrivez le premier 👋</div>';
+    box.innerHTML=list.length?list.map(m=>`<div class="gvmsg ${m.mine?'me':''}" ${m.mine&&m.canEdit?`data-e="${m.id}"`:''}>${m.file?fileHtml(m.file):''}${m.body?esc(m.body):''}<small>${fhm(m.t)}${m.edited?' · modifié':''}${m.mine?`<span class="gvtick ${m.read?'r':''}" aria-label="${m.read?'Lu':m.dlv?'Reçu':'Envoyé'}">${m.read||m.dlv?'✓✓':'✓'}</span>`:''}</small></div>`).join(''):'<div class="gvm" style="text-align:center">Aucun message. Écrivez le premier 👋</div>';
     if(atEnd||!sig.length)box.parentNode.scrollTop=box.parentNode.scrollHeight;hydrate();
     box.querySelectorAll('[data-e]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('[data-fid]'))return;const m=list.find(x=>x.id==e.dataset.e);if(!m)return;
       const sh=sheet(`<h1>Modifier mon message</h1><textarea id="gve" rows="3" maxlength="1000">${esc(m.body)}</textarea><button class="gvbtn" id="gvok">Enregistrer</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Annuler</button>`);
