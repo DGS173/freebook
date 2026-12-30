@@ -51,7 +51,7 @@ label.l{font-weight:600;font-size:.88rem;display:block;margin-top:6px}
 /* produits */
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
 .pc{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;position:relative;display:flex;flex-direction:column}
-.im>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.pc .im{aspect-ratio:1/1;background:var(--line) center/cover no-repeat;position:relative}
+.im>img{transition:opacity .35s ease;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.pc .im{aspect-ratio:1/1;background:var(--line) center/cover no-repeat;position:relative}
 .pc .bd{padding:9px 10px 11px}.pc .t{font-weight:600;font-size:.9rem;line-height:1.25;height:2.5em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .pc .pr{font-weight:800;font-size:1.02rem;margin-top:4px}.pc .pr s{font-weight:400;color:var(--mut);font-size:.8rem;margin-left:4px}.pc .cr{font-size:.74rem;color:var(--ok);font-weight:700}.pc .sh{font-size:.74rem;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{position:absolute;top:8px;left:8px;background:var(--bad);color:#fff;font-weight:800;font-size:.74rem;padding:3px 9px;border-radius:99px}.tag.o{background:#2b2100;left:auto;right:8px}.tag.z{background:#555}
@@ -160,7 +160,7 @@ async function nearHome(){try{const j=await api('mkSearch',{sort:'near',limit:10
   const h=`<div id="nearh"><h2>📍 Près de vous${here?' · '+esc(here):''}<a href="?s=&sort=near" onclick="S.f.sort='near';go('s=&sort=near');return false">Tout voir</a></h2><div class="hs" tabindex="0">${j.items.map(card).join('')}</div>${S.geo?'':'<button class="g" style="width:100%" onclick="B(this,async()=>{S.geo=await askGeo();nearHome()})">📍 Affiner avec ma position</button>'}</div>`;
   const first=hm.querySelector('h2');first?first.insertAdjacentHTML('beforebegin',h):hm.insertAdjacentHTML('beforeend',h)}catch(e){}}
 function card(p){const d=pct(p),md=p.credit?minDaily(p.price):0;
-  return `<div class="pc" onclick="go('p=${p.id}')"><div class="im"><img src="${esc(cover(p))}" alt="" loading="lazy" decoding="async">${d?`<span class="tag">-${d}%</span>`:''}${p.stock===0?'<span class="tag z">Épuisé</span>':p.cond==='occasion'?'<span class="tag o">Occasion</span>':''}</div>
+  return `<div class="pc" onclick="go('p=${p.id}')"><div class="im"${p.photos&&p.photos.length>1?` data-ph="${esc(JSON.stringify(p.photos.slice(0,4).map(imgU)))}"`:''}><img src="${esc(cover(p))}" alt="" loading="lazy" decoding="async">${d?`<span class="tag">-${d}%</span>`:''}${p.stock===0?'<span class="tag z">Épuisé</span>':p.cond==='occasion'?'<span class="tag o">Occasion</span>':''}</div>
 <div class="bd"><div class="t">${esc(p.title)}</div><div class="pr">${p.type==='service'&&!p.price?'Sur devis':F(p.price)}${p.old>p.price?`<s>${F(p.old)}</s>`:''}</div>${md?`<div class="cr">dès ${F(md)}/jour</div>`:''}${shipTag(p)}${p.shop?`<div class="sh">${esc(p.shop.name)}${p.shop.verified?' <span class="vb">✔</span>':''}</div>${shLoc(p.shop,1)||p.km!=null?`<div class="sh">${shLoc(p.shop,1)}${p.km!=null?(shLoc(p.shop,1)?' · ':'')+'<b>'+String(p.km).replace('.',',')+' km</b>':''}</div>`:''}`:''}</div></div>`}
 const skel=n=>`<div class="grid">${'<div class="sk"></div>'.repeat(n)}</div>`;
 function shopCard(s){return `<a class="shc" href="?b=${esc(s.slug)}" onclick="go('b=${esc(s.slug)}');return false"><div class="av" style="${s.logo?`background-image:url('${esc(imgU(s.logo))}')`:''}">${s.logo?'':esc(s.name[0]||'B')}</div><span>${esc(s.name)}${s.verified?' <b class="vb">✔</b>':''}</span><span class="mut" style="font-size:.7rem">${esc(s.city||'')}</span></a>`}
@@ -488,10 +488,28 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
 
 </script>
 <script src="xmas.js?v=2.84"></script>
-<script src="gv2.js?v=2.84"></script>
+<script src="gv2.js?v=2.92"></script>
 <script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* Animation douce : les photos d'une annonce défilent une à une et les rangées avancent d'une annonce à la fois (pause si le client touche la rangée) */
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const vis=e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
+  addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('.hs');if(h)h._t=Date.now()},true);
+  addEventListener('wheel',e=>{const h=e.target.closest&&e.target.closest('.hs');if(h)h._t=Date.now()},{capture:true,passive:true});
+  let tick=0;
+  setInterval(()=>{if(document.hidden)return;tick++;
+    document.querySelectorAll('.im[data-ph]').forEach((el,i)=>{if((tick+i)%2||!vis(el))return;
+      let L;try{L=JSON.parse(el.dataset.ph)}catch(e){return}const img=el.querySelector('img');if(!img||L.length<2)return;
+      const k=((+el.dataset.k||0)+1)%L.length,pre=new Image();
+      pre.onload=()=>{img.style.opacity=0;setTimeout(()=>{img.src=L[k];el.dataset.k=k;img.style.opacity=1},350)};pre.src=L[k]})},3000);
+  setInterval(()=>{if(document.hidden)return;
+    document.querySelectorAll('.hs').forEach(h=>{const c=h.firstElementChild;
+      if(!c||!vis(h)||Date.now()-(h._t||0)<8000||h.contains(document.activeElement)||h.scrollWidth<=h.clientWidth+4)return;
+      if(h.scrollLeft+h.clientWidth>=h.scrollWidth-6)h.scrollTo({left:0,behavior:'smooth'});else h.scrollBy({left:c.offsetWidth+12,behavior:'smooth'})})},4500);
+})();
 </script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://*.workers.dev https://*.gancheho.com https://*.afreasy.com https://afreasy.com https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://*.workers.dev https://*.gancheho.com https://*.afreasy.com https://afreasy.com https://cloudflareinsights.com https://accounts.google.com/gsi/; worker-src 'self' blob:; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="same-origin">
 <script>try{if(top!==self)top.location.replace(self.location.href)}catch(e){document.documentElement.style.display='none'}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -34,6 +34,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Gro
 #app{max-width:560px;margin:0 auto;padding:14px 16px calc(96px + env(safe-area-inset-bottom))}
 h1{font-size:1.45rem;font-weight:800;margin:.2em 0;letter-spacing:-.02em}h2{font-size:1.05rem;margin:1.4em 0 .5em}
 .mut{color:var(--mut);font-size:.9rem}a{color:var(--pri);font-weight:600}
+.gor{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:.85rem;margin:16px 0 6px}.gor:before,.gor:after{content:'';flex:1;height:1px;background:var(--line)}#gbtn{display:flex;justify-content:center;min-height:44px;margin-top:6px}.gok{display:flex;align-items:center;gap:10px}.gok b{word-break:break-all;color:var(--ink)}.gok .mut{font-weight:400;font-size:.82rem;margin-top:2px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;box-shadow:var(--shadow)}
 .tap{cursor:pointer}.tap:active{transform:scale(.99)}
 .tap:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -312,6 +313,7 @@ body.priv .bal,body.priv .bal b{filter:blur(16px)}
 <script>
 const API='https://soncopaytontine.lapatience195.workers.dev/';
 const WA='2290190637844';
+const GOOGLE_ID='221280878451-afnpner7g81ql8120vlrqkgf3paflvjs.apps.googleusercontent.com'; // identifiant client Web Google (public). Vide = le bouton Google n'apparaît pas.
 const WORKER='https://soncopaytontine.lapatience195.workers.dev/'; // worker Cloudflare de la tontine
 const CC={'Bénin':'BJ','Côte d’Ivoire':'CI','Sénégal':'SN','Burkina Faso':'BF','Cameroun':'CM'};
 const TEL='(+229) 01 90 63 78 44';
@@ -433,7 +435,7 @@ async function doLogin(){const m=S.lm,pw=val('w');let body;
   if(!pw){toast('Entrez votre mot de passe.','bad');return}
   const j=await api('login',{...body,password:pw});
   S.token=j.token;localStorage.setItem('tg',j.token);S.locked=false;S.me=null;S.v='main';S.tab='wallet';S.last=Date.now();render();await load()}
-function regSave1(){S.f=Object.assign(S.f||{},{name:(val('n')||'').trim(),co:val('co')||'Bénin',loc:digits(val('p')),email:(val('e')||'').trim(),birth:bdVal('bd'),ref:(val('r')||'').trim().toUpperCase()})}
+function regSave1(){S.f=Object.assign(S.f||{},{name:(val('n')||'').trim(),co:val('co')||'Bénin',loc:digits(val('p')),email:S.g?S.g.email:(val('e')||'').trim(),birth:bdVal('bd'),ref:(val('r')||'').trim().toUpperCase()})}
 /* date de naissance : trois listes (plus simple qu'un calendrier sur téléphone) */
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 function bdFld(id,v){const p=String(v||'').split('-'),y0=+p[0]||0,m0=+p[1]||0,d0=+p[2]||0,Y=new Date().getFullYear()-18,o=(a,b,l)=>`<option value="${a}"${b===a?' selected':''}>${l}</option>`;
@@ -455,6 +457,22 @@ function regNext(){regSave1();const f=S.f;
   const eb=bdOk(f.birth);if(eb){toast(eb,'bad');return}
   S.step=2;render()}
 function regBack(){S.step=1;render()}
+/* ---- Inscription avec Google : Google vérifie l'e-mail, le serveur revérifie le jeton ---- */
+let gLoad=null;
+function gScript(){return gLoad||(gLoad=new Promise((ok,ko)=>{if(window.google&&google.accounts&&google.accounts.id)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>{gLoad=null;ko()};document.head.appendChild(s)}))}
+async function gInit(){if(!GOOGLE_ID||S.step===2)return;try{await gScript()}catch(e){const b=$('#gbtn');if(b){const o=b.nextElementSibling;if(o&&o.classList.contains('gor'))o.remove();b.remove()}return}
+  const b=$('#gbtn');if(!b||!window.google)return;google.accounts.id.initialize({client_id:GOOGLE_ID,callback:gCb,ux_mode:'popup',auto_select:false,cancel_on_tap_outside:true});
+  google.accounts.id.renderButton(b,{type:'standard',theme:'outline',size:'large',text:'signup_with',shape:'pill',locale:'fr',width:Math.min(320,Math.max(220,(b.clientWidth||300)))})}
+function gCb(r){try{const p=JSON.parse(decodeURIComponent(escape(atob(String(r.credential).split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
+  if(!p.email){toast('Connexion Google impossible. Réessayez.','bad');return}
+  S.g={cred:r.credential,email:String(p.email).toLowerCase(),name:p.name||''};S.f=Object.assign(S.f||{},{email:S.g.email});if(!(S.f.name||'').trim())S.f.name=p.name||'';render()}catch(e){toast('Connexion Google impossible. Réessayez.','bad')}}
+async function doRegisterG(){const f=S.f||{},pw=val('w'),pw2=val('w2');
+  if(!pwOk(pw)){toast(PWMSG,'bad');return}
+  if(pw!==pw2){toast('Les deux mots de passe ne sont pas identiques.','bad');return}
+  let j;try{j=await api('registerGoogle',{credential:S.g.cred,country:f.co,name:f.name,phone:dial(f.co)+f.loc,password:pw,password2:pw2,birth:f.birth||'',ref:f.ref||'',dev:devId()})}
+  catch(e){if(/Google/i.test(String(e&&e.message))){S.g=null;S.step=1;render()}throw e}
+  S.token=j.token;localStorage.setItem('tg',j.token);S.g=null;S.form=null;S.f=null;S.step=1;S.locked=false;S.me=null;S.tab='wallet';S.last=Date.now();
+  S.ps={step:1,a:'',anim:''};S.v='pinset';render();toast('Compte créé. Créez maintenant votre code PIN.','ok');load()}
 async function doRegister(){const f=S.f||{},pw=val('w'),pw2=val('w2');
   if(!pwOk(pw)){toast(PWMSG,'bad');return}
   if(pw!==pw2){toast('Les deux mots de passe ne sont pas identiques.','bad');return}
@@ -479,7 +497,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.91 · 30/12/2026';
+const APP_VERSION='2.92 · 30/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -676,17 +694,18 @@ ${m==='phone'?`<label class="l" for="p">Numéro de téléphone</label><div class
 <div style="text-align:right"><a href="#" onclick="go('forgot');return false">Mot de passe oublié ?</a></div>
 <button class="b" onclick="B(this,doLogin)">Se connecter</button></div>
 <p style="text-align:center" class="mut">Pas encore de compte ? <a href="#" onclick="S.step=1;go('register');return false">Créer un compte</a></p>`}
-function registerH(){const st=S.step||1,f=S.f||{};
-  const body=st===1?`${fld('n','Nom complet','Ex. : Jean Dupont','text',`autocomplete="name" value="${esc(f.name||'')}"`)}
+function registerH(){const st=S.step||1,f=S.f||{},g=S.g;
+  const body=st===1?`${g?`<div class="box gok"><span aria-hidden="true">✅</span><div><b>${esc(g.email)}</b><div class="mut">Adresse vérifiée par Google. Il reste votre téléphone, votre date de naissance et un mot de passe.</div></div></div>`:GOOGLE_ID?`<div id="gbtn" aria-label="S’inscrire avec Google"></div><div class="gor">ou remplissez le formulaire</div>`:''}${fld('n','Nom complet','Ex. : Jean Dupont','text',`autocomplete="name" value="${esc(f.name||'')}"`)}
 <label class="l" for="p">Numéro de téléphone</label><div class="phone">${coSel(f.co||S.co||'Bénin')}<input id="p" type="tel" inputmode="tel" placeholder="Ex. : 01 97 00 00 00" autocomplete="tel-national" value="${esc(f.loc||'')}"></div>
-${fld('e','E-mail','Ex. : jean@gmail.com','email',`autocomplete="email" value="${esc(f.email||'')}"`)}<div class="mut" style="font-size:.8rem">Un code de vérification sera envoyé à cette adresse.</div>
+${g?'':`${fld('e','E-mail','Ex. : jean@gmail.com','email',`autocomplete="email" value="${esc(f.email||'')}"`)}<div class="mut" style="font-size:.8rem">Un code de vérification sera envoyé à cette adresse.</div>`}
 <label class="l">Date de naissance (obligatoire)</label>${bdFld('bd',f.birth)}<div class="mut" style="font-size:.8rem">18 ans minimum. Elle sert à vérifier votre identité (un seul compte par personne) et ne pourra plus être modifiée : saisissez-la avec soin.</div>
 ${fld('r','Code de parrainage (facultatif)','Ex. : TGAB12','text',`value="${esc(f.ref||'')}" autocapitalize="characters"`)}
 <button class="b" onclick="regNext()">Continuer</button>`
   :`<label class="l" for="w">Mot de passe</label><input id="w" type="password" placeholder="Choisissez un mot de passe" autocomplete="new-password" oninput="pwLive(this.value)">${pwList()}
 ${fld('w2','Confirmer le mot de passe','Répétez le mot de passe','password','autocomplete="new-password"')}
-<div class="mut" style="font-size:.8rem">Étape suivante : un code vous sera envoyé par e-mail, puis vous créerez votre code PIN à 4 chiffres.</div>
-<button class="b" onclick="B(this,doRegister)">Recevoir mon code par e-mail</button>`;
+${g?`<div class="mut" style="font-size:.8rem">Étape suivante : vous créerez votre code PIN à 4 chiffres. Aucun code par e-mail : Google a déjà vérifié votre adresse.</div>
+<button class="b" onclick="B(this,doRegisterG)">Créer mon compte</button>`:`<div class="mut" style="font-size:.8rem">Étape suivante : un code vous sera envoyé par e-mail, puis vous créerez votre code PIN à 4 chiffres.</div>
+<button class="b" onclick="B(this,doRegister)">Recevoir mon code par e-mail</button>`}`;
   return `${head('Créer un compte',st===2?"regBack()":"go('auth')")}<div class="steps"><i class="on"></i><i class="${st===2?'on':''}"></i></div><div class="stl"><span>1 · Vos informations</span><span>2 · Sécurité</span></div>
 <div class="box form">${body}</div>
 <p style="text-align:center" class="mut">Déjà un compte ? <a href="#" onclick="go('login');return false">Se connecter</a></p>`}
@@ -1275,13 +1294,13 @@ const bootH=()=>`<div class="lock"><div class="logo">A</div>${S.err?'<p class="m
 
 function render(keep){const V={birthset:birthsetH,auth:authH,login:loginH,register:registerH,forgot:forgotH,forgot2:forgot2H,verify:verifyH,main:mainH,profile:profH,notif:notifH,new:newH,mcredit:mcreditH,card:cardH,pay:payH,wd:wdH,sec:secH,pin:pinH,pinset:pinsetH,pwd:pwdH,totp:totpH,ephone:ephoneH,eemail:eemailH,setv:setvH,groups:()=>groupsH(),gnew:()=>gnewH(),group:()=>groupH(),gpay:()=>gpayH(),gwd:()=>gwdH()};
   const y=window.scrollY,pub=['auth','login','register','forgot','forgot2','verify','pinset','birthset'].includes(S.v);
-  $('#app').innerHTML=(S.token&&S.locked)?lockH():(S.token&&!S.me&&!pub)?bootH():V[S.v]();addEyes();window.scrollTo(0,keep?y:0);if(S.v==='auth'&&!S.token)adsLoad()}
+  $('#app').innerHTML=(S.token&&S.locked)?lockH():(S.token&&!S.me&&!pub)?bootH():V[S.v]();addEyes();window.scrollTo(0,keep?y:0);if(S.v==='auth'&&!S.token)adsLoad();if(S.v==='register'&&!S.g)gInit()}
 const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchParams(location.search).get('gpaid'),GQ=new URLSearchParams(location.search).get('g');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn())S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
 <script src="xmas.js?v=2.84"></script>
-<script src="gv2.js?v=2.84"></script>
+<script src="gv2.js?v=2.92"></script>
 <script src="grp.js?v=2.84"></script>
 </body>
 </html>

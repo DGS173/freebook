@@ -498,7 +498,7 @@ const OPT={labor:'Main-d’œuvre seulement',full:'Tout fourni'};
 /* --- cartes d'annonces --- */
 window.card=function(p){const d=pct(p),cp=p.creditPrice||p.price,md=p.credit?minDaily(cp):0,sv=p.type==='service',dc=p.type==='document';
   const pr=sv?(p.labor&&p.full?'dès '+F(Math.min(p.labor,p.full)):F(p.labor||p.full||p.price)):F(p.price);
-  return `<div class="pc" onclick="go('p=${p.id}')"><div class="im" style="background-image:url('${esc(cover(p))}')">${d?`<span class="tag">-${d}%</span>`:''}${p.stock===0?'<span class="tag z">Épuisé</span>':dc?'<span class="tag o">📄 PDF</span>':sv?'<span class="tag o">Service</span>':p.cond==='occasion'?'<span class="tag o">Occasion</span>':''}</div>
+  return `<div class="pc" onclick="go('p=${p.id}')"><div class="im"${p.photos&&p.photos.length>1?` data-ph="${esc(JSON.stringify(p.photos.slice(0,4).map(imgU)))}"`:''}><img src="${esc(cover(p))}" alt="" loading="lazy" decoding="async">${d?`<span class="tag">-${d}%</span>`:''}${p.stock===0?'<span class="tag z">Épuisé</span>':dc?'<span class="tag o">📄 PDF</span>':sv?'<span class="tag o">Service</span>':p.cond==='occasion'?'<span class="tag o">Occasion</span>':''}</div>
 <div class="bd"><div class="t">${esc(p.title)}</div><div class="pr">${pr}${p.old>p.price?`<s>${F(p.old)}</s>`:''}</div>${md?`<div class="cr">dès ${F(md)}/jour</div>`:''}${shipTag(p)}${p.shop?`<div class="sh">${esc(p.shop.name)}${p.shop.verified?' <span class="vb">✔</span>':''}</div>${shLoc(p.shop,1)||p.km!=null?`<div class="sh">${shLoc(p.shop,1)}${p.km!=null?(shLoc(p.shop,1)?' · ':'')+'<b>'+String(p.km).replace('.',',')+' km</b>':''}</div>`:''}`:''}</div></div>`};
 
 /* --- barre du bas --- */
