@@ -2,12 +2,13 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://*.workers.dev https://*.gancheho.com https://*.afreasy.com https://afreasy.com; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://*.workers.dev https://*.gancheho.com https://*.afreasy.com https://afreasy.com https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="same-origin">
 <script>try{if(top!==self)top.location.replace(self.location.href)}catch(e){document.documentElement.style.display='none'}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a4f4a">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="image" href="logo-full.png" fetchpriority="high">
 <link rel="icon" href="favicon.ico?v=3" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="favicon-afz-48.png?v=3"><link rel="icon" type="image/png" sizes="192x192" href="favicon-afz-192.png?v=3"><link rel="apple-touch-icon" href="apple-touch-afz.png?v=3">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Afreasy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -478,7 +479,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.86 · 30/12/2026';
+const APP_VERSION='2.87 · 30/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -657,7 +658,7 @@ function vidH(i){const v=VIDS[i],t=VTX[i];return `<section class="vsec"><span cl
 <figure class="vc vbig"><video class="gdv" controls playsinline muted preload="none" poster="${v[1]}.jpg?v=3" src="${v[0]}.mp4?v=3" aria-label="${v[2]}"></video><figcaption><span class="vn">${i+1}</span><b>${v[2]}</b><small>${v[4]} · touchez 🔊 pour le son</small></figcaption></figure>${t[3]?`<div class="row2"><a class="b" href="${t[4]}">${t[3]}</a></div>`:''}</section>`}
 function ctaH(){return `<section class="cta"><h2>Prêt à commencer ?</h2><p>Créez votre compte gratuitement, ouvrez votre boutique et acceptez vos premières ventes à crédit.</p><div class="row2"><button class="b" onclick="S.step=1;go('register')">Créer un compte</button><a class="g" href="market.html?v=sell">Ouvrir ma boutique</a></div></section>`}
 function authH(){return `<div class="bar2" style="justify-content:flex-end">${instBtn()}</div>
-<section class="hx"><img class="logo-main" src="logo-full.png" alt="Afreasy · Achetez. Vendez. En toute simplicité." width="320" height="121">
+<section class="hx"><img class="logo-main" src="logo-full.png" alt="Afreasy · Achetez. Vendez. En toute simplicité." width="320" height="121" fetchpriority="high" decoding="async">
 <h1 class="hx-t"><span style="position:absolute;left:-9999px">Afreasy : </span>Vendez à crédit.<br><em>Achetez sans attendre.</em></h1>
 <p class="hx-p">Ouvrez votre boutique en ligne, acceptez les ventes à crédit et suivez chaque paiement depuis votre téléphone.</p>
 <div class="wel"><button class="b" onclick="go('login')">Se connecter</button><button class="g" onclick="S.step=1;go('register')">Créer un compte</button></div>
@@ -934,7 +935,7 @@ async function crGo(){const c=S.cr;c.addr=val('cra');const j=await api('mkCredit
   S.cr=null;S.v='main';S.tab='cards';await load();go('card',{cid:j.cardId});toast('Achat créé. Signez la 1re case pour l’activer.','ok')}
 function mcreditH(){if(!S.cr){S.v='main';return mainH()}const c=S.cr,p=c.p,pl=c.plan;
   return `${head('Acheter à crédit',"S.cr=null;tab('wallet')")}
-<div class="box crd">${p.photos[0]?`<img src="${esc(imgU(p.photos[0]))}" alt="">`:''}<b style="font-size:1.1rem">${esc(p.title)}</b><div class="mut">${esc(c.shop.name)}</div><div class="big" style="font-size:1.5rem">${F(p.creditPrice||p.price)}</div>${p.creditPrice>p.price?`<div class="mut">Prix comptant ${F(p.price)} · prix à crédit ${F(p.creditPrice)}</div>`:''}</div>
+<div class="box crd">${p.photos[0]?`<img src="${esc(imgU(p.photos[0]))}" alt="" loading="lazy" decoding="async">`:''}<b style="font-size:1.1rem">${esc(p.title)}</b><div class="mut">${esc(c.shop.name)}</div><div class="big" style="font-size:1.5rem">${F(p.creditPrice||p.price)}</div>${p.creditPrice>p.price?`<div class="mut">Prix comptant ${F(p.price)} · prix à crédit ${F(p.creditPrice)}</div>`:''}</div>
 <div class="box"><label class="l">En combien de jours voulez-vous payer ?</label><div class="chips">${[15,30,45,60,90,120].map(n=>`<button class="${!c.daily&&c.days===n?'on':''}" onclick="crDays(${n})">${n} jours</button>`).join('')}</div>
 <label class="l">Ou choisissez le montant par jour (250 F, ou 500 F et plus)</label><input id="crd" type="number" inputmode="numeric" min="250" step="50" placeholder="Ex. 1 000" value="${c.daily||''}" onchange="crDaily(this.value)">
 ${c.err?`<p class="mkn" style="border-color:var(--bad)">${esc(c.err)}</p>`:pl?`<div class="mkn"><b>${F(pl.daily)} par jour pendant ${pl.days} jours</b><div class="mut">Total : ${F(pl.total)}${pl.round?' (prix '+F(p.creditPrice||p.price)+' + arrondi '+F(pl.round)+')':''}. ${pl.cards>1?pl.cards+' cartes se suivent (31 cases maximum chacune).':'Une carte de '+pl.days+' cases est créée pour vous.'}</div></div>`:''}
