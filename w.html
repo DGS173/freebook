@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a5a52">
+<meta name="robots" content="noindex,follow">
+<title>Site · Afreasy</title>
+<link rel="icon" href="favicon.ico?v=3" sizes="any"><link rel="apple-touch-icon" href="apple-touch-afz.png?v=3">
+<style>
+html,body{margin:0;background:#eef3f0}
+#app{max-width:760px;margin:0 auto;background:#fff;min-height:100vh}
+.msg{padding:60px 22px;text-align:center;font:16px/1.5 system-ui,sans-serif;color:#33443c}
+.msg a{color:#0a5a52;font-weight:700}
+.rep{display:block;margin:0 auto;padding:6px 14px 30px;background:none;border:0;color:#5d7068;font:13px system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+</style>
+<style id="sc"></style>
+</head>
+<body>
+<div id="app"><p class="msg">Chargement…</p></div>
+<script src="site-core.js?v=2.94"></script>
+<script>
+const API='https://soncopaytontine.lapatience195.workers.dev/';
+const slug=(new URLSearchParams(location.search).get('x')||'').toLowerCase();
+const app=document.getElementById('app');
+document.getElementById('sc').textContent=SC.CSS;
+async function api(a,d){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({a},d))});const j=await r.json();if(!j.ok)throw new Error(j.error||'Erreur');return j}
+(async()=>{
+  try{
+    const j=await api('siteView',{slug});const d=j.data;document.title=j.name+' · Afreasy';
+    let products=[];
+    if(d.shop){try{const m=await api('mkShop',{slug:d.shop});products=(m.items||[]).slice(0,12)}catch(e){}}
+    app.innerHTML=SC.render(d,{slug,products,shopUrl:d.shop?'https://afreasy.com/boutique/'+encodeURIComponent(d.shop):''})+'<button class="rep" id="rep" type="button">Signaler ce site</button>';
+    app.addEventListener('submit',async e=>{const f=e.target.closest('.sform');if(!f)return;e.preventDefault();const r=f.querySelector('.sres'),b=f.querySelector('button');r.className='sres';r.textContent='';b.disabled=true;
+      try{await api('siteMsg',{slug,name:f.name.value,contact:f.contact.value,msg:f.msg.value,website:f.website.value});r.textContent='Merci ! Votre message a bien été envoyé.';f.msg.value=''}catch(x){r.className='sres bad';r.textContent=x.message}finally{b.disabled=false}});
+    document.querySelector('meta[name=theme-color]').content=(SC.TH[d.theme]||SC.TH.vert)[0];
+    document.getElementById('rep').onclick=async function(){
+      const why=prompt('Pourquoi signalez-vous ce site ? (par exemple : il imite une banque ou demande des informations personnelles)');
+      if(!why)return;try{await api('siteReport',{slug,reason:why.slice(0,200)});this.textContent='Merci, le signalement a été envoyé.';this.disabled=true}catch(e){alert(e.message)}};
+  }catch(e){app.innerHTML='<p class="msg">'+SC.esc(e.message||'Ce site n’existe pas ou n’est pas publié.')+'<br><br><a href="https://afreasy.com/">Aller sur Afreasy</a></p>'}
+})();
+</script>
+</body>
+</html>

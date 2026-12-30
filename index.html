@@ -497,7 +497,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.93 · 30/12/2026';
+const APP_VERSION='2.94 · 30/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -1046,6 +1046,7 @@ ${SW(IC.sound,'Sons de l’application',sndOn()?'Activés':'Désactivés','togSn
 ${SW(IC.eyeoff,'Masquer le solde en quittant',autoHide()?'Le solde se cache quand vous changez d’application':'Désactivé','togAH()',autoHide())}</div>
 <div class="pfs">Aide</div>
 <div class="lst"><a class="lr" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai besoin d’aide avec Afreasy.')}" target="_blank" rel="noopener"><span class="ri">${IC.help}</span><div><b>Assistance WhatsApp</b><small>Une question ? Écrivez-nous</small></div><span class="ch">›</span></a>
+<a class="lr" href="site.html" style="text-decoration:none;color:inherit"><span class="ri">🌐</span><div><b>Mon site web (IA)</b><small>Créez votre site en quelques minutes</small></div><span class="ch">›</span></a>
 <a class="lr" href="faq.html" style="text-decoration:none;color:inherit"><span class="ri">${IC.help}</span><div><b>FAQ</b><small>Cartes, frais, boutiques, paiements</small></div><span class="ch">›</span></a>
 ${R(IC.receipt,'Vérifier un reçu','Contrôler qu’un reçu est authentique',"rcVerify()")}</div>
 ${standalone()?'':`<div class="pfs">Application</div><div class="lst"><button class="lr" onclick="doInstall()"><span class="ri">${IC.dl}</span><div><b>Installer l’application</b><small>Accès rapide depuis votre écran d’accueil</small></div><span class="ch">›</span></button><a class="lr" href="telecharger.html" style="text-decoration:none;color:inherit"><span class="ri">${IC.dl}</span><div><b>Centre de téléchargement</b><small>Guide d’installation, code QR et partage</small></div><span class="ch">›</span></a></div>`}
