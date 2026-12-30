@@ -147,7 +147,7 @@ async function route(){const p=new URLSearchParams(location.search);
 function shell(inner,tab){return `<div class="hero"><div class="row1"><a href="${MKT_OWN_PAGE}" onclick="go('');return false" class="logo" style="color:#fff" aria-label="Afreasy Market"><img src="logo-full.png?v=287" alt="Afreasy Market" width="150" height="56"></a><span class="sp"></span><a class="pill" href="index.html">Épargne</a><a class="pill" href="?v=sell" onclick="go('v=sell');return false">Vendre</a></div>
 <form class="sb" onsubmit="srch(event)"><input id="q" type="search" placeholder="Que cherchez-vous ?" value="${esc(S.f.q)}" enterkeyhint="search"><button>OK</button></form></div>${inner}${nav(tab)}`}
 function nav(t){const a=(k,h,i,l,fn)=>`<a href="${h}" class="${t===k?'on':''}" onclick="${fn};return false"><i>${i}</i>${l}</a>`;
-  return `<nav class="nav">${a('home','?','🏠','Accueil',"go('')")}${a('cat','?s=','🔎','Explorer',"S.f.cat='';go('s=')")}${a('sell','?v=sell','🏪','Vendre',"go('v=sell')")}${a('tg','index.html','💰','Épargne',"location.href='index.html'")}</nav>`}
+  return `<nav class="nav">${a('home','?','🏠','Accueil',"go('')")}${a('cat','?s=','🔎','Explorer',"S.f.cat='';go('s=')")}${a('sell','?v=sell','🏪','Vendre',"go('v=sell')")}${a('tg','index.html','💰','Épargne',"location.href='index.html'")}${a('site','site.html','🌐','Créer site',"location.href='site.html'")}</nav>`}
 function srch(e){e.preventDefault();S.f.q=$('#q').value.trim();S.f.cat='';go('s='+encodeURIComponent(S.f.q))}
 const R=h=>{$('#app').innerHTML=h};
 const MKCC={BJ:'Bénin',TG:'Togo',CI:'Côte d’Ivoire',BF:'Burkina Faso',NE:'Niger',ML:'Mali',SN:'Sénégal',GN:'Guinée',NG:'Nigeria',GH:'Ghana',CM:'Cameroun',GA:'Gabon',CG:'Congo',CD:'RD Congo',TD:'Tchad',MR:'Mauritanie'};

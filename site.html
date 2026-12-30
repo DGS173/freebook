@@ -7,10 +7,11 @@
 <meta name="robots" content="noindex">
 <title>Mon site web · Afreasy</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="any"><link rel="apple-touch-icon" href="apple-touch-afz.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef3f0;--card:#fff;--ink:#14261e;--mut:#5d7068;--pri:#0a5a52;--line:#d3ddd7;--bad:#b42318}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1815;--card:#18251f;--ink:#edf4ef;--mut:#9ab0a5;--pri:#4fd1b3;--line:#2a3b33;--bad:#ff8a80}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',Roboto,'Helvetica Neue',Arial,sans-serif}
 main{max-width:600px;margin:0 auto;padding:16px 14px 60px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.top a{color:var(--pri);font-weight:700;text-decoration:none}
 .logo{height:34px;width:auto}
@@ -25,7 +26,7 @@ textarea{min-height:84px;resize:vertical}input:focus,textarea:focus,select:focus
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;background:var(--pri);color:#fff;cursor:pointer;margin-top:14px}
 .btn.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}.btn.sm{display:inline-block;width:auto;padding:8px 12px;margin:0;font-size:.9rem}.btn:disabled{opacity:.6}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row .fix{flex:0 0 auto}
-.frame{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;margin:12px 0}
+.frame{border:1px solid var(--line);border-radius:18px;overflow:hidden;overflow:clip;background:#fff;margin:12px 0}.th{width:76px;height:76px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:1.6rem;cursor:pointer;overflow:hidden;flex:0 0 76px}.th img{width:100%;height:100%;object-fit:cover}.row .th{flex:0 0 76px}
 .sec{border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--card)}.sec>.hd{display:flex;align-items:center;gap:6px;padding:8px 10px}.sec>.hd b{flex:1;cursor:pointer;padding:6px 0}.sec .bd{padding:0 12px 12px;border-top:1px solid var(--line)}
 .ib{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1rem;cursor:pointer;flex:0 0 auto}.ib:disabled{opacity:.35}
 .off{opacity:.55}.it{border:1px dashed var(--line);border-radius:12px;padding:8px;margin:8px 0}
@@ -42,7 +43,7 @@ textarea{min-height:84px;resize:vertical}input:focus,textarea:focus,select:focus
 <div class="top"><a href="index.html" aria-label="Retour à Afreasy">← Afreasy</a><img class="logo" src="logo-full.png?v=287" alt="Afreasy" width="90" height="34"></div>
 <div id="v"><p class="mut">Chargement…</p></div>
 </main>
-<script src="site-core.js?v=2.94"></script>
+<script src="site-core.js?v=2.95"></script>
 <script>
 const API='https://soncopaytontine.lapatience195.workers.dev/';
 const $=s=>document.querySelector(s),esc=SC.esc;document.getElementById('sc').textContent=SC.CSS;
@@ -50,8 +51,8 @@ const TK=()=>{try{return localStorage.getItem('tg')||''}catch(e){return ''}};
 function toast(m,bad){const t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3800)}
 async function api(a,d,quiet){try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({a,token:TK()},d||{}))});const j=await r.json();if(!j.ok)throw new Error(j.error||'Erreur');return j}
   catch(e){const m=e.message==='Failed to fetch'?'Connexion impossible. Vérifiez votre réseau.':e.message;if(!quiet)toast(m,true);throw new Error(m)}}
-const KINDS={vitrine:['🏢','Site vitrine','Entreprise, commerce, service'],produits:['🛍️','Boutique / produits','Vos produits depuis votre boutique Afreasy'],portfolio:['🎨','Portfolio','Photographe, designer, artiste, artisan'],cv:['👤','Page personnelle / CV','Vous présenter, compétences, parcours'],restaurant:['🍽️','Restaurant / traiteur','Carte, réservation de table'],association:['🤝','Association / église / ONG','Mission, activités, contact'],ecole:['🎓','École / formation','Formations, inscriptions'],evenement:['🎉','Événement','Mariage, conférence, cérémonie'],immobilier:['🏠','Immobilier','Agence, biens, demandes'],sante:['⚕️','Santé / bien-être','Cabinet, pharmacie, rendez-vous'],formulaire:['✉️','Page de contact','Formulaire de demandes ou d’inscriptions']};
-let M=null,CUR=0,D=null,dirty=false,pT=0,OPEN={},PROD=[],F0={kind:'vitrine',theme:'vert'};
+const KINDS={vitrine:['🏢','Site vitrine','Entreprise, commerce, service'],produits:['🛍️','Boutique en ligne','Vos produits, panier et commandes sur WhatsApp'],portfolio:['🎨','Portfolio','Photographe, designer, artiste, artisan'],cv:['👤','Page personnelle / CV','Vous présenter, compétences, parcours'],restaurant:['🍽️','Restaurant / traiteur','Carte, réservation de table'],association:['🤝','Association / église / ONG','Mission, activités, contact'],ecole:['🎓','École / formation','Formations, inscriptions'],evenement:['🎉','Événement','Mariage, conférence, cérémonie'],immobilier:['🏠','Immobilier','Agence, biens, demandes'],sante:['⚕️','Santé / bien-être','Cabinet, pharmacie, rendez-vous'],formulaire:['✉️','Page de contact','Formulaire de demandes ou d’inscriptions']};
+let M=null,CUR=0,D=null,dirty=false,pT=0,OPEN={},F0={kind:'vitrine',theme:'vert'};
 const price=()=>Number(M&&M.price)||0;
 const cur=()=>M&&M.sites.find(x=>x.id===CUR)||null;
 const isLive=s=>!!s&&s.status==='live'&&s.paid;
@@ -67,8 +68,7 @@ function list(){
 ${M.sites.map(s=>`<div class="box"><div class="row"><div><b>${esc(s.name)}</b><div class="note" style="margin:2px 0">${(KINDS[s.kind]||['',s.kind])[1]} · ${isLive(s)?'<span class="badge ok">En ligne</span>':'<span class="badge">Brouillon</span>'}${s.off?' <span class="badge" style="color:var(--bad)">Désactivé</span>':''}${s.msgs?' · ✉️ '+s.msgs:''}</div></div><button class="btn sm fix" data-o="${s.id}">Ouvrir</button></div></div>`).join('')}
 <button class="btn" id="nw">+ Créer un nouveau site</button>`;
   $('#v').onclick=e=>{const b=e.target.closest('[data-o]');if(b)open_(+b.dataset.o)};$('#nw').onclick=()=>{F0={kind:'vitrine',theme:'vert'};CUR=0;form()}}
-function open_(id){CUR=id;D=cur().data;PROD=[];if(D.shop)loadProd();editor()}
-async function loadProd(){try{const j=await api('mkShop',{slug:D.shop},true);PROD=(j.items||[]).slice(0,8);preview()}catch(e){}}
+function open_(id){CUR=id;D=cur().data;if(cur().kind==='produits'&&OPEN.products===undefined)OPEN.products=true;editor()}
 /* ---------- Formulaire de création ---------- */
 function form(){
   const left=Math.max(0,(M.aiMax||0)-(M.aiUsed||0)),re=!!F0.id;
@@ -79,27 +79,29 @@ function form(){
 <label for="fn">Nom de l’activité ou votre nom *</label><input id="fn" maxlength="60" autocomplete="organization" value="${esc(F0.name||'')}" placeholder="Ex. Salon Beauté Marie">
 <label for="fa">Votre activité *</label><input id="fa" maxlength="160" value="${esc(F0.activity||'')}" placeholder="Ex. Coiffure et soins à domicile">
 <label for="fc">Ville</label><input id="fc" maxlength="60" value="${esc(F0.city||'')}" placeholder="Ex. Cotonou">
-<label for="fs">Vos services, plats, formations… (séparés par une virgule)</label><input id="fs" maxlength="300" value="${esc(F0.services||'')}" placeholder="Ex. Tresses, Soins du visage, Maquillage">
+<label for="fs" id="fsl"></label><input id="fs" maxlength="600" value="${esc(F0.services||'')}"><p class="note" id="fsn"></p>
 <label for="fb">Quelques idées à mettre en avant</label><textarea id="fb" maxlength="700" placeholder="Ex. Ouvert depuis 5 ans, accueil chaleureux, produits naturels…">${esc(F0.about||'')}</textarea></div>
 <div class="box"><h2>3. Vos contacts</h2><p class="note">Ils apparaîtront sur le site. Vous seul décidez de ce qui est affiché.</p>
 <label for="fp">Téléphone</label><input id="fp" inputmode="tel" maxlength="20" value="${esc(F0.phone||M.phone||'')}" placeholder="+229 97 00 00 00">
-<label for="fw">WhatsApp</label><input id="fw" inputmode="tel" maxlength="20" value="${esc(F0.wa||'')}" placeholder="+229 97 00 00 00">
+<label for="fw" id="fwl">WhatsApp</label><input id="fw" inputmode="tel" maxlength="20" value="${esc(F0.wa||'')}" placeholder="+229 97 00 00 00">
 <label for="fe">E-mail</label><input id="fe" type="email" maxlength="80" value="${esc(F0.email||'')}" placeholder="vous@exemple.com"></div>
 <div class="box"><h2>4. Couleur du site</h2><div class="sw" id="sw">${Object.keys(SC.TH).map(k=>`<button type="button" data-t="${k}" aria-label="${k}" aria-pressed="${F0.theme===k}" style="background:${SC.TH[k][0]}"></button>`).join('')}</div></div>
 <button class="btn" id="go">✨ ${re?'Refaire mon site':'Créer mon site'}</button>
 <p class="note" style="text-align:center">${PRICE_TXT()}${M.ai?' · '+left+' création'+(left>1?'s':'')+' restante'+(left>1?'s':'')+' aujourd’hui':''}</p>`;
   const bk=$('#bk');if(bk)bk.onclick=e=>{e.preventDefault();list()};
-  $('#kinds').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;F0.kind=b.dataset.k;[...document.querySelectorAll('#kinds .chip')].forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  const kindUi=()=>{const p=F0.kind==='produits';$('#fsl').textContent=p?'Vos produits avec leur prix (séparés par une virgule)':'Vos services, plats, formations… (séparés par une virgule)';$('#fs').placeholder=p?'Ex. Robe wax = 15000, Sac en cuir = 8000, Sandales = 5000':'Ex. Tresses, Soins du visage, Maquillage';$('#fsn').textContent=p?'Écrivez « nom = prix » pour chaque produit. Vous ajouterez les photos et les descriptions à l’étape suivante, et vous verrez tout de suite le panier.':'';$('#fwl').textContent=p?'WhatsApp * (c’est là que vous recevrez les commandes)':'WhatsApp'};kindUi();
+  $('#kinds').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;F0.kind=b.dataset.k;[...document.querySelectorAll('#kinds .chip')].forEach(x=>x.setAttribute('aria-pressed',x===b));kindUi()};
   $('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;F0.theme=b.dataset.t;[...document.querySelectorAll('#sw button')].forEach(x=>x.setAttribute('aria-pressed',x===b))};
   $('#go').onclick=async function(){
     const v=id=>$(id).value.trim();Object.assign(F0,{name:v('#fn'),activity:v('#fa'),city:v('#fc'),services:v('#fs'),about:v('#fb'),phone:v('#fp'),wa:v('#fw'),email:v('#fe')});
     if(F0.name.length<2){toast('Indiquez le nom de votre activité.',true);return}
     if(F0.activity.length<3){toast('Décrivez votre activité en quelques mots.',true);return}
+    if(F0.kind==='produits'&&F0.wa.replace(/\D/g,'').length<8&&F0.phone.replace(/\D/g,'').length<8){toast('Indiquez votre numéro WhatsApp : c’est là que vous recevrez les commandes.',true);return}
     this.disabled=true;this.innerHTML='<span class="spin"></span>L’IA prépare votre site…';
     try{const j=await api('siteGen',F0);F0={kind:'vitrine',theme:'vert'};await load();CUR=j.site.id;if(j.aiUsed===false)toast('Texte de base utilisé : l’IA est occupée. Vous pouvez tout modifier.');open_(CUR)}catch(e){this.disabled=false;this.textContent='✨ Créer mon site'}};
 }
 /* ---------- Éditeur ---------- */
-const LABEL={hero:'En-tête',about:'Présentation',services:'Liste (services, carte…)',products:'Produits',skills:'Compétences',experience:'Parcours',form:'Formulaire de contact',contact:'Contact'};
+const LABEL={hero:'En-tête',about:'Présentation',services:'Liste (services, carte…)',products:'Produits (boutique)',skills:'Compétences',experience:'Parcours',form:'Formulaire de contact',contact:'Contact'};
 function editor(){
   const s=cur();
   $('#v').onclick=null;
@@ -120,32 +122,40 @@ function editor(){
   $('#dl').onclick=async()=>{if(!confirm('Supprimer définitivement ce site'+(isLive(s)?' (il disparaîtra aussi d’internet)':'')+' et ses messages ? Cette action est irréversible.'))return;try{await api('siteDelete',{id:s.id});dirty=false;toast('Site supprimé.');await load()}catch(e){}};
   secs();preview();pubBox();msgBox()}
 function touch(){dirty=true;clearTimeout(pT);pT=setTimeout(preview,120)}
-function preview(){const el=$('#pv');if(!el)return;el.innerHTML=SC.render(D,{products:PROD,edit:true,watermark:!isLive(cur()),shopUrl:'#'})}
+function preview(){const el=$('#pv');if(!el)return;el.innerHTML=SC.render(D,{edit:true,watermark:!isLive(cur()),api:API});SC.mount(el,D,{edit:true,api:API})}
 function secs(){
   const L=D.sections;$('#secs').innerHTML=L.map((s,i)=>`<div class="sec ${s.show===false?'off':''}" data-i="${i}"><div class="hd"><b data-op>${LABEL[s.type]||s.type}${OPEN[s.type]?' ▾':' ▸'}</b><button class="ib" data-a="up" aria-label="Monter" ${i===0?'disabled':''}>↑</button><button class="ib" data-a="dn" aria-label="Descendre" ${i===L.length-1?'disabled':''}>↓</button><button class="ib" data-a="eye" aria-label="${s.show===false?'Afficher':'Masquer'}">${s.show===false?'🙈':'👁️'}</button></div>${OPEN[s.type]?'<div class="bd">'+fields(s,i)+'</div>':''}</div>`).join('');
   $('#secs').onclick=e=>{const sec=e.target.closest('.sec');if(!sec)return;const i=+sec.dataset.i,s=D.sections[i],a=e.target.closest('[data-a]'),act=a&&a.dataset.a;
     if(act==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];else if(act==='dn'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];else if(act==='eye')s.show=s.show===false;
     else if(e.target.closest('[data-op]'))OPEN[s.type]=!OPEN[s.type];
-    else if(act==='rm'){s.items.splice(+a.dataset.j,1)}else if(act==='add'){if(s.items.length<(s.type==='skills'?14:8))s.items.push(s.type==='skills'?'':{t:'',d:''})}else return;
+    else if(act==='rm'){s.items.splice(+a.dataset.j,1)}else if(act==='add'){if(s.items.length<(s.type==='skills'?14:s.type==='products'?40:8))s.items.push(s.type==='skills'?'':s.type==='products'?{n:'',p:0,d:'',i:''}:{t:'',d:''});else toast('Maximum atteint.',true)}
+    else if(act==='ph'){pickPhoto(s,+a.dataset.j);return}else if(act==='imp'){importShop(s);return}else return;
     dirty=true;secs();preview()};
   $('#secs').oninput=e=>{const sec=e.target.closest('.sec');if(!sec||!e.target.dataset.f)return;const s=D.sections[+sec.dataset.i],f=e.target.dataset.f,j=e.target.dataset.j;
-    if(j!==undefined){if(s.type==='skills')s.items[+j]=e.target.value;else s.items[+j][f]=e.target.value}else s[f]=e.target.value;touch()}}
+    if(j!==undefined){if(s.type==='skills')s.items[+j]=e.target.value;else s.items[+j][f]=f==='p'?(Number(String(e.target.value).replace(/\D/g,''))||0):e.target.value}else s[f]=e.target.value;touch()}}
 function inp(f,v,lab,max,t){return `<label>${lab}</label><input data-f="${f}" maxlength="${max||80}" ${t?'inputmode="'+t+'"':''} value="${esc(v||'')}">`}
 function fields(s,i){let h=inp('title',s.title,'Titre de la section',60);
   if(s.type==='hero')h+=inp('sub',s.sub,'Sous-titre',180)+`<label>Bouton principal</label><select data-f="cta"><option value="wa" ${s.cta==='wa'?'selected':''}>WhatsApp</option><option value="call" ${s.cta==='call'?'selected':''}>Appeler</option><option value="none" ${s.cta==='none'?'selected':''}>Aucun</option></select>`;
   else if(s.type==='about')h+=`<label>Texte</label><textarea data-f="text" maxlength="900">${esc(s.text)}</textarea>`;
   else if(s.type==='services'||s.type==='experience')h+=(s.items||[]).map((x,j)=>`<div class="it"><input data-f="t" data-j="${j}" maxlength="60" placeholder="Titre" value="${esc(x.t)}"><input data-f="d" data-j="${j}" maxlength="220" placeholder="Description" style="margin-top:6px" value="${esc(x.d)}"><button class="btn alt sm" data-a="rm" data-j="${j}" style="margin-top:6px">Retirer</button></div>`).join('')+`<button class="btn alt sm" data-a="add" style="margin-top:6px">+ Ajouter</button>`;
   else if(s.type==='skills')h+=(s.items||[]).map((x,j)=>`<div class="row" style="margin:6px 0"><input data-f="t" data-j="${j}" maxlength="40" value="${esc(x)}"><button class="ib fix" data-a="rm" data-j="${j}" aria-label="Retirer">✕</button></div>`).join('')+`<button class="btn alt sm" data-a="add" style="margin-top:6px">+ Ajouter</button>`;
-  else if(s.type==='products')h+=`<p class="note">${D.shop?'Les produits viennent de votre boutique Afreasy et se mettent à jour tout seuls.':'Vous n’avez pas encore de boutique Afreasy. Créez-en une dans le Market : vos produits apparaîtront ici.'}</p>`;
+  else if(s.type==='products')h+='<p class="note">Ajoutez vos produits : vos clients pourront les mettre dans un panier et vous envoyer leur commande sur WhatsApp. Essayez le panier directement dans l’aperçu ci-dessus.</p>'+(s.items||[]).map((x,j)=>`<div class="it"><div class="row"><div class="th" data-a="ph" data-j="${j}" role="button" aria-label="Photo du produit">${x.i?`<img src="${API}img/${esc(x.i)}" alt="">`:'📷'}</div><div><input data-f="n" data-j="${j}" maxlength="80" placeholder="Nom du produit" value="${esc(x.n)}"><input data-f="p" data-j="${j}" inputmode="numeric" maxlength="9" placeholder="Prix en FCFA (vide = sur demande)" style="margin-top:6px" value="${x.p>0?x.p:''}"></div></div><input data-f="d" data-j="${j}" maxlength="200" placeholder="Description courte (facultatif)" style="margin-top:6px" value="${esc(x.d)}"><div class="row" style="margin-top:6px"><button class="btn alt sm" data-a="ph" data-j="${j}">${x.i?'Changer la photo':'📷 Ajouter une photo'}</button><button class="btn alt sm" data-a="rm" data-j="${j}">Retirer</button></div></div>`).join('')+`<button class="btn alt sm" data-a="add" style="margin-top:6px">+ Ajouter un produit</button>`+(M.shop?` <button class="btn alt sm" data-a="imp" style="margin-top:6px">⤓ Importer depuis mon Market</button>`:'')+'<p class="note">Pour recevoir les commandes, renseignez votre numéro WhatsApp dans la section « Contact ».</p>';
   else if(s.type==='form')h+=inp('intro',s.intro,'Phrase d’introduction',200)+`<p class="note">Les visiteurs indiquent leur nom, un moyen de les joindre et leur message. Vous les recevez ici, et une notification vous prévient.</p>`;
   else if(s.type==='contact')h+=inp('address',s.address,'Adresse ou ville',120)+inp('hours',s.hours,'Horaires',80)+inp('phone',s.phone,'Téléphone',20,'tel')+inp('wa',s.wa,'WhatsApp',20,'tel')+inp('email',s.email,'E-mail',80);
   return h}
+function shrink(file){return new Promise((ok,ko)=>{const im=new Image(),u=URL.createObjectURL(file);im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('Image illisible.'))};im.onload=()=>{URL.revokeObjectURL(u);let w=im.width,h=im.height,m=Math.max(w,h),mx=900;if(m>mx){w=Math.round(w*mx/m);h=Math.round(h*mx/m)}
+  const cv=document.createElement('canvas');let q=.82,out;for(let t=0;t<8;t++){cv.width=w;cv.height=h;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,w,h);c.drawImage(im,0,0,w,h);out=cv.toDataURL('image/jpeg',q);if(out.length<400000)break;q-=.1;if(q<.45){q=.7;w=Math.round(w*.8);h=Math.round(h*.8)}}
+  out.length<420000?ok(out):ko(new Error('Image trop lourde.'))};im.src=u})}
+function pickPhoto(s,j){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{toast('Envoi de la photo…');const d=await shrink(f),r=await api('mkImgUp',{data:d});if(s.items[j]){s.items[j].i=r.id;dirty=true;secs();preview();toast('Photo ajoutée.')}}catch(e){toast(e.message||'Photo refusée.',true)}};i.click()}
+async function importShop(s){try{const j=await api('mkShop',{slug:M.shop}),have=new Set(s.items.map(x=>x.n.toLowerCase()));let n=0;
+  for(const p of (j.items||[])){if(s.items.length>=40)break;const t=String(p.title||'').trim().slice(0,80);if(!t||have.has(t.toLowerCase()))continue;const m=/\/img\/([A-Z0-9]{14})/.exec((p.photos&&p.photos[0])||'');s.items.push({n:t,p:Math.max(0,Math.round(Number(p.price)||0)),d:String(p.descr||'').replace(/\s+/g,' ').trim().slice(0,200),i:m?m[1]:''});have.add(t.toLowerCase());n++}
+  if(n){dirty=true;secs();preview();toast(n+' produit'+(n>1?'s':'')+' importé'+(n>1?'s':'')+'. Pensez à enregistrer.')}else toast('Aucun nouveau produit à importer.',true)}catch(e){}}
 async function save(quiet){const b=$('#sv');if(b&&!quiet)b.disabled=true;
   try{await api('siteSave',{id:CUR,data:D});dirty=false;M=await api('siteMine',{},true);D=cur().data;if(!quiet){toast('Modifications enregistrées.');secs();preview();pubBox()}return true}
   catch(e){return false}finally{if(b)b.disabled=false}}
 /* ---------- Messages reçus ---------- */
-function msgBox(){const s=cur(),el=$('#msgs');if(!el)return;if(!s.msgs&&!D.sections.some(x=>x.type==='form'&&x.show!==false)){el.innerHTML='';return}
-  el.innerHTML=`<div class="box"><h2>Messages reçus${s.msgs?' ('+s.msgs+')':''}</h2><div id="ml"><button class="btn alt sm" id="lm">Voir les messages</button></div></div>`;
+function msgBox(){const s=cur(),el=$('#msgs');if(!el)return;if(!s.msgs&&!D.sections.some(x=>(x.type==='form'||x.type==='products')&&x.show!==false)){el.innerHTML='';return}
+  el.innerHTML=`<div class="box"><h2>Messages et commandes reçus${s.msgs?' ('+s.msgs+')':''}</h2><div id="ml"><button class="btn alt sm" id="lm">Voir les messages et commandes</button></div></div>`;
   $('#lm').onclick=async()=>{try{const j=await api('siteMsgs',{id:CUR});$('#ml').innerHTML=j.list.length?j.list.map(m=>`<div class="it"><b>${esc(m.name||'Visiteur')}</b> · <a href="${/@/.test(m.contact)?'mailto:':'tel:'}${esc(m.contact.replace(/[^\d+@.a-zA-Z_-]/g,''))}">${esc(m.contact)}</a><div style="margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.msg)}</div><span class="note">${esc(String(m.created).slice(0,16).replace('T',' '))}</span> <button class="btn alt sm" data-d="${m.id}">Supprimer</button></div>`).join(''):'<p class="note">Aucun message pour le moment.</p>';
     $('#ml').onclick=async e=>{const b=e.target.closest('[data-d]');if(!b)return;try{await api('siteMsgDel',{id:CUR,msgId:+b.dataset.d});b.closest('.it').remove()}catch(x){}}}catch(e){}}}
 /* ---------- Publication ---------- */
