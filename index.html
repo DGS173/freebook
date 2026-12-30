@@ -320,7 +320,7 @@ const TEL='(+229) 01 90 63 78 44';
 const S={token:localStorage.getItem('tg'),v:'auth',tab:'wallet',sel:[],fee:false,reg:false};
 S.lm=localStorage.getItem('tglm')||'phone';S.step=1;S.last=Date.now();
 const REF=new URLSearchParams(location.search).get('ref');if(REF){S.v='register';S.f={ref:REF.toUpperCase()}}
-const $=s=>document.querySelector(s),F=n=>Number(n).toLocaleString('fr-FR')+' F';
+const $=s=>document.querySelector(s),F=n=>Number(n).toLocaleString('fr-FR')+' FCFA';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PLAN={1:{f:100},3:{f:200},6:{f:250},12:{f:0}};
 const ST={pending:'En attente d’activation',active:'Active',completed:'Terminée',withdrawal_requested:'Retrait demandé',closed:'Clôturée'};
@@ -497,7 +497,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.92 · 30/12/2026';
+const APP_VERSION='2.93 · 30/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -714,7 +714,7 @@ ${g?`<div class="mut" style="font-size:.8rem">Étape suivante : vous créerez vo
 const faq=[
 ['Que se passe-t-il si je rate un jour ?','Votre case reste libre : vous pouvez la régulariser plus tard en la choisissant sur votre carte. Une petite pénalité de retard est indiquée avant le paiement.'],
 ['Puis-je payer plusieurs cases en une fois ?','Oui. Touchez plusieurs cases : le total est calculé automatiquement et vous faites un seul paiement. Vous pouvez aussi payer des jours à l’avance.'],
-['Quand puis-je retirer mon argent ?','Dès que les 31 cases d’une carte sont signées. En cas d’urgence, vous pouvez aussi retirer avant la fin : des frais d’agence de 500 F, la commission d’un jour et les frais de carte sont alors retenus. Vous demandez le retrait, confirmez avec un code reçu par e-mail, puis l’argent est envoyé sur votre Mobile Money après vérification.'],
+['Quand puis-je retirer mon argent ?','Dès que les 31 cases d’une carte sont signées. En cas d’urgence, vous pouvez aussi retirer avant la fin : des frais d’agence de 500 FCFA, la commission d’un jour et les frais de carte sont alors retenus. Vous demandez le retrait, confirmez avec un code reçu par e-mail, puis l’argent est envoyé sur votre Mobile Money après vérification.'],
 ['Combien de tontines puis-je avoir ?','Jusqu’à 5 tontines en même temps. Une tontine de 3, 6 ou 12 mois compte pour une seule.'],
 ['Mon paiement n’est pas confirmé, que faire ?','Revenez sur votre carte : touchez la case jaune pour reprendre ou annuler le paiement. En cas de doute, écrivez à l’assistance sur WhatsApp.']];
 function aboutH(){
@@ -723,17 +723,17 @@ function aboutH(){
   return `<div id="about" class="sec">
 <h2>Comment ça marche</h2><div class="box">
 ${st(1,'Créez votre compte','Choisissez votre pays, saisissez votre téléphone et votre e-mail. Un code de vérification vous est envoyé par e-mail.')}
-${st(2,'Ouvrez votre carte','Donnez-lui un nom et un projet si vous le souhaitez, choisissez votre montant par jour (250 F, ou 500 F et plus) et la durée : 1, 3, 6 ou 12 mois. Une carte de 31 cases correspond à un mois.')}
+${st(2,'Ouvrez votre carte','Donnez-lui un nom et un projet si vous le souhaitez, choisissez votre montant par jour (250 FCFA, ou 500 FCFA et plus) et la durée : 1, 3, 6 ou 12 mois. Une carte de 31 cases correspond à un mois.')}
 ${st(3,'Signez vos cases','Touchez une ou plusieurs cases et payez par Mobile Money. La case passe au vert dès que le paiement est confirmé.')}
 ${st(4,'Retirez votre argent','Quand les 31 cases d’une carte sont signées, demandez le retrait. Il est confirmé par un code reçu par e-mail.')}</div>
 <h2>Votre carte</h2>${sheet(demo,'Votre nom',false)}
 <p class="mut" style="text-align:center">Exemple de carte : les cases signées passent au vert, la case du jour est entourée d’or.</p>
 <h2>Nos formules</h2><div class="plans">${Object.keys(PLAN).map(k=>`<div class="box"><b>${k} mois</b><div class="mut">${k>1?k+' cartes de 31 cases, une par mois':'1 carte de 31 cases'}</div><div class="chip" style="margin-top:6px;display:inline-block">${PLAN[k].f?'Frais de carte '+F(PLAN[k].f):'Frais de carte offerts'}</div></div>`).join('')}</div>
-<p class="mut" style="margin:4px 2px">Carte à 250 F par jour : frais de carte de 75 F (offerts sur 12 mois).</p>
-<div class="box"><b>Exemple chiffré</b><div class="mut">Carte de 1 mois à 500 F par jour : vous cotisez 31 × 500 = 15 500 F. Commission : 1 jour de cotisation (500 F). Frais de carte : 100 F, une seule fois. Vous retirez <b>14 900 F</b>. Exemple indicatif.</div></div>
+<p class="mut" style="margin:4px 2px">Carte à 250 FCFA par jour : frais de carte de 75 FCFA (offerts sur 12 mois).</p>
+<div class="box"><b>Exemple chiffré</b><div class="mut">Carte de 1 mois à 500 FCFA par jour : vous cotisez 31 × 500 = 15 500 FCFA. Commission : 1 jour de cotisation (500 FCFA). Frais de carte : 100 FCFA, une seule fois. Vous retirez <b>14 900 FCFA</b>. Exemple indicatif.</div></div>
 <h2>Votre sécurité</h2><div class="box">
 <div class="mut">• Votre e-mail est vérifié par un code à l’inscription.<br>• Les paiements se font par Mobile Money, de façon sécurisée.<br>• Protégez votre compte avec un code PIN, Google Authenticator ou l’empreinte digitale.<br>• Chaque retrait demande un code envoyé à votre e-mail.</div></div>
-<h2>Parrainage</h2><div class="box"><div class="mut">Invitez vos proches avec votre code : vous gagnez <b>50 F</b> quand un ami active sa première carte, et lui reçoit <b>25 F</b>. Ce bonus sert à payer vos cases.</div></div>
+<h2>Parrainage</h2><div class="box"><div class="mut">Invitez vos proches avec votre code : vous gagnez <b>50 FCFA</b> quand un ami active sa première carte, et lui reçoit <b>25 FCFA</b>. Ce bonus sert à payer vos cases.</div></div>
 <h2>FAQ</h2>${faq.map(q=>`<details class="box faq"><summary>${q[0]}</summary><p class="mut">${q[1]}</p></details>`).join('')}
 <div class="box" style="text-align:center"><b>Besoin d’aide ?</b><div class="mut">Notre assistance répond sur WhatsApp.</div>
 <a class="b" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai une question sur Afreasy.')}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div>
@@ -956,7 +956,7 @@ function mcreditH(){if(!S.cr){S.v='main';return mainH()}const c=S.cr,p=c.p,pl=c.
   return `${head('Acheter à crédit',"S.cr=null;tab('wallet')")}
 <div class="box crd">${p.photos[0]?`<img src="${esc(imgU(p.photos[0]))}" alt="" loading="lazy" decoding="async">`:''}<b style="font-size:1.1rem">${esc(p.title)}</b><div class="mut">${esc(c.shop.name)}</div><div class="big" style="font-size:1.5rem">${F(p.creditPrice||p.price)}</div>${p.creditPrice>p.price?`<div class="mut">Prix comptant ${F(p.price)} · prix à crédit ${F(p.creditPrice)}</div>`:''}</div>
 <div class="box"><label class="l">En combien de jours voulez-vous payer ?</label><div class="chips">${[15,30,45,60,90,120].map(n=>`<button class="${!c.daily&&c.days===n?'on':''}" onclick="crDays(${n})">${n} jours</button>`).join('')}</div>
-<label class="l">Ou choisissez le montant par jour (250 F, ou 500 F et plus)</label><input id="crd" type="number" inputmode="numeric" min="250" step="50" placeholder="Ex. 1 000" value="${c.daily||''}" onchange="crDaily(this.value)">
+<label class="l">Ou choisissez le montant par jour (250 FCFA, ou 500 FCFA et plus)</label><input id="crd" type="number" inputmode="numeric" min="250" step="50" placeholder="Ex. 1 000" value="${c.daily||''}" onchange="crDaily(this.value)">
 ${c.err?`<p class="mkn" style="border-color:var(--bad)">${esc(c.err)}</p>`:pl?`<div class="mkn"><b>${F(pl.daily)} par jour pendant ${pl.days} jours</b><div class="mut">Total : ${F(pl.total)}${pl.round?' (prix '+F(p.creditPrice||p.price)+' + arrondi '+F(pl.round)+')':''}. ${pl.cards>1?pl.cards+' cartes se suivent (31 cases maximum chacune).':'Une carte de '+pl.days+' cases est créée pour vous.'}</div></div>`:''}
 <label class="l">Adresse de livraison (ville, quartier, repère)</label><textarea id="cra" rows="2" maxlength="200" placeholder="Ex. Calavi, quartier Zoca, près du marché">${esc(c.addr||'')}</textarea></div>
 <div class="mkn"><b>Votre argent est protégé.</b><div class="mut">Afreasy garde vos versements jusqu’à la livraison du produit. Vous signez une case par jour ; une case en retard coûte ${F(pen())} de pénalité.</div></div>
@@ -968,7 +968,7 @@ ${mkoDone().length?'<h2>Mes achats terminés</h2>'+mkoDone().map(o=>{const k=S.m
 
 function wdsH(){const ready=shown().filter(c=>c.canWithdraw&&!c.early),urg=shown().filter(c=>c.canWithdraw&&c.early),w=S.me.events.filter(e=>e.k==='wd');
 return `<h1>Mes retraits</h1>${ready.length?'<h2>Prêtes au retrait</h2>'+ready.map(c=>`<div class="box flex"><div><b>${esc(cname(c))}</b><div class="mut">${F(c.net)} à recevoir</div></div><button class="b sm" onclick="startWd(${c.id})">Retirer</button></div>`).join(''):''}
-${urg.length?'<h2>Retrait d’urgence</h2><p class="mut">Avant la fin de la carte : frais d’agence de 500 F, commission d’un jour et frais de carte retenus.</p>'+urg.map(c=>`<div class="box flex" style="border-color:var(--gold)"><div><b>${esc(cname(c))}</b><div class="mut">${c.paid.length}/${c.days} cases · ${F(c.net)} à recevoir</div></div><button class="g sm" onclick="startWd(${c.id})">Retirer</button></div>`).join(''):''}
+${urg.length?'<h2>Retrait d’urgence</h2><p class="mut">Avant la fin de la carte : frais d’agence de 500 FCFA, commission d’un jour et frais de carte retenus.</p>'+urg.map(c=>`<div class="box flex" style="border-color:var(--gold)"><div><b>${esc(cname(c))}</b><div class="mut">${c.paid.length}/${c.days} cases · ${F(c.net)} à recevoir</div></div><button class="g sm" onclick="startWd(${c.id})">Retirer</button></div>`).join(''):''}
 ${!ready.length&&!urg.length?'<p class="mut">Vous pourrez demander un retrait quand les 31 cases d’une carte seront signées. En cas d’urgence, un retrait anticipé est possible avec des frais.</p>':''}
 <h2>Mes demandes</h2>${evList(w)}`}
 const wdSum=c=>`<div class="mut" style="margin:6px 0">Cotisations signées : ${F(c.paid.length*c.daily)}<br>− Commission (${c.months} jour) : ${F(c.commission)}${c.cardFeeDue?`<br>− Frais de carte : ${F(c.cardFeeDue)}`:''}${c.agencyFee?`<br>− Frais d’agence (urgence) : ${F(c.agencyFee)}`:''}<br><b style="color:var(--ink)">= Vous recevez : ${F(c.net)}</b></div>`;
@@ -981,7 +981,7 @@ function refH(){const u=S.me.user,r=S.me.refs,link='https://afreasy.com/?ref='+u
 return `<h1>Parrainage</h1><div class="bal"><span>Mon code de parrainage</span><b>${esc(u.refCode)}</b><div class="balrow"><div><i>Amis inscrits</i>${r.total}</div><div><i>Amis actifs</i>${r.active}</div></div></div>
 <a class="b" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Inviter sur WhatsApp</a>
 <button class="g" onclick="cp('${esc(u.refCode)}')">Copier mon code</button>
-<div class="box"><b>Comment ça marche</b><div class="mut">Vous gagnez 50 F quand un ami active sa première carte, et lui gagne 25 F. Votre bonus actuel : ${F(u.bonus)}. Dès qu’il atteint 500 F, vous êtes libre de l’utiliser : pour signer une case, ou pour le retirer avec l’argent d’une carte terminée.</div></div>`}
+<div class="box"><b>Comment ça marche</b><div class="mut">Vous gagnez 50 FCFA quand un ami active sa première carte, et lui gagne 25 FCFA. Votre bonus actuel : ${F(u.bonus)}. Dès qu’il atteint 500 FCFA, vous êtes libre de l’utiliser : pour signer une case, ou pour le retirer avec l’argent d’une carte terminée.</div></div>`}
 
 /* ---- Notifications ---- */
 function openNotif(){S.unr=new Set((S.me.notes||[]).filter(n=>!n.seen).map(n=>n.id));
@@ -1133,8 +1133,8 @@ function newH(){return `${head('Nouvelle carte',"tab('cards')")}<div class="box"
 <label class="l">Nom de la carte (facultatif)</label><input id="lb" maxlength="40" placeholder="Ex. Ma boutique">
 <label class="l">Projet (facultatif)</label><input id="pj" maxlength="60" placeholder="Ex. Acheter un congélateur">
 <label class="l">Durée</label><select id="m" onchange="hint()">${Object.keys(PLAN).map(k=>`<option value="${k}">${k} mois · ${k} carte${k>1?'s':''} de 31 jours</option>`).join('')}</select>
-<label class="l">Montant à signer par jour (250 F, ou 500 F et plus)</label><input id="d" type="number" inputmode="numeric" min="250" step="50" value="500" oninput="hint()">
-<div class="row" style="margin:0"><button class="g sm" type="button" onclick="setD(250)">250 F</button><button class="g sm" type="button" onclick="setD(500)">500 F</button><button class="g sm" type="button" onclick="setD(1000)">1 000 F</button></div>
+<label class="l">Montant à signer par jour (250 FCFA, ou 500 FCFA et plus)</label><input id="d" type="number" inputmode="numeric" min="250" step="50" value="500" oninput="hint()">
+<div class="row" style="margin:0"><button class="g sm" type="button" style="white-space:nowrap;padding-left:4px;padding-right:4px;font-size:.92rem" onclick="setD(250)">250 FCFA</button><button class="g sm" type="button" style="white-space:nowrap;padding-left:4px;padding-right:4px;font-size:.92rem" onclick="setD(500)">500 FCFA</button><button class="g sm" type="button" style="white-space:nowrap;padding-left:4px;padding-right:4px;font-size:.92rem" onclick="setD(1000)">1 000 FCFA</button></div>
 <p class="mut" id="h">${hintTxt(1,500)}</p>
 <p class="mut">La carte apparaît dans « Mes cartes » dès que sa première case est payée. Les frais de carte se paient une seule fois, sur la 1re carte, ou sont retenus au retrait.</p>
 <button class="b" onclick="B(this,mk)">Créer ma carte</button></div>`}
@@ -1142,7 +1142,7 @@ const feeOf=(m,d)=>d<500?(m===12?0:75):PLAN[m].f;
 const hintTxt=(k,d)=>{const f=feeOf(k,d);return (k>1?`Vous recevrez ${k} cartes de 31 cases, une par mois, qui se suivent. Chaque carte a son propre suivi et son propre retrait.`:'Vous recevrez 1 carte de 31 cases.')+' Frais de carte : '+(f?F(f)+', une seule fois.':'offerts.')};
 function hint(){const e=$('#h');if(e)e.textContent=hintTxt(Number(val('m')),Number(val('d'))||500)}
 function setD(n){const i=$('#d');if(i){i.value=n;hint()}}
-async function mk(){const d=Number(val('d'));if(!(d===250||d>=500)){toast('Choisissez 250 F par jour, ou 500 F et plus.','bad');return}
+async function mk(){const d=Number(val('d'));if(!(d===250||d>=500)){toast('Choisissez 250 FCFA par jour, ou 500 FCFA et plus.','bad');return}
   const j=await api('createCard',{months:val('m'),daily:d,label:val('lb'),project:val('pj')});
   await load();go('card',{cid:j.cardId});toast('Carte créée. Signez une case pour l’activer.','ok')}
 
@@ -1300,7 +1300,7 @@ if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn())S.locked=true;
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
 <script src="xmas.js?v=2.84"></script>
-<script src="gv2.js?v=2.92"></script>
+<script src="gv2.js?v=2.93"></script>
 <script src="grp.js?v=2.84"></script>
 </body>
 </html>
