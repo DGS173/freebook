@@ -1,7 +1,7 @@
 /* Afreasy : service worker.
    À CHAQUE nouvelle version de l'application, changez le numéro ci-dessous (v1.6 -> v1.7...) :
    les clients voient alors « Mise à jour disponible ». */
-const VERSION = "tg-v2.88";
+const VERSION = "tg-v2.89";
 const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-afz-192.png", "icon-afz-512.png", "icon-afz-maskable-512.png", "logo-mark.png", "logo-full.png?v=287", "gv2.js", "grp.js", "xmas.js"];
 
 self.addEventListener("install", e => {
@@ -17,7 +17,7 @@ self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== "GET") return;
   if (u.origin === location.origin) {
-    if (r.mode === "navigate" && /\/(telecharger|copier)\.html$/.test(u.pathname)) return; // la page de téléchargement se charge toujours depuis le réseau
+    if (r.mode === "navigate" && /\/(telecharger|copier|faq|a-propos|videos|agent)\.html$/.test(u.pathname)) return; // ces pages se chargent toujours depuis le réseau (sinon elles affichent l'accueil)
     if (/\.(mp4|webm)$/.test(u.pathname)) return; // les vidéos ne passent pas par la mémoire
     if (/\/admin[^/]*\.(html|js)$/.test(u.pathname)) return; // l'espace admin (page et scripts) n'est jamais mis en mémoire
     e.respondWith(swr(r, r.mode === "navigate" ? "index.html" : null));
