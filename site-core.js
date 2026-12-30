@@ -30,7 +30,8 @@ function render(d,o){o=o||{};const sec=(d.sections||[]);const contact=sec.find(s
   if(o.watermark)h+='<div class="swm" aria-hidden="true">APERÇU</div>';
   return h+'</div>'}
 const CSS='.sform fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}.sform input,.sform textarea{width:100%;font:inherit;border:1px solid #cfdad4;border-radius:12px;padding:11px 12px;background:#fff;color:#16231e}.sform textarea{min-height:90px;resize:vertical}.sform .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.sform button{border:0;cursor:pointer;font:inherit;font-weight:700}.sres{margin-top:8px;font-weight:600;color:var(--sp)}.sres.bad{color:#b42318}'
-+'.site{position:relative;background:#fff;color:#16231e;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden;overflow:clip}'
++'.site{position:relative;background:#fff;color:#16231e;font:16px/1.55 "Bricolage Grotesque",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,"Liberation Sans",sans-serif;overflow:hidden;overflow:clip}'
++'.site *,.site button,.site input,.site textarea,.site select{font-family:inherit}'
 +'.site *{box-sizing:border-box}.shero{background:var(--sp);color:#fff;padding:44px 22px 40px;text-align:center}.shero h1{margin:0 0 8px;font-size:1.9rem;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}.shero p{margin:0 auto 18px;max-width:34em;opacity:.95}'
 +'.ssec{padding:26px 20px;border-bottom:1px solid #e6ece8}.ssec h2{margin:0 0 12px;font-size:1.25rem;color:var(--sp)}.ssec p{margin:.3em 0;overflow-wrap:anywhere}'
 +'.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.scard{background:var(--sp2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}.scard span{color:#4d5f57;font-size:.94rem}'
