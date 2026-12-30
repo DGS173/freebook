@@ -36,6 +36,15 @@ textarea{min-height:84px;resize:vertical}input:focus,textarea:focus,select:focus
 .lnk{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;word-break:break-all;font-size:.92rem}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes r{to{transform:rotate(360deg)}}
 </style>
+<style>
+.wal{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#0a5a52,#0f7a6e);color:#fff;border-radius:16px;padding:12px 14px;margin:10px 0}
+.wal b{font-size:20px}.wal small{display:block;opacity:.85;font-size:12px}.wal .btn{width:auto;margin:0;background:#fff;color:#0a5a52}
+.ovl{position:fixed;inset:0;background:#0009;z-index:60;display:flex;align-items:flex-end;justify-content:center}.sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px;max-height:92vh;overflow:auto}
+.amts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.amts button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px;font:inherit;text-align:left;cursor:pointer}.amts button[aria-pressed=true]{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}.amts b{display:block}.amts span{font-size:12px;color:var(--mut)}
+.opt{border:1.5px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}.opt h3{margin:0 0 4px;font-size:16px}
+.cnt{font-size:12px;color:#b54708}.cht{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0}.cm{padding:8px 11px;border-radius:14px;max-width:88%;font-size:14px;white-space:pre-wrap}.cm.u{align-self:flex-end;background:var(--pri);color:#fff}.cm.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.btn.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+</style>
 <style id="sc"></style>
 </head>
 <body>
@@ -43,7 +52,7 @@ textarea{min-height:84px;resize:vertical}input:focus,textarea:focus,select:focus
 <div class="top"><a href="index.html" aria-label="Retour à Afreasy">← Afreasy</a><img class="logo" src="logo-full.png?v=287" alt="Afreasy" width="90" height="34"></div>
 <div id="v"><p class="mut">Chargement…</p></div>
 </main>
-<script src="site-core.js?v=2.95"></script>
+<script src="site-core.js?v=2.96"></script>
 <script>
 const API='https://soncopaytontine.lapatience195.workers.dev/';
 const $=s=>document.querySelector(s),esc=SC.esc;document.getElementById('sc').textContent=SC.CSS;
@@ -55,19 +64,47 @@ const KINDS={vitrine:['🏢','Site vitrine','Entreprise, commerce, service'],pro
 let M=null,CUR=0,D=null,dirty=false,pT=0,OPEN={},F0={kind:'vitrine',theme:'vert'};
 const price=()=>Number(M&&M.price)||0;
 const cur=()=>M&&M.sites.find(x=>x.id===CUR)||null;
+const bal=()=>Number(M&&M.bal)||0,fc=n=>SC.F(n).replace(/\s*F\s*CFA$/,'');
+const left_=e=>{const ms=new Date(e)-Date.now();if(ms<=0)return 'bientôt';const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return h>0?h+' h '+(m<10?'0':'')+m:m+' min'};
+const walBox=()=>`<div class="wal"><div><small>Mon crédit sites</small><b>🪙 ${bal().toLocaleString('fr-FR')} coins</b><small>1 FCFA = 1 coin · uniquement pour créer des sites</small></div><button class="btn sm" id="rc">Recharger</button></div>`;
+function walBind(){const b=$('#rc');if(b)b.onclick=()=>recharge()}
+function recharge(need){
+  const p=price()||3800,mn=M.coinMin||1000,mx=M.coinMax||500000,short=need?Math.max(0,need-bal()):0,PK=(M.packs&&M.packs.length?M.packs:[{pay:3800,coins:3800},{pay:5000,coins:7600},{pay:10000,coins:19000}]),cf=a=>{const k=PK.find(x=>x.pay===a);return k?k.coins:a};
+  let amt=(PK.find(x=>x.coins>=short)||PK[0]).pay;
+  const o=document.createElement('div');o.className='ovl';o.innerHTML=`<div class="sheet" role="dialog" aria-label="Recharger mon crédit"><h2 style="margin-top:0">Recharger mon crédit 🪙</h2><p class="note">1 FCFA = 1 coin. Les coins servent uniquement à créer et publier des sites professionnels (${SC.F(p)} par site). Ils ne sont ni retirables ni transférables.</p><div class="amts" id="am">${PK.map(k=>{const n=Math.floor(k.coins/p),bo=k.coins-k.pay;return `<button type="button" data-a="${k.pay}"><b>${k.pay.toLocaleString('fr-FR')} F</b><span>${k.coins.toLocaleString('fr-FR')} coins · ${n} site${n>1?'s':''}${bo>0?' · <em style="color:#b54708;font-style:normal;font-weight:700">+'+bo.toLocaleString('fr-FR')+' offerts</em>':''}</span></button>`}).join('')}</div><label for="ca">Ou un autre montant, sans bonus (${mn.toLocaleString('fr-FR')} à ${mx.toLocaleString('fr-FR')} F)</label><input id="ca" inputmode="numeric" placeholder="Ex. 4000"><p class="note" id="cr" style="font-weight:600"></p><button class="btn" id="cp2">Payer par Mobile Money</button><button class="btn alt" id="cx">Annuler</button></div>`;
+  document.body.appendChild(o);const ca=o.querySelector('#ca'),cr=o.querySelector('#cr');
+  const upd=()=>{o.querySelectorAll('#am button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.a)===amt));const c=cf(amt),n=Math.floor(c/p),af=bal()+c;cr.textContent=amt>=mn?(need?`${amt.toLocaleString('fr-FR')} F → ${c.toLocaleString('fr-FR')} coins · solde après recharge : ${af.toLocaleString('fr-FR')}${af>=need?' ✔ assez pour ce site':' (encore insuffisant)'}`:`${amt.toLocaleString('fr-FR')} F → ${c.toLocaleString('fr-FR')} coins = ${n} site${n>1?'s':''}${c%p?' (reste '+(c%p).toLocaleString('fr-FR')+' coins)':''}${bal()?' · solde après recharge : '+af.toLocaleString('fr-FR'):''}`):''};
+  o.querySelector('#am').onclick=e=>{const b=e.target.closest('button');if(!b)return;amt=Number(b.dataset.a);ca.value='';upd()};
+  ca.oninput=()=>{amt=Number(ca.value.replace(/\D/g,''))||0;upd()};upd();
+  o.querySelector('#cx').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};
+  o.querySelector('#cp2').onclick=async function(){if(amt<mn||amt>mx){toast('Montant : de '+mn+' à '+mx+' F.',true);return}this.disabled=true;
+    try{const j=await api('siteTopup',{amount:amt});const r=await fetch(API,{method:'POST',body:JSON.stringify({order_id:j.pay.ref,nom:M.name||'Client',pays:'BJ'})});const t=await r.json().catch(()=>({}));
+      if(!t.checkout_url){toast(t.error||'Le paiement n’a pas pu démarrer.',true);this.disabled=false;return}
+      try{sessionStorage.setItem('coinBal',String(bal()));sessionStorage.setItem('sitId',String(CUR||0))}catch(e){}location.href=t.checkout_url}catch(e){this.disabled=false}}}
 const isLive=s=>!!s&&s.status==='live'&&s.paid;
 const PRICE_TXT=()=>price()>0?'Aperçu gratuit · publication '+SC.F(price())+' par site':'Aperçu gratuit · publication gratuite pour le moment';
 function login(){$('#v').innerHTML='<h1>Créez votre site web avec l’IA</h1><p class="mut">Connectez-vous à Afreasy pour créer votre site en quelques minutes.</p><a class="btn" style="text-align:center;text-decoration:none" href="index.html">Me connecter</a>'}
 async function load(keep){
   if(!TK()){login();return}
   try{M=await api('siteMine',{},true)}catch(e){if(/Session|Reconnect/i.test(e.message)){login();return}$('#v').innerHTML='<p class="mut">'+esc(e.message)+'</p>';return}
-  if(keep&&cur()){open_(CUR);return}CUR=0;D=null;M.sites.length?list():form()}
+  if(keep&&cur()){open_(CUR);return}CUR=0;D=null;M.sites.length?list():choose()}
 /* ---------- Mes sites ---------- */
 function list(){
-  $('#v').innerHTML=`<h1>Mes sites web</h1><p class="mut">${PRICE_TXT()}</p>
-${M.sites.map(s=>`<div class="box"><div class="row"><div><b>${esc(s.name)}</b><div class="note" style="margin:2px 0">${(KINDS[s.kind]||['',s.kind])[1]} · ${isLive(s)?'<span class="badge ok">En ligne</span>':'<span class="badge">Brouillon</span>'}${s.off?' <span class="badge" style="color:var(--bad)">Désactivé</span>':''}${s.msgs?' · ✉️ '+s.msgs:''}</div></div><button class="btn sm fix" data-o="${s.id}">Ouvrir</button></div></div>`).join('')}
+  $('#v').innerHTML=`<h1>Mes sites web</h1>${walBox()}<p class="mut">${PRICE_TXT()} · les aperçus gratuits sont supprimés après 24 h.</p>
+${M.sites.map(s=>`<div class="box"><div class="row"><div><b>${esc(s.name)}</b><div class="note" style="margin:2px 0">${(KINDS[s.kind]||['',s.kind])[1]} · ${isLive(s)?'<span class="badge ok">En ligne</span>':'<span class="badge">Brouillon</span>'}${s.off?' <span class="badge" style="color:var(--bad)">Désactivé</span>':''}${s.msgs?' · ✉️ '+s.msgs:''}${s.paid&&!isLive(s)?' · <span class="badge ok">Payé</span>':''}</div>${s.exp?`<div class="cnt">⏳ Aperçu gratuit supprimé automatiquement dans ${left_(s.exp)}</div>`:''}</div><div style="display:flex;gap:6px"><button class="btn sm fix" data-o="${s.id}">Ouvrir</button>${isLive(s)?'':`<button class="btn sm bad" data-d="${s.id}" aria-label="Supprimer ${esc(s.name)}">Supprimer</button>`}</div></div></div>`).join('')}
 <button class="btn" id="nw">+ Créer un nouveau site</button>`;
-  $('#v').onclick=e=>{const b=e.target.closest('[data-o]');if(b)open_(+b.dataset.o)};$('#nw').onclick=()=>{F0={kind:'vitrine',theme:'vert'};CUR=0;form()}}
+  walBind();$('#v').onclick=async e=>{const b=e.target.closest('[data-o]');if(b){open_(+b.dataset.o);return}const d=e.target.closest('[data-d]');if(d){const s=M.sites.find(x=>x.id===+d.dataset.d);if(!s||!confirm('Supprimer « '+s.name+' » ? '+(s.paid?'Ce site est déjà payé : ses coins ne seront pas rendus. ':'')+'Cette action est irréversible.'))return;try{await api('siteDelete',{id:s.id});toast('Site supprimé.');await load()}catch(e){}}};$('#nw').onclick=choose}
+function choose(){
+  let k='vitrine';$('#v').onclick=null;
+  $('#v').innerHTML=`${M.sites.length?'<a href="#" id="bk" class="mut">← Mes sites</a>':''}<h1>Créer un site</h1>${walBox()}
+<div class="opt"><h3>📝 Avec le formulaire · aperçu gratuit</h3><p class="note">Remplissez quelques champs, l’IA prépare votre site. Vous le voyez et le modifiez gratuitement ; il est supprimé automatiquement après 24 h si vous ne le publiez pas.</p><button class="btn" id="o1">Essayer gratuitement</button></div>
+<div class="opt"><h3>💬 En discutant avec l’IA · ${fc(price())} coins</h3><p class="note">Expliquez simplement ce que vous voulez, comme sur WhatsApp. L’IA construit votre site au fil de la discussion. Ce mode est payant : ${fc(price())} coins sont utilisés dès le départ, le site est ensuite à vous (jusqu’à ${M.chatMax||40} messages avec l’IA), sans autre paiement pour le publier.</p><div class="chips" id="kk">${Object.keys(KINDS).map(x=>`<button type="button" class="chip" data-k="${x}" aria-pressed="${x===k}"><b>${KINDS[x][0]} ${KINDS[x][1]}</b></button>`).join('')}</div><p class="note" id="cs"></p><button class="btn" id="o2">💬 Discuter avec l’IA</button></div>`;
+  walBind();const bk=$('#bk');if(bk)bk.onclick=e=>{e.preventDefault();list()};
+  const cs=()=>{$('#cs').textContent=bal()>=price()?`Votre solde : ${bal().toLocaleString('fr-FR')} coins. Après le démarrage : ${(bal()-price()).toLocaleString('fr-FR')} coins.`:`Votre solde (${bal().toLocaleString('fr-FR')} coins) ne suffit pas : il manque ${(price()-bal()).toLocaleString('fr-FR')} coins. Rechargez pour continuer.`;$('#o2').textContent=bal()>=price()?'💬 Démarrer la discussion ('+fc(price())+' coins)':'🪙 Recharger pour discuter avec l’IA'};cs();
+  $('#kk').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;k=b.dataset.k;[...document.querySelectorAll('#kk .chip')].forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  $('#o1').onclick=()=>{F0={kind:'vitrine',theme:'vert'};CUR=0;form()};
+  $('#o2').onclick=async function(){if(bal()<price()){recharge(price());return}if(!confirm(fc(price())+' coins seront utilisés pour créer ce site. Continuer ?'))return;this.disabled=true;
+    try{const j=await api('siteChatStart',{kind:k});if(j.short){M.bal=j.short.bal;recharge(price());this.disabled=false;return}M.bal=j.bal;M.sites.push(j.site);CUR=j.site.id;D=j.site.data;OPEN.chat=true;editor()}catch(e){this.disabled=false}}}
 function open_(id){CUR=id;D=cur().data;if(cur().kind==='produits'&&OPEN.products===undefined)OPEN.products=true;editor()}
 /* ---------- Formulaire de création ---------- */
 function form(){
@@ -108,7 +145,7 @@ function editor(){
   $('#v').innerHTML=`<a href="#" id="bk" class="mut">← Mes sites</a><h1>${esc(s.name)}</h1>
 <p class="mut" style="margin:0">${isLive(s)?'<span class="badge ok">En ligne</span>':'<span class="badge">Brouillon · aperçu</span>'}${s.off?' <span class="badge" style="color:var(--bad)">Désactivé</span>':''}</p>
 <div class="frame" id="pv" aria-label="Aperçu de votre site"></div>
-<div id="pub"></div><div id="msgs"></div>
+<div id="pub"></div>${s.paid?'<div class="box" id="chat"></div>':''}<div id="msgs"></div>
 <div class="box"><h2>Apparence</h2><label for="en">Nom affiché</label><input id="en" maxlength="60" value="${esc(D.name)}"><label for="et">Slogan</label><input id="et" maxlength="120" value="${esc(D.tagline)}"><label>Couleur</label><div class="sw" id="sw">${Object.keys(SC.TH).map(k=>`<button type="button" data-t="${k}" aria-label="${k}" aria-pressed="${D.theme===k}" style="background:${SC.TH[k][0]}"></button>`).join('')}</div></div>
 <div class="box"><h2>Sections</h2><p class="note">Déplacez les sections avec les flèches, masquez-les avec l’œil, touchez le titre pour modifier le texte.</p><div id="secs"></div></div>
 <button class="btn" id="sv">Enregistrer les modifications</button>
@@ -120,7 +157,19 @@ function editor(){
   $('#sv').onclick=()=>save();
   $('#rg').onclick=()=>{if(!confirm('Refaire le site avec l’IA remplace le brouillon'+(isLive(s)?' (le site en ligne ne change pas tant que vous ne publiez pas)':'')+'. Continuer ?'))return;F0={kind:s.kind,theme:D.theme,id:s.id,name:s.name,activity:D.tagline};dirty=false;form()};
   $('#dl').onclick=async()=>{if(!confirm('Supprimer définitivement ce site'+(isLive(s)?' (il disparaîtra aussi d’internet)':'')+' et ses messages ? Cette action est irréversible.'))return;try{await api('siteDelete',{id:s.id});dirty=false;toast('Site supprimé.');await load()}catch(e){}};
-  secs();preview();pubBox();msgBox()}
+  secs();preview();pubBox();msgBox();if(s.paid)chatBox()}
+async function chatBox(){
+  const el=$('#chat');if(!el)return;let h=[],lf=M.chatMax||40;
+  el.innerHTML='<h2>💬 Discuter avec l’IA</h2><p class="note">Dites ce que vous voulez ajouter ou changer : nom, produits avec prix, horaires, couleur, texte de présentation… L’aperçu se met à jour après chaque réponse. Donnez vous-même vos numéros, prix et e-mail : l’IA ne les invente pas.</p><div class="cht" id="ch" aria-live="polite"></div><div class="row"><input id="ci" maxlength="600" placeholder="Ex. Je vends des robes wax à Cotonou" style="flex:1"><button class="btn sm" id="cs2" style="width:auto;margin:0">Envoyer</button></div><p class="note" id="cl"></p>';
+  const draw=()=>{$('#ch').innerHTML=(h.length?h:[{role:'assistant',text:'Bonjour ! Parlez-moi de votre activité : que faites-vous, où, et que voulez-vous montrer sur votre site ?'}]).map(m=>`<div class="cm ${m.role==='user'?'u':'a'}">${esc(m.text)}</div>`).join('');$('#ch').scrollTop=1e6;$('#cl').textContent=lf+' message'+(lf>1?'s':'')+' restant'+(lf>1?'s':'')+' avec l’IA pour ce site.'};
+  try{const j=await api('siteChatGet',{id:CUR},true);h=j.list||[];lf=j.left}catch(e){}draw();
+  const send=async()=>{const i=$('#ci'),t=i.value.trim();if(t.length<2)return;if(lf<=0){toast('Plus de messages pour ce site. Modifiez à la main ci-dessous.',true);return}
+    const b=$('#cs2');b.disabled=true;i.disabled=true;h.push({role:'user',text:t});i.value='';draw();$('#ch').insertAdjacentHTML('beforeend','<div class="cm a" id="ty"><span class="spin" style="border-color:#0a5a5233;border-top-color:var(--pri)"></span>L’IA écrit…</div>');
+    try{if(dirty&&!(await save(true))){h.pop();draw();return}
+      const j=await api('siteChat',{id:CUR,text:t});h.push({role:'assistant',text:j.reply});lf=j.left;const i2=M.sites.findIndex(x=>x.id===CUR);if(i2>=0)M.sites[i2]=Object.assign(M.sites[i2],j.site);D=cur().data;
+      const en=$('#en'),et=$('#et');if(en)en.value=D.name;if(et)et.value=D.tagline;secs();preview();draw()}
+    catch(e){h.pop();draw()}finally{b.disabled=false;i.disabled=false;i.focus()}};
+  $('#cs2').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}}}
 function touch(){dirty=true;clearTimeout(pT);pT=setTimeout(preview,120)}
 function preview(){const el=$('#pv');if(!el)return;el.innerHTML=SC.render(D,{edit:true,watermark:!isLive(cur()),api:API});SC.mount(el,D,{edit:true,api:API})}
 function secs(){
@@ -162,10 +211,13 @@ function msgBox(){const s=cur(),el=$('#msgs');if(!el)return;if(!s.msgs&&!D.secti
 function pubBox(){const el=$('#pub');if(!el)return;const s=cur(),p=price();
   if(isLive(s)){el.innerHTML=`<div class="box"><h2>Votre site est en ligne 🎉</h2><div class="lnk"><span style="flex:1">${esc(s.url)}</span><button class="btn alt sm" id="cp">Copier</button></div><div class="row" style="margin-top:10px"><a class="btn sm" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${esc(s.url)}">Voir le site</a><a class="btn alt sm" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Découvrez mon site : '+s.url)}">Partager</a></div><p class="note">Après une modification, appuyez sur « Mettre à jour le site » pour la publier.</p><button class="btn" id="pb">Mettre à jour le site</button><button class="btn alt" id="up">Retirer le site (hors ligne)</button></div>`;
     $('#cp').onclick=()=>{try{navigator.clipboard.writeText(s.url).then(()=>toast('Lien copié.'))}catch(e){toast('Copie impossible.',true)}};$('#up').onclick=async()=>{if(!confirm('Mettre le site hors ligne ?'))return;try{await api('siteUnpublish',{id:CUR});await load(true)}catch(e){}}}
-  else el.innerHTML=`<div class="box"><h2>Publier mon site</h2><p class="note">${p>0?'Cet aperçu est gratuit. Pour retirer le filigrane « Aperçu » et obtenir votre lien public, la publication de ce site coûte <b>'+SC.F(p)+'</b> (paiement unique).':'La publication est gratuite pour le moment : vous obtenez votre lien public tout de suite.'}</p><button class="btn" id="pb">${p>0?'Publier pour '+SC.F(p):'Publier mon site'}</button></div>`;
-  $('#pb').onclick=publish}
-async function publish(){const b=$('#pb');b.disabled=true;
-  try{if(dirty&&!(await save(true)))return;const j=await api('sitePublish',{id:CUR});
+  else if(s.paid||p<=0)el.innerHTML=`<div class="box"><h2>Publier mon site</h2><p class="note">${s.paid?'Ce site est déjà payé avec votre crédit : publiez-le quand il vous plaît, sans autre paiement.':'La publication est gratuite pour le moment : vous obtenez votre lien public tout de suite.'}</p><button class="btn" id="pb">Publier mon site</button></div>`;
+  else{const ok=bal()>=p;el.innerHTML=`<div class="box"><h2>Publier mon site</h2><p class="note">Cet aperçu est gratuit${s.exp?' et sera supprimé dans <b>'+left_(s.exp)+'</b> s’il n’est pas publié':''}. Pour retirer le filigrane « Aperçu » et obtenir votre lien public, la publication coûte <b>${fc(p)} coins</b> (${SC.F(p)}), paiement unique.</p><p class="note">Votre crédit : <b>${bal().toLocaleString('fr-FR')} coins</b>${ok?'':' · il manque '+(p-bal()).toLocaleString('fr-FR')+' coins'}.</p>${ok?`<button class="btn" id="pb">Publier avec mon crédit (${fc(p)} coins)</button>`:`<button class="btn" id="pr">🪙 Recharger mon crédit</button>`}<button class="btn alt" id="pd">Payer ${SC.F(p)} directement</button></div>`;
+    if($('#pr'))$('#pr').onclick=()=>recharge(p);$('#pd').onclick=()=>publish(false)}
+  if($('#pb'))$('#pb').onclick=()=>publish(true)}
+async function publish(coins){const b=$('#pb')||$('#pd');if(b)b.disabled=true;
+  try{if(dirty&&!(await save(true)))return;const j=await api('sitePublish',{id:CUR,coins:coins===true});
+    if(j.short){M.bal=j.short.bal;toast('Crédit insuffisant. Rechargez ou payez directement.',true);pubBox();recharge(j.short.price);return}
     if(j.live){toast('Votre site est en ligne !');await load(true);return}
     if(j.pay){const r=await fetch(API,{method:'POST',body:JSON.stringify({order_id:j.pay.ref,nom:M.name||cur().name||'Client',pays:'BJ'})});const t=await r.json().catch(()=>({}));
       if(!t.checkout_url){toast(t.error||'Le paiement n’a pas pu démarrer.',true);return}
@@ -180,8 +232,16 @@ async function back(ref){
     await new Promise(r=>setTimeout(r,2500))}
   history.replaceState(null,'','site.html');await load(false);toast('Le paiement n’est pas encore confirmé. Ouvrez votre site et réessayez dans un instant.',true)}
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
-const SIT=new URLSearchParams(location.search).get('sit');
-if(SIT&&/^SIT-[A-Z0-9]{14}$/.test(SIT)&&TK())back(SIT);else load();
+async function backCoin(ref){
+  let sid=0,b0=0;try{sid=Number(sessionStorage.getItem('sitId'))||0;b0=Number(sessionStorage.getItem('coinBal'))||0}catch(e){}
+  $('#v').innerHTML='<p class="mut"><span class="spin" style="border-color:#0a5a5233;border-top-color:var(--pri)"></span>Vérification de votre recharge…</p>';
+  for(let i=0;i<14;i++){try{await fetch(API+'verifier',{method:'POST',body:JSON.stringify({order_id:ref})})}catch(e){}
+    try{const m=await api('siteMine',{},true);if(m.bal>b0){M=m;history.replaceState(null,'','site.html');toast('Recharge reçue : '+m.bal.toLocaleString('fr-FR')+' coins.');if(sid&&cur_(sid)){CUR=sid;D=cur().data;editor()}else list();return}}catch(e){}
+    await new Promise(r=>setTimeout(r,2500))}
+  history.replaceState(null,'','site.html');await load(false);toast('La recharge n’est pas encore confirmée. Revenez dans un instant : votre crédit sera ajouté dès la confirmation du paiement.',true)}
+const cur_=id=>M&&M.sites.find(x=>x.id===id);
+const QS=new URLSearchParams(location.search),SIT=QS.get('sit'),COI=QS.get('coin');
+if(SIT&&/^SIT-[A-Z0-9]{14}$/.test(SIT)&&TK())back(SIT);else if(COI&&/^COI-[A-Z0-9]{14}$/.test(COI)&&TK())backCoin(COI);else load();
 </script>
 </body>
 </html>
