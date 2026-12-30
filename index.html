@@ -297,7 +297,7 @@ body.priv .bal,body.priv .bal b{filter:blur(16px)}
 .vsec .row2{max-width:300px;margin:12px auto 0}
 .av.avp{background-size:cover;background-position:center;color:transparent}
 .avw{position:relative;width:86px;margin:6px auto 2px}.avw .av.lg{margin:0;cursor:pointer}
-.avc{position:absolute;right:-4px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:.9rem;border:2px solid var(--card);cursor:pointer}
+
 .avl{display:block;margin:0 auto 4px;background:none;border:0;color:var(--pri);font-weight:700;font-size:.92rem;cursor:pointer;padding:4px 8px}
 .vbig{max-width:300px;margin:18px auto}
 .cta{margin:26px 0 8px;padding:22px 16px;border-radius:28px;background:linear-gradient(150deg,#06403a 0%,#0a5a52 60%,#117a6c 100%);color:#fff;text-align:center;box-shadow:0 14px 34px rgba(6,64,58,.28)}
@@ -479,7 +479,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.87 · 30/12/2026';
+const APP_VERSION='2.88 · 30/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -715,7 +715,7 @@ ${st(4,'Retirez votre argent','Quand les 31 cases d’une carte sont signées, d
 <h2>Votre sécurité</h2><div class="box">
 <div class="mut">• Votre e-mail est vérifié par un code à l’inscription.<br>• Les paiements se font par Mobile Money, de façon sécurisée.<br>• Protégez votre compte avec un code PIN, Google Authenticator ou l’empreinte digitale.<br>• Chaque retrait demande un code envoyé à votre e-mail.</div></div>
 <h2>Parrainage</h2><div class="box"><div class="mut">Invitez vos proches avec votre code : vous gagnez <b>50 F</b> quand un ami active sa première carte, et lui reçoit <b>25 F</b>. Ce bonus sert à payer vos cases.</div></div>
-<h2>Questions fréquentes</h2>${faq.map(q=>`<details class="box faq"><summary>${q[0]}</summary><p class="mut">${q[1]}</p></details>`).join('')}
+<h2>FAQ</h2>${faq.map(q=>`<details class="box faq"><summary>${q[0]}</summary><p class="mut">${q[1]}</p></details>`).join('')}
 <div class="box" style="text-align:center"><b>Besoin d’aide ?</b><div class="mut">Notre assistance répond sur WhatsApp.</div>
 <a class="b" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai une question sur Afreasy.')}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div>
 <p class="mut" style="text-align:center;font-size:.8rem">Afreasy<br>Contact : <a href="mailto:contact@afreasy.com">contact@afreasy.com</a><br>Bonne et heureuse année 2027 à tous nos membres.</p></div>`}
@@ -1014,7 +1014,7 @@ const L=(ico,l,v,on,lk)=>`<button class="lr" ${on?`onclick="${on}"`:'style="curs
 const R=(ico,l,v,on)=>`<button class="lr" onclick="${on}"><span class="ri">${ico}</span><div><b>${l}</b><small>${v}</small></div><span class="ch">›</span></button>`;
 const SW=(ico,l,v,on,sw)=>`<button class="lr" onclick="${on}"><span class="ri">${ico}</span><div><b>${l}</b><small>${v}</small></div><span class="sw${sw?' on':''}"></span></button>`;
 return `${head('Mon profil',"tab('wallet')")}
-<div class="pfh"><div class="avw"><div class="av lg${u.avatar?' avp':''}"${u.avatar?` style="background-image:url('${avUrl(u)}')"`:''} onclick="pickAvatar()" role="button" aria-label="Changer ma photo de profil">${u.avatar?'':esc(ini(u.name))}</div><span class="avc" onclick="pickAvatar()">📷</span></div><button class="avl" onclick="pickAvatar()">${u.avatar?'Changer la photo':'Ajouter une photo'}</button>${u.avatar?'<button class="avl" style="color:var(--mut);font-weight:600" onclick="rmAvatar()">Retirer</button>':''}<b>${esc(u.name)}</b>${u.verified?'<span class="gvsh" style="margin:4px 0">🛡 Compte vérifié</span>':''}<span>${esc(fmtTel(u.phone))}</span></div>
+<div class="pfh"><div class="avw"><div class="av lg${u.avatar?' avp':''}"${u.avatar?` style="background-image:url('${avUrl(u)}')"`:''} onclick="pickAvatar()" role="button" aria-label="Changer ma photo de profil">${u.avatar?'':esc(ini(u.name))}</div></div><button class="avl" onclick="pickAvatar()">${u.avatar?'Changer la photo':'Ajouter une photo'}</button>${u.avatar?'<button class="avl" style="color:var(--mut);font-weight:600" onclick="rmAvatar()">Retirer</button>':''}<b>${esc(u.name)}</b>${u.verified?'<span class="gvsh" style="margin:4px 0">🛡 Compte vérifié</span>':''}<span>${esc(fmtTel(u.phone))}</span></div>
 <div class="pfs">Informations personnelles</div>
 <div class="lst">${L(IC.user,'Nom complet',esc(u.name),'',1)}${L(IC.phone,'Téléphone',esc(fmtTel(u.phone)),"go('ephone')")}${L(IC.mail,'E-mail',u.email?esc(u.email):'Ajouter mon e-mail',"go('eemail')")}${L(IC.cake,'Date de naissance',esc(fdateL(u.birth)||'Non renseignée'),'',1)}</div>
 <div class="pfs">Sécurité</div>
@@ -1027,7 +1027,7 @@ ${SW(IC.sound,'Sons de l’application',sndOn()?'Activés':'Désactivés','togSn
 ${SW(IC.eyeoff,'Masquer le solde en quittant',autoHide()?'Le solde se cache quand vous changez d’application':'Désactivé','togAH()',autoHide())}</div>
 <div class="pfs">Aide</div>
 <div class="lst"><a class="lr" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai besoin d’aide avec Afreasy.')}" target="_blank" rel="noopener"><span class="ri">${IC.help}</span><div><b>Assistance WhatsApp</b><small>Une question ? Écrivez-nous</small></div><span class="ch">›</span></a>
-<a class="lr" href="faq.html" style="text-decoration:none;color:inherit"><span class="ri">${IC.help}</span><div><b>Questions fréquentes</b><small>Cartes, frais, boutiques, paiements</small></div><span class="ch">›</span></a>
+<a class="lr" href="faq.html" style="text-decoration:none;color:inherit"><span class="ri">${IC.help}</span><div><b>FAQ</b><small>Cartes, frais, boutiques, paiements</small></div><span class="ch">›</span></a>
 ${R(IC.receipt,'Vérifier un reçu','Contrôler qu’un reçu est authentique',"rcVerify()")}</div>
 ${standalone()?'':`<div class="pfs">Application</div><div class="lst"><button class="lr" onclick="doInstall()"><span class="ri">${IC.dl}</span><div><b>Installer l’application</b><small>Accès rapide depuis votre écran d’accueil</small></div><span class="ch">›</span></button><a class="lr" href="telecharger.html" style="text-decoration:none;color:inherit"><span class="ri">${IC.dl}</span><div><b>Centre de téléchargement</b><small>Guide d’installation, code QR et partage</small></div><span class="ch">›</span></a></div>`}
 <div class="pfs">Version</div><div class="lst"><button class="lr" onclick="appUpdate(this)"><span class="ri">${IC.rf}</span><div><b>Mettre à jour l’application</b><small>Version ${APP_VERSION} · toucher pour récupérer la dernière</small></div><span class="ch">›</span></button></div>

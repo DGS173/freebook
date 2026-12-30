@@ -293,7 +293,7 @@ async function pageShop(slug){R(shell(skel(2),''));await needCats();let j;
 ${s.descr?`<div class="bx"><p style="margin:0;white-space:pre-line">${esc(s.descr)}</p></div>`:''}
 <div class="row" style="margin-top:12px"><a class="b wa" style="margin:0" href="${esc(waLink(s.whatsapp,'Bonjour '+s.name+', je vous contacte depuis le Afreasy Market.'))}" target="_blank" rel="noopener">WhatsApp</a><button class="g" style="margin:0" onclick="shareShop()">Partager la boutique</button></div>
 <h2>${j.items.length} annonce${j.items.length>1?'s':''}</h2>${j.items.length?`<div class="grid">${j.items.map(x=>card(Object.assign(x,{shop:null}))).join('')}</div>`:'<div class="empty"><i>🛍️</i>Aucune annonce pour le moment.</div>'}
-${(j.faq||[]).length?`<h2>Questions fréquentes</h2>${j.faq.map(f=>`<details class="bx faq"><summary>${esc(f.q)}</summary><p class="mut" style="white-space:pre-line">${esc(f.a)}</p></details>`).join('')}`:''}
+${(j.faq||[]).length?`<h2>FAQ</h2>${j.faq.map(f=>`<details class="bx faq"><summary>${esc(f.q)}</summary><p class="mut" style="white-space:pre-line">${esc(f.a)}</p></details>`).join('')}`:''}
 <button class="g sm" onclick="report('shop',${s.id})">⚠ Signaler cette boutique</button>${nav('')}`);
   S.shop=s}
 function shareShop(){const s=S.shop,u=('https://afreasy.com/boutique/'+s.slug);const sh=document.createElement('div');sh.className='sheet';
@@ -338,7 +338,7 @@ ${j.free?`<label class="l">Montant à payer (FCFA)</label><input id="pa" type="n
 /* ---------- FAQ de ma boutique ---------- */
 const FAQ_EX=[['Livrez-vous ?','Oui, je livre dans ma zone. Le prix de la livraison est confirmé avec vous avant la commande.'],['Puis-je payer à crédit ?','Oui pour les produits marqués « À crédit » : vous choisissez le montant par jour et le nombre de jours avant de commander.'],['Quels sont vos horaires ?','Je réponds sur WhatsApp tous les jours, de 8 h à 19 h.']];
 function faqTab(){if(!S.faqEd)S.faqEd=(ME.faq||[]).map(f=>({q:f.q,a:f.a}));const L=S.faqEd;
-  return `<div class="bx"><b>Questions fréquentes de ma boutique</b><p class="mut">Répondez une fois aux questions que vos clients posent souvent. Elles s’affichent sur la page de votre boutique. Pour votre sécurité, n’écrivez ni lien, ni numéro de téléphone : les clients vous joignent par le bouton WhatsApp.</p></div>
+  return `<div class="bx"><b>FAQ de ma boutique</b><p class="mut">Répondez une fois aux questions que vos clients posent souvent. Elles s’affichent sur la page de votre boutique. Pour votre sécurité, n’écrivez ni lien, ni numéro de téléphone : les clients vous joignent par le bouton WhatsApp.</p></div>
 ${L.map((f,i)=>`<div class="bx"><label class="l">Question ${i+1}</label><input maxlength="120" value="${esc(f.q)}" oninput="S.faqEd[${i}].q=this.value" placeholder="Ex. Livrez-vous à domicile ?"><label class="l">Réponse</label><textarea rows="3" maxlength="600" oninput="S.faqEd[${i}].a=this.value" placeholder="Votre réponse">${esc(f.a)}</textarea><button class="g sm" onclick="faqDel(${i})">Supprimer cette question</button></div>`).join('')}
 ${L.length<10?`<button class="g" onclick="faqAdd()">+ Ajouter une question</button>`:'<p class="mut">10 questions au maximum.</p>'}
 ${L.length?'':`<button class="g" onclick="faqEx()">Commencer avec des exemples</button>`}
