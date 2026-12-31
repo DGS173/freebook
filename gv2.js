@@ -538,8 +538,9 @@ window.pageProduct=async function(id){R(shell(skel(2),''));await needCats();awai
   S.pr={p,s};S.opt=sv?(p.full&&!p.labor?'full':p.labor?'labor':'full'):'';document.title=p.title+' · Afreasy Market';
   const msg=m=>`Bonjour ${s.name}, ${m}\n\n${p.title} — ${p.price?F(p.price):'prix à convenir'}\n${url}`;
   const lo=[];
-  if(!dc&&(p.wa||sv)&&!(p.cod&&!out&&!sv))lo.push(`<a class="b wa" href="${esc(waLink(wa,msg(sv?'je suis intéressé(e) par votre service.':'je souhaite commander ce produit.')))}" target="_blank" rel="noopener">${sv?'Contacter sur WhatsApp':'Commander sur WhatsApp'}</a>`);
-  if(p.cod&&!out)lo.push(`<a class="b wa" href="${esc(waLink(wa,msg('je souhaite commander avec paiement à la livraison.')))}" target="_blank" rel="noopener">Payer à la livraison (WhatsApp)</a>`);
+  const svMsg=`Bonjour ${s.name},\n\nJe suis intéressé(e) par votre service « ${p.title} » sur Afreasy Market.\nPourriez-vous me donner plus de détails et un devis ?\n\nFiche : ${url}\n\nMerci d’avance.`;
+  if(!dc&&(p.wa||sv)&&!(p.cod&&!out&&!sv))lo.push(sv?`<a class="b wa" href="${esc(waLink(wa,svMsg))}" target="_blank" rel="noopener">Contacter sur WhatsApp</a>`:`<button class="b wa" onclick="waOrder('wa')">Commander sur WhatsApp</button>`);
+  if(p.cod&&!out)lo.push(`<button class="b wa" onclick="waOrder('cod')">Payer à la livraison (WhatsApp)</button>`);
   if(p.credit&&!out)lo.push(`<button class="b" onclick="buyCredit()">Acheter à crédit${md?'<small>dès '+F(md)+' par jour</small>':''}</button>`);
   S.mo=lo;
   const modes=[];
@@ -562,6 +563,30 @@ ${j.related.length?`<h2>Vous aimerez aussi</h2><div class="hs">${j.related.map(c
 ${modes.length>2?`<div class="bx" style="margin-bottom:90px"><b>Autres façons de commander</b>${modes.slice(2).join('')}</div>`:''}`)};
 window.buyCredit=function(){const p=S.pr.p;location.href='index.html?credit='+p.id};
 window.modeSheet=function(){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML='<div><h1>Comment commander ?</h1>'+(S.mo||[]).join('')+'<button class="g" onclick="this.closest(\'.sheet\').remove()">Annuler</button></div>';document.body.appendChild(sh)};
+window.waOrder=function(kind){const {p,s}=S.pr;document.querySelectorAll('.sheet').forEach(x=>x.remove());
+  let qn=1;const mx=Math.max(1,Math.min(10,(p.stock!=null&&p.stock>=0)?p.stock:10));let sv={};try{sv=JSON.parse(localStorage.getItem('gvwa')||'{}')}catch(e){}
+  const ship=p.ship&&p.ship.mode==='fixed'?F(p.ship.fee)+' (à régler au livreur)':p.ship&&p.ship.mode==='free'?'gratuite':'';
+  const sh=document.createElement('div');sh.className='sheet';sh.innerHTML=`<div><h1>Votre commande</h1>
+<div class="cart"><div class="ci" style="background-image:url('${esc(cover(p))}')"></div><div style="flex:1;min-width:0"><b>${esc(p.title)}</b><div class="mut">${p.price?F(p.price)+' l’unité · ':''}${esc(s.name)}</div></div></div>
+<div class="qrow"><span>Quantité</span><div class="qty"><button type="button" id="wq-" aria-label="Moins" disabled>−</button><b id="wqv">1</b><button type="button" id="wq+" aria-label="Plus"${mx<2?' disabled':''}>+</button></div></div>
+${p.price?`<div class="tot"><span>Total</span><b id="wqt">${F(p.price)}</b></div>`:''}
+<div class="qrow"><span>Paiement</span><b>${kind==='cod'?'À la livraison':'À convenir avec le vendeur'}</b></div>
+${ship?`<div class="qrow"><span>🚚 Livraison</span><b>${esc(ship)}</b></div>`:''}
+<label class="l">Votre nom</label><input id="won" autocomplete="name" maxlength="60" placeholder="Nom et prénom" value="${esc(sv.n||'')}">
+<label class="l">Lieu de livraison</label><textarea id="wol" rows="2" maxlength="200" placeholder="Ville, quartier, repère (ex. : Calavi, Arconville, près du marché)">${esc(sv.l||'')}</textarea>
+<div class="note">Votre commande s’ouvre dans WhatsApp, prête à être envoyée au vendeur. Vous pouvez la relire avant l’envoi.</div>
+<button class="b wa" id="wsend">Envoyer ma commande sur WhatsApp</button><button class="g" onclick="this.closest('.sheet').remove()">Annuler</button></div>`;
+  document.body.appendChild(sh);
+  const upd=()=>{document.getElementById('wqv').textContent=qn;const t=document.getElementById('wqt');if(t)t.textContent=F(p.price*qn);document.getElementById('wq-').disabled=qn<=1;document.getElementById('wq+').disabled=qn>=mx};
+  document.getElementById('wq-').onclick=()=>{if(qn>1){qn--;upd()}};document.getElementById('wq+').onclick=()=>{if(qn<mx){qn++;upd()}};
+  document.getElementById('wsend').onclick=()=>{const n=document.getElementById('won').value.trim().replace(/\s+/g,' '),l=document.getElementById('wol').value.trim().replace(/\s+/g,' ');
+    if(n.length<2){toast('Indiquez votre nom.','bad');return}if(l.length<5){toast('Indiquez votre lieu de livraison (ville et quartier).','bad');return}
+    try{localStorage.setItem('gvwa',JSON.stringify({n,l}))}catch(e){}
+    const url=pageUrl('p='+p.id);const L=['Bonjour '+s.name+',','','Je souhaite passer la commande suivante via Afreasy Market :','','Produit : '+p.title];
+    if(p.price){L.push('Prix unitaire : '+F(p.price));L.push('Quantité : '+qn);L.push('Total : '+F(p.price*qn))}else L.push('Quantité : '+qn);
+    L.push('Paiement : '+(kind==='cod'?'à la livraison':'à convenir avec vous'));if(ship)L.push('Frais de livraison : '+ship);
+    L.push('Lieu de livraison : '+l,'Nom du client : '+n,'','Fiche du produit : '+url,'','Merci de me confirmer la disponibilité, les frais éventuels et le délai de livraison.','','Cordialement,',n);
+    const a=document.createElement('a');a.href=waLink(s.whatsapp,L.join('\n'));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();sh.remove()}};
 
 const shipInfo=p=>p.type!=='produit'?'':p.ship&&p.ship.mode==='free'?'<div class="note ok" style="margin-top:10px">🚚 <b>Livraison gratuite</b> : le vendeur vous livre.</div>':p.ship&&p.ship.mode==='fixed'?`<div class="note" style="margin-top:10px">🚚 <b>Livraison : ${F(p.ship.fee)}</b> à payer en espèces au livreur, à la réception. Ce n’est pas inclus dans le paiement en ligne.</div>`:'<div class="mut" style="margin-top:8px">🚚 Livraison à convenir avec le vendeur.</div>';
 /* --- commande en ligne (produit, service, document) --- */
