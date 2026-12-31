@@ -497,7 +497,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.96.7 · 31/12/2026';
+const APP_VERSION='2.96.8 · 31/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -1301,7 +1301,7 @@ if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn())S.locked=true;
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
 <script src="xmas.js?v=2.84"></script>
-<script src="gv2.js?v=2.96.7"></script>
+<script src="gv2.js?v=2.96.8"></script>
 <script src="grp.js?v=2.84"></script>
 </body>
 </html>

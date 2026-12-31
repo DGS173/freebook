@@ -573,19 +573,22 @@ ${p.price?`<div class="tot"><span>Total</span><b id="wqt">${F(p.price)}</b></div
 <div class="qrow"><span>Paiement</span><b>${kind==='cod'?'À la livraison':'À convenir avec le vendeur'}</b></div>
 ${ship?`<div class="qrow"><span>🚚 Livraison</span><b>${esc(ship)}</b></div>`:''}
 <label class="l">Votre nom</label><input id="won" autocomplete="name" maxlength="60" placeholder="Nom et prénom" value="${esc(sv.n||'')}">
+<label class="l">Votre numéro WhatsApp</label><input id="wop" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="Ex. : 01 97 00 00 00" value="${esc(sv.t||'')}">
 <label class="l">Lieu de livraison</label><textarea id="wol" rows="2" maxlength="200" placeholder="Ville, quartier, repère (ex. : Calavi, Arconville, près du marché)">${esc(sv.l||'')}</textarea>
-<div class="note">Votre commande s’ouvre dans WhatsApp, prête à être envoyée au vendeur. Vous pouvez la relire avant l’envoi.</div>
+<div class="note">Votre commande s’ouvre dans WhatsApp, prête à être envoyée au vendeur. Vous pouvez la relire avant l’envoi. Le vendeur reçoit votre nom, votre numéro et votre lieu de livraison pour vous livrer.</div>
 <button class="b wa" id="wsend">Envoyer ma commande sur WhatsApp</button><button class="g" onclick="this.closest('.sheet').remove()">Annuler</button></div>`;
   document.body.appendChild(sh);
   const upd=()=>{document.getElementById('wqv').textContent=qn;const t=document.getElementById('wqt');if(t)t.textContent=F(p.price*qn);document.getElementById('wq-').disabled=qn<=1;document.getElementById('wq+').disabled=qn>=mx};
   document.getElementById('wq-').onclick=()=>{if(qn>1){qn--;upd()}};document.getElementById('wq+').onclick=()=>{if(qn<mx){qn++;upd()}};
-  document.getElementById('wsend').onclick=()=>{const n=document.getElementById('won').value.trim().replace(/\s+/g,' '),l=document.getElementById('wol').value.trim().replace(/\s+/g,' ');
-    if(n.length<2){toast('Indiquez votre nom.','bad');return}if(l.length<5){toast('Indiquez votre lieu de livraison (ville et quartier).','bad');return}
-    try{localStorage.setItem('gvwa',JSON.stringify({n,l}))}catch(e){}
+  document.getElementById('wsend').onclick=()=>{const n=document.getElementById('won').value.trim().replace(/\s+/g,' '),l=document.getElementById('wol').value.trim().replace(/\s+/g,' '),t=document.getElementById('wop').value.trim().replace(/\s+/g,' ');
+    if(n.length<2){toast('Indiquez votre nom.','bad');return}if(t.replace(/\D/g,'').length<8){toast('Indiquez votre numéro WhatsApp.','bad');return}if(l.length<5){toast('Indiquez votre lieu de livraison (ville et quartier).','bad');return}
+    try{localStorage.setItem('gvwa',JSON.stringify({n,l,t}))}catch(e){}
+    const ref='CMD-'+[...crypto.getRandomValues(new Uint8Array(6))].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
+    try{fetch(API_,{method:'POST',keepalive:true,body:JSON.stringify({a:'mkCodNew',token:tk(),productId:p.id,qty:qn,name:n,phone:t,place:l,kind,ref})}).catch(()=>{})}catch(e){}
     const url=pageUrl('p='+p.id);const L=['Bonjour '+s.name+',','','Je souhaite passer la commande suivante via Afreasy Market :','','Produit : '+p.title];
     if(p.price){L.push('Prix unitaire : '+F(p.price));L.push('Quantité : '+qn);L.push('Total : '+F(p.price*qn))}else L.push('Quantité : '+qn);
     L.push('Paiement : '+(kind==='cod'?'à la livraison':'à convenir avec vous'));if(ship)L.push('Frais de livraison : '+ship);
-    L.push('Lieu de livraison : '+l,'Nom du client : '+n,'','Fiche du produit : '+url,'','Merci de me confirmer la disponibilité, les frais éventuels et le délai de livraison.','','Cordialement,',n);
+    L.push('Lieu de livraison : '+l,'Nom du client : '+n,'Téléphone : '+t,'Référence : '+ref,'','Fiche du produit : '+url,'','Merci de me confirmer la disponibilité, les frais éventuels et le délai de livraison.','','Cordialement,',n);
     const a=document.createElement('a');a.href=waLink(s.whatsapp,L.join('\n'));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();sh.remove()}};
 
 const shipInfo=p=>p.type!=='produit'?'':p.ship&&p.ship.mode==='free'?'<div class="note ok" style="margin-top:10px">🚚 <b>Livraison gratuite</b> : le vendeur vous livre.</div>':p.ship&&p.ship.mode==='fixed'?`<div class="note" style="margin-top:10px">🚚 <b>Livraison : ${F(p.ship.fee)}</b> à payer en espèces au livreur, à la réception. Ce n’est pas inclus dans le paiement en ligne.</div>`:'<div class="mut" style="margin-top:8px">🚚 Livraison à convenir avec le vendeur.</div>';
@@ -696,7 +699,7 @@ const WLK={sale:'Vente',withdraw:'Retrait',refund:'Retrait refusé',reversal:'Ve
 const WST={pending:['w','En cours'],paid:['ok','Envoyé'],rejected:['d','Refusé']};
 const dashOrig=window.dash;
 window.dash=function(tab){tab=tab||S.stab||'prod';S.stab=tab;
-  if(!['wal','sav','bst','rel'].includes(tab)){dashOrig(tab);if(!$('#sl'))return;decorate();if(tab==='ord'){tidyOrders();ordExtras();relBox()}return}
+  if(!['wal','sav','bst','rel'].includes(tab)){dashOrig(tab);if(!$('#sl'))return;decorate();if(tab==='ord'){tidyOrders();ordExtras();relBox();codBox()}return}
   const s=ME.shop;if(!$('#sl'))R(shell('<div id="sl"></div>','sell'));
   $('#sl').innerHTML=`<div id="gvh"></div><div class="flt" id="gvt"></div><div id="gvb">${skel(1)}</div>`;decorate(true);
   const f=tab==='wal'?walletTab:tab==='sav'?saversTab:tab==='rel'?relayTab:boostTab;f($('#gvb')).catch(e=>{$('#gvb').innerHTML=`<div class="empty"><i>😕</i>${esc(e.message)}</div>`})};
@@ -826,6 +829,42 @@ ${b.boosts.length?`<h2>Mes boosts</h2>${b.boosts.map(x=>`<div class="bx" style="
       if(!t.checkout_url){const m=t.error||'Le paiement n’a pas pu démarrer.';say(m,'bad');let e=q('#bke',sh);if(!e){e=document.createElement('p');e.id='bke';e.className='gvm';e.style.cssText='color:#a42a16;font-weight:600';q('#bk',sh).before(e)}e.textContent=/Réessayez/.test(m)?m:m+' Réessayez dans un instant ; si cela continue, contactez l’assistance.';return}location.href=t.checkout_url}finally{clearTimeout(slow)}})}})}
 
 /* Commandes : service, mesures, message, retrait livreur */
+/* numéro saisi par un client -> format international pour wa.me (Bénin : +229 01 XX XX XX XX depuis la réforme 2024) */
+function phIntl(n){let d=String(n||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('229')){return d.length===11?'22901'+d.slice(3):d}if(d.length===10&&d.startsWith('01'))return '229'+d;if(d.length===8)return '22901'+d;return d}
+/* ---------- Suivi des commandes WhatsApp / paiement à la livraison ---------- */
+const COD_LAB={new:['Nouvelle','w'],confirmed:['Confirmée','ok'],scheduled:['Programmée','ok'],delivered:['Livrée','ok'],cancelled:['Annulée','d']};
+let _codJ=null,_codTab='';
+const COD_G={new:o=>o.status==='new',todo:o=>o.status==='confirmed'||o.status==='scheduled',done:o=>o.status==='delivered'||o.status==='cancelled'};
+function codWa(o,shop){const nm=String(o.name||'').trim().split(' ')[0]||'',pr=o.title+(o.qty>1?' × '+o.qty:'');let t;
+  if(o.status==='scheduled')t='Bonjour '+nm+', c’est '+shop+'. Votre commande '+o.ref+' ('+pr+') est programmée : '+o.sched+'. Merci de rester joignable.';
+  else if(o.status==='delivered')t='Bonjour '+nm+', c’est '+shop+'. Merci pour votre commande '+o.ref+' ! Écrivez-nous si vous avez la moindre question.';
+  else t='Bonjour '+nm+', c’est '+shop+'. Je confirme votre commande '+o.ref+' : '+pr+(o.total?' ('+fF(o.total)+')':'')+', livraison à '+o.place+'. Serez-vous disponible pour la recevoir ?';
+  return 'https://wa.me/'+phIntl(o.phone)+'?text='+encodeURIComponent(t)}
+function codCard(o,shop){const l=COD_LAB[o.status]||COD_LAB.new;
+  const bt={new:[['confirmed','✅ Confirmer','b'],['cancelled','Annuler','g']],confirmed:[['scheduled','📅 Programmer','b'],['delivered','✔ Livrée','g'],['cancelled','Annuler','g']],scheduled:[['delivered','✔ Livrée','b'],['scheduled','📅 Changer la date','g'],['cancelled','Annuler','g']],delivered:[['confirmed','Rouvrir','g']],cancelled:[['new','Rouvrir','g']]}[o.status]||[];
+  return `<div class="bx" data-cod="${esc(o.ref)}"><div class="row" style="align-items:center"><b style="flex:3">${esc(o.title)}${o.qty>1?' × '+o.qty:''}</b><span class="st ${l[1]}" style="flex:none">${l[0]}</span></div>
+<div class="mut">${o.total?'<b>'+fF(o.total)+'</b> · ':''}${esc(o.name)}</div>
+<div class="mut">📞 <a href="tel:${esc(String(o.phone||'').replace(/[^\d+]/g,''))}" style="white-space:nowrap">${esc(o.phone)}</a></div>
+<div class="mut">📍 ${esc(o.place)}${o.sched?' · 📅 '+esc(o.sched):''}</div>
+<div class="mut">${esc(o.ref)} · ${o.kind==='cod'?'Paiement à la livraison':'Paiement à convenir'} · il y a ${relAgo(o.at)}</div>
+<div class="oact">${bt.map(x=>`<button type="button" class="${x[2]} sm" data-cods="${x[0]}" data-codr="${esc(o.ref)}">${x[1]}</button>`).join('')}<a class="g sm" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(codWa(o,shop))}">💬 Écrire au client</a></div></div>`}
+async function codSet(o,status,sched){const j=await gapi('mkCodSet',{ref:o.ref,status,sched:sched||''});o.status=status;o.sched=status==='scheduled'?(sched||''):'';codBox(false);return j}
+async function codBox(again){const sl=document.getElementById('sl');if(!sl)return;sl.querySelectorAll('#gvcod').forEach(x=>x.remove());
+  try{if(!_codJ||again!==true)_codJ=await gapi('mkCodList',{},true)}catch(e){if(again!==false)return}
+  const j=_codJ;if(!j||!j.list||!j.list.length)return;const fl=sl.querySelector('.flt');if(!fl)return;sl.querySelectorAll('#gvcod').forEach(x=>x.remove());
+  const shop=(typeof ME!=='undefined'&&ME&&ME.shop&&ME.shop.name)||j.shop||'',cnt=k=>j.list.filter(COD_G[k]).length;
+  if(!_codTab||!cnt(_codTab))_codTab=cnt('new')?'new':cnt('todo')?'todo':'done';
+  const html=`<details id="gvcod" class="bx" open style="margin:10px 0"><summary style="font-weight:700;cursor:pointer">🛒 Commandes WhatsApp et à la livraison${cnt('new')?' <span class="st w">'+cnt('new')+' nouvelle'+(cnt('new')>1?'s':'')+'</span>':''}</summary>
+<div class="chips" id="gvcodt">${[['new','Nouvelles'],['todo','À livrer'],['done','Terminées']].map(([k,t])=>`<button type="button" data-codt="${k}" class="${k===_codTab?'on':''}">${t} (${cnt(k)})</button>`).join('')}</div><div id="gvcodl">${j.list.filter(COD_G[_codTab]).map(o=>codCard(o,shop)).join('')||'<div class="mut">Aucune commande ici.</div>'}</div></details>`;
+  const r=sl.querySelector('#gvrel');if(r)r.insertAdjacentHTML('beforebegin',html);else fl.insertAdjacentHTML('afterend',html);
+  const box=document.getElementById('gvcod');
+  box.addEventListener('click',e=>{const t=e.target.closest('[data-codt]');if(t){_codTab=t.dataset.codt;codBox(false);return}
+    const b=e.target.closest('[data-cods]');if(!b)return;const o=j.list.find(x=>x.ref===b.dataset.codr);if(!o)return;const st=b.dataset.cods;
+    if(st==='scheduled'){const sh=sheet(`<h1>Programmer la livraison</h1><p class="gvm">${esc(o.name)} · ${esc(o.title)}</p><label class="l">Jour et heure</label><input id="cods" maxlength="40" placeholder="Ex. : demain à 15 h" value="${esc(o.sched||'')}"><button class="gvbtn" id="codok">Enregistrer</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Fermer</button>`);
+      q('#codok',sh).onclick=function(){const v=q('#cods',sh).value.trim();if(v.length<2)return say('Indiquez le jour ou l’heure de la livraison.','bad');busy(this,async()=>{await codSet(o,'scheduled',v);sh.remove();say('Livraison programmée ✓','ok')})};return}
+    if(st==='cancelled'){const sh=sheet(`<h1>Annuler cette commande ?</h1><p class="gvm">${esc(o.name)} · ${esc(o.title)}${o.qty>1?' × '+o.qty:''}. Vous pourrez la rouvrir ensuite.</p><button class="gvbtn bad" id="codok">Oui, annuler</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Non, garder</button>`);
+      q('#codok',sh).onclick=function(){busy(this,async()=>{await codSet(o,'cancelled');sh.remove();say('Commande annulée.','ok')})};return}
+    busy(b,async()=>{await codSet(o,st);say(st==='confirmed'?'Commande confirmée ✓':st==='delivered'?'Livrée ✓ Bravo !':'Commande rouverte.','ok')})})}
 /* ---------- Relance des commandes non payées (WhatsApp) ---------- */
 const REL_DEF='Bonjour {nom}, c’est {boutique}. Vous avez commencé la commande de {produit} ({montant}) mais le paiement n’a pas abouti. Je peux vous aider à la terminer ? Voici le lien : {lien}';
 const relTpl=()=>{try{return localStorage.getItem('gvrel')||REL_DEF}catch(e){return REL_DEF}};
@@ -833,7 +872,7 @@ const relDone=()=>{try{return JSON.parse(localStorage.getItem('gvreld')||'{}')}c
 const relMark=(ref,v)=>{try{const m=relDone();m[ref]=v;const k=Object.keys(m);if(k.length>200)delete m[k[0]];localStorage.setItem('gvreld',JSON.stringify(m))}catch(e){}};
 function relAgo(iso){const m=Math.max(1,Math.round((Date.now()-new Date(iso).getTime())/60000));return m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' j'}
 function relMsg(o,shop){const nom=String(o.name||'').trim().replace(/\s+/g,' ');return relTpl().replace(/\{nom\}/g,nom||'').replace(/\{boutique\}/g,shop||'').replace(/\{produit\}/g,o.title||'').replace(/\{montant\}/g,fF(o.total)).replace(/\{lien\}/g,pageUrl('p='+o.pid)).replace(/\s+,/g,',').replace(/Bonjour ,/,'Bonjour,')}
-function relCard(o,shop){const dn=relDone()[o.ref],wa='https://wa.me/'+String(o.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(relMsg(o,shop));
+function relCard(o,shop){const dn=relDone()[o.ref],wa='https://wa.me/'+phIntl(o.phone)+'?text='+encodeURIComponent(relMsg(o,shop));
   return `<div class="bx" data-rel="${esc(o.ref)}" style="${dn==='x'?'display:none':''}"><div class="row" style="align-items:center"><b style="flex:3">${esc(o.title)}${o.qty>1?' × '+o.qty:''}</b><span class="st w" style="flex:none">${fF(o.total)}</span></div>
 <div class="mut">${esc(o.name||'Client')} · ${esc(o.phone||'')} · commande commencée il y a ${relAgo(o.at)}${dn==='1'?' · <b>✓ relancé</b>':''}</div>
 <div class="oact"><a class="b sm" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(wa)}" data-relwa="${esc(o.ref)}">💬 Relancer sur WhatsApp</a><button type="button" class="g sm" data-relx="${esc(o.ref)}">Ignorer</button></div></div>`}
@@ -847,7 +886,7 @@ async function relBox(again){const sl=document.getElementById('sl');if(!sl)retur
   const j=_relJ,shop=(typeof ME!=='undefined'&&ME&&ME.shop&&ME.shop.name)||j.shop||'';if(!j.list||!j.list.length)return;
   const fl=sl.querySelector('.flt');if(!fl)return;
   const n=j.list.filter(o=>relDone()[o.ref]!=='x').length;if(!n)return;
-  fl.insertAdjacentHTML('afterend',`<details id="gvrel" class="bx" open style="margin:10px 0"><summary style="font-weight:700;cursor:pointer">🔔 ${n} commande${n>1?'s':''} à relancer</summary><div class="mut" style="margin:6px 0">Ces clients ont commencé une commande mais le paiement n’a pas abouti. Un message gentil suffit souvent à la terminer.</div>
+  (sl.querySelector('#gvcod')||fl).insertAdjacentHTML('afterend',`<details id="gvrel" class="bx" open style="margin:10px 0"><summary style="font-weight:700;cursor:pointer">🔔 ${n} commande${n>1?'s':''} à relancer</summary><div class="mut" style="margin:6px 0">Ces clients ont commencé une commande mais le paiement n’a pas abouti. Un message gentil suffit souvent à la terminer.</div>
 <div id="gvrl">${j.list.map(o=>relCard(o,shop)).join('')}</div><button type="button" class="g sm" id="gvrle" style="margin-top:8px">✏️ Modifier mon message</button></details>`);
   const box=document.getElementById('gvrel');
   box.addEventListener('click',e=>{const a=e.target.closest('[data-relwa]');if(a){relMark(a.dataset.relwa,'1');setTimeout(()=>{const c=box.querySelector('[data-rel="'+a.dataset.relwa+'"] .gvm');if(c&&!/relancé/.test(c.innerHTML))c.innerHTML+=' · <b>✓ relancé</b>'},300);return}
