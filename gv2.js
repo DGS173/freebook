@@ -538,7 +538,7 @@ window.pageProduct=async function(id){R(shell(skel(2),''));await needCats();awai
   S.pr={p,s};S.opt=sv?(p.full&&!p.labor?'full':p.labor?'labor':'full'):'';document.title=p.title+' · Afreasy Market';
   const msg=m=>`Bonjour ${s.name}, ${m}\n\n${p.title} — ${p.price?F(p.price):'prix à convenir'}\n${url}`;
   const lo=[];
-  if(!dc&&(p.wa||sv))lo.push(`<a class="b wa" href="${esc(waLink(wa,msg(sv?'je suis intéressé(e) par votre service.':'je souhaite commander ce produit.')))}" target="_blank" rel="noopener">${sv?'Contacter sur WhatsApp':'Commander sur WhatsApp'}</a>`);
+  if(!dc&&(p.wa||sv)&&!(p.cod&&!out&&!sv))lo.push(`<a class="b wa" href="${esc(waLink(wa,msg(sv?'je suis intéressé(e) par votre service.':'je souhaite commander ce produit.')))}" target="_blank" rel="noopener">${sv?'Contacter sur WhatsApp':'Commander sur WhatsApp'}</a>`);
   if(p.cod&&!out)lo.push(`<a class="b wa" href="${esc(waLink(wa,msg('je souhaite commander avec paiement à la livraison.')))}" target="_blank" rel="noopener">Payer à la livraison (WhatsApp)</a>`);
   if(p.credit&&!out)lo.push(`<button class="b" onclick="buyCredit()">Acheter à crédit${md?'<small>dès '+F(md)+' par jour</small>':''}</button>`);
   S.mo=lo;

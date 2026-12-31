@@ -212,7 +212,7 @@ async function pageProduct(id){R(shell(skel(2),'')); await needCats();
   S.pr={p,s};document.title=p.title+' · Afreasy Market';
   const msg=m=>`Bonjour ${s.name}, ${m}\n\n${p.title} — ${p.price?F(p.price):'prix à convenir'}\n${url}`;
   const sv=p.type==='service',lo=[];
-  if(p.wa||sv)lo.push(`<a class="b wa" href="${esc(waLink(wa,msg(sv?'je suis intéressé(e) par votre service.':'je souhaite commander ce produit.')))}" target="_blank" rel="noopener">${sv?'Contacter sur WhatsApp':'Commander sur WhatsApp'}</a>`);
+  if((p.wa||sv)&&!(p.cod&&!out&&!sv))lo.push(`<a class="b wa" href="${esc(waLink(wa,msg(sv?'je suis intéressé(e) par votre service.':'je souhaite commander ce produit.')))}" target="_blank" rel="noopener">${sv?'Contacter sur WhatsApp':'Commander sur WhatsApp'}</a>`);
   if(p.cod&&!out)lo.push(`<a class="b wa" href="${esc(waLink(wa,msg('je souhaite commander avec paiement à la livraison.')))}" target="_blank" rel="noopener">Payer à la livraison (WhatsApp)</a>`);
   if(p.credit&&!out)lo.push(`<button class="b" onclick="buyCredit()">Acheter à crédit${md?'<small>dès '+F(md)+' par jour</small>':''}</button>`);
   S.mo=lo;
@@ -488,7 +488,7 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
 
 </script>
 <script src="xmas.js?v=2.84"></script>
-<script src="gv2.js?v=2.96.1"></script>
+<script src="gv2.js?v=2.96.4"></script>
 <script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
