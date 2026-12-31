@@ -696,7 +696,7 @@ const WLK={sale:'Vente',withdraw:'Retrait',refund:'Retrait refusé',reversal:'Ve
 const WST={pending:['w','En cours'],paid:['ok','Envoyé'],rejected:['d','Refusé']};
 const dashOrig=window.dash;
 window.dash=function(tab){tab=tab||S.stab||'prod';S.stab=tab;
-  if(!['wal','sav','bst','rel'].includes(tab)){dashOrig(tab);if(!$('#sl'))return;decorate();if(tab==='ord'){tidyOrders();ordExtras()}return}
+  if(!['wal','sav','bst','rel'].includes(tab)){dashOrig(tab);if(!$('#sl'))return;decorate();if(tab==='ord'){tidyOrders();ordExtras();relBox()}return}
   const s=ME.shop;if(!$('#sl'))R(shell('<div id="sl"></div>','sell'));
   $('#sl').innerHTML=`<div id="gvh"></div><div class="flt" id="gvt"></div><div id="gvb">${skel(1)}</div>`;decorate(true);
   const f=tab==='wal'?walletTab:tab==='sav'?saversTab:tab==='rel'?relayTab:boostTab;f($('#gvb')).catch(e=>{$('#gvb').innerHTML=`<div class="empty"><i>😕</i>${esc(e.message)}</div>`})};
@@ -826,6 +826,33 @@ ${b.boosts.length?`<h2>Mes boosts</h2>${b.boosts.map(x=>`<div class="bx" style="
       if(!t.checkout_url){const m=t.error||'Le paiement n’a pas pu démarrer.';say(m,'bad');let e=q('#bke',sh);if(!e){e=document.createElement('p');e.id='bke';e.className='gvm';e.style.cssText='color:#a42a16;font-weight:600';q('#bk',sh).before(e)}e.textContent=/Réessayez/.test(m)?m:m+' Réessayez dans un instant ; si cela continue, contactez l’assistance.';return}location.href=t.checkout_url}finally{clearTimeout(slow)}})}})}
 
 /* Commandes : service, mesures, message, retrait livreur */
+/* ---------- Relance des commandes non payées (WhatsApp) ---------- */
+const REL_DEF='Bonjour {nom}, c’est {boutique}. Vous avez commencé la commande de {produit} ({montant}) mais le paiement n’a pas abouti. Je peux vous aider à la terminer ? Voici le lien : {lien}';
+const relTpl=()=>{try{return localStorage.getItem('gvrel')||REL_DEF}catch(e){return REL_DEF}};
+const relDone=()=>{try{return JSON.parse(localStorage.getItem('gvreld')||'{}')}catch(e){return{}}};
+const relMark=(ref,v)=>{try{const m=relDone();m[ref]=v;const k=Object.keys(m);if(k.length>200)delete m[k[0]];localStorage.setItem('gvreld',JSON.stringify(m))}catch(e){}};
+function relAgo(iso){const m=Math.max(1,Math.round((Date.now()-new Date(iso).getTime())/60000));return m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' j'}
+function relMsg(o,shop){const nom=String(o.name||'').trim().replace(/\s+/g,' ');return relTpl().replace(/\{nom\}/g,nom||'').replace(/\{boutique\}/g,shop||'').replace(/\{produit\}/g,o.title||'').replace(/\{montant\}/g,fF(o.total)).replace(/\{lien\}/g,pageUrl('p='+o.pid)).replace(/\s+,/g,',').replace(/Bonjour ,/,'Bonjour,')}
+function relCard(o,shop){const dn=relDone()[o.ref],wa='https://wa.me/'+String(o.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(relMsg(o,shop));
+  return `<div class="bx" data-rel="${esc(o.ref)}" style="${dn==='x'?'display:none':''}"><div class="row" style="align-items:center"><b style="flex:3">${esc(o.title)}${o.qty>1?' × '+o.qty:''}</b><span class="st w" style="flex:none">${fF(o.total)}</span></div>
+<div class="mut">${esc(o.name||'Client')} · ${esc(o.phone||'')} · commande commencée il y a ${relAgo(o.at)}${dn==='1'?' · <b>✓ relancé</b>':''}</div>
+<div class="oact"><a class="b sm" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(wa)}" data-relwa="${esc(o.ref)}">💬 Relancer sur WhatsApp</a><button type="button" class="g sm" data-relx="${esc(o.ref)}">Ignorer</button></div></div>`}
+function relEdit(){const sh=sheet(`<h1>Mon message de relance</h1><p class="gvm">Ce message s’affiche déjà écrit dans WhatsApp. Vous gardez la main : vous le relisez, puis vous l’envoyez vous-même. Mots remplacés automatiquement : <b>{nom}</b> · <b>{produit}</b> · <b>{montant}</b> · <b>{boutique}</b> · <b>{lien}</b></p>
+<textarea id="relt" rows="6" maxlength="500" style="width:100%">${esc(relTpl())}</textarea><button class="gvbtn" id="rels">Enregistrer</button><button class="gvbtn g" id="relr">Remettre le message d’origine</button><button class="gvbtn g" onclick="this.closest('.gvs').remove()">Fermer</button>`);
+  q('#rels',sh).onclick=()=>{const v=q('#relt',sh).value.trim();if(v.length<20)return say('Message trop court.','bad');if(!/\{lien\}/.test(v))return say('Gardez {lien} : le client en a besoin pour terminer sa commande.','bad');try{localStorage.setItem('gvrel',v)}catch(e){}sh.remove();say('Message enregistré.','ok');relBox(true)};
+  q('#relr',sh).onclick=()=>{try{localStorage.removeItem('gvrel')}catch(e){}q('#relt',sh).value=REL_DEF}}
+let _relJ=null;
+async function relBox(again){const sl=document.getElementById('sl');if(!sl)return;sl.querySelectorAll('#gvrel').forEach(x=>x.remove());
+  try{if(!_relJ||again!==true)_relJ=await gapi('mkAbandoned',{},true)}catch(e){return}
+  const j=_relJ,shop=(typeof ME!=='undefined'&&ME&&ME.shop&&ME.shop.name)||j.shop||'';if(!j.list||!j.list.length)return;
+  const fl=sl.querySelector('.flt');if(!fl)return;
+  const n=j.list.filter(o=>relDone()[o.ref]!=='x').length;if(!n)return;
+  fl.insertAdjacentHTML('afterend',`<details id="gvrel" class="bx" open style="margin:10px 0"><summary style="font-weight:700;cursor:pointer">🔔 ${n} commande${n>1?'s':''} à relancer</summary><div class="mut" style="margin:6px 0">Ces clients ont commencé une commande mais le paiement n’a pas abouti. Un message gentil suffit souvent à la terminer.</div>
+<div id="gvrl">${j.list.map(o=>relCard(o,shop)).join('')}</div><button type="button" class="g sm" id="gvrle" style="margin-top:8px">✏️ Modifier mon message</button></details>`);
+  const box=document.getElementById('gvrel');
+  box.addEventListener('click',e=>{const a=e.target.closest('[data-relwa]');if(a){relMark(a.dataset.relwa,'1');setTimeout(()=>{const c=box.querySelector('[data-rel="'+a.dataset.relwa+'"] .gvm');if(c&&!/relancé/.test(c.innerHTML))c.innerHTML+=' · <b>✓ relancé</b>'},300);return}
+    const x=e.target.closest('[data-relx]');if(x){relMark(x.dataset.relx,'x');const c=box.querySelector('[data-rel="'+x.dataset.relx+'"]');if(c)c.style.display='none';const m=[...box.querySelectorAll('[data-rel]')].filter(c=>c.style.display!=='none').length;if(!m)box.remove();else box.querySelector('summary').textContent='🔔 '+m+' commande'+(m>1?'s':'')+' à relancer'}});
+  document.getElementById('gvrle').onclick=relEdit}
 async function ordExtras(){
   document.querySelectorAll('#sl .bx').forEach(()=>{});
   try{const dl=await gapi('sellerDeliv',{},true);dl.list.forEach(d=>{const b=document.querySelector('[data-rid="'+d.order_id+'"]');if(b)b.outerHTML='<span class="mut" data-rs="1">🛵 Livreur demandé · '+(d.status==='open'?'en attente d’un livreur':'<b>'+esc(String(d.rname||'').split(' ')[0])+'</b> en route'+(d.rphone?' · <a href="tel:'+esc(d.rphone)+'">📞 Appeler</a>':''))+'</span>'});if(dl.list.length)$('#sl .flt').insertAdjacentHTML('afterend',`<div class="note"><b>🛵 Livreurs à venir</b>${dl.list.map(d=>`<div class="mut">${esc(d.title)} — ${d.status==='open'?'en attente d’un livreur':'livreur en route'}${d.status!=='open'&&d.rname?' · <b>'+esc(String(d.rname).split(' ')[0])+'</b> va vous appeler pour l’adresse de votre boutique':''}</div>`).join('')}</div>`)}catch(e){}tidyOrders()}

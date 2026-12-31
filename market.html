@@ -259,7 +259,7 @@ function buyOnline(){const {p,s}=S.pr;let q=1,ci=0;
 <div class="tot"><span>Total à payer</span><b id="qt">${F(p.price)}</b></div>
 <label class="l">Votre nom</label><input id="on" autocomplete="name" placeholder="Nom et prénom">
 <label class="l">Téléphone (WhatsApp)</label><div class="phone"><button type="button" class="cob" id="cob"><span class="fl">${flag(CO[0][2])}</span> +${CO[0][1]} ▾</button><input id="op" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Ex. : 01 97 00 00 00"></div>
-<label class="l">Adresse de livraison</label><textarea id="oa" rows="2" placeholder="Ville, quartier, repère"></textarea>
+<label class="l">Adresse de livraison</label><textarea id="oa" rows="2" placeholder="Ville, quartier, repère"></textarea><div class="mut" style="font-size:.8rem;margin-top:4px">Si votre paiement n’aboutit pas, le vendeur peut vous écrire sur WhatsApp pour vous aider à terminer.</div>
 <div class="note">Vous payez par Mobile Money. Le vendeur est prévenu et vous livre. Un problème ? Il peut être signalé depuis le suivi de commande.</div>
 <button class="b" id="ob">Continuer vers le paiement</button><button class="g" onclick="this.closest('.sheet').remove()">Annuler</button></div>`;
   document.body.appendChild(sh);
@@ -488,7 +488,7 @@ async function saveProd(st){const sv=S.pt==='service',g=i=>$('#'+i)&&$('#'+i).ch
 
 </script>
 <script src="xmas.js?v=2.84"></script>
-<script src="gv2.js?v=2.96.5"></script>
+<script src="gv2.js?v=2.96.7"></script>
 <script>
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
