@@ -1,7 +1,7 @@
 /* Afreasy : service worker.
    À CHAQUE nouvelle version de l'application, changez le numéro ci-dessous (v1.6 -> v1.7...) :
    les clients voient alors « Mise à jour disponible ». */
-const VERSION = "tg-v2.96.5";
+const VERSION = "tg-v2.96.6";
 const SHELL = ["./", "index.html", "market.html", "manifest.webmanifest", "icon-afz-192.png", "icon-afz-512.png", "icon-afz-maskable-512.png", "logo-mark.png", "logo-full.png?v=287", "gv2.js", "grp.js", "xmas.js"];
 
 self.addEventListener("install", e => {
