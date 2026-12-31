@@ -497,7 +497,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.96.8 · 31/12/2026';
+const APP_VERSION='2.96.9 · 31/12/2026';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -1041,9 +1041,7 @@ return `${head('Mon profil',"tab('wallet')")}
 <div class="pfs">Market et assistance</div>
 <div class="lst">${R(IC.shield,u.verified?'Compte vérifié':'Vérifier mon identité',u.verified?'Votre identité est confirmée':'Pour retirer vos ventes et booster vos annonces',"GV.id()")}${R(IC.mail,'Mes messages','Vendeurs, clients et livreurs',"GV.inbox()")}${R(IC.help,'Aide et réclamations','Assistant, réclamation, réponses de l’équipe',"GV.help()")}${R(IC.phone,'Espace livreur','Livrez des colis du Market',"GV.rider()")}</div>
 <div class="pfs">Préférences</div>
-<div class="lst">${canNotify()?SW(IC.bell,'Notifications',np==='granted'?'Activées : paiements, retraits et rappels sur votre écran':np==='denied'?'Bloquées dans les réglages du navigateur':'Recevoir les alertes sur votre écran',np==='default'?'enableNotif()':np==='granted'?"toast('Les notifications sont activées. Pour les couper : réglages du téléphone ou du navigateur.')":"toast('Autorisez les notifications dans les réglages du navigateur.')",np==='granted'):''}
-${SW(IC.sound,'Sons de l’application',sndOn()?'Activés':'Désactivés','togSnd()',sndOn())}
-${SW(IC.eyeoff,'Masquer le solde en quittant',autoHide()?'Le solde se cache quand vous changez d’application':'Désactivé','togAH()',autoHide())}</div>
+<div class="lst">${R(IC.bell,'Notifications et préférences','Alertes, sons, masquer le solde',"go('prefs')")}</div>
 <div class="pfs">Aide</div>
 <div class="lst"><a class="lr" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai besoin d’aide avec Afreasy.')}" target="_blank" rel="noopener"><span class="ri">${IC.help}</span><div><b>Assistance WhatsApp</b><small>Une question ? Écrivez-nous</small></div><span class="ch">›</span></a>
 <a class="lr" href="site.html" style="text-decoration:none;color:inherit"><span class="ri">🌐</span><div><b>Mon site web (IA)</b><small>Créez votre site en quelques minutes</small></div><span class="ch">›</span></a>
@@ -1053,6 +1051,14 @@ ${standalone()?'':`<div class="pfs">Application</div><div class="lst"><button cl
 <div class="pfs">Version</div><div class="lst"><button class="lr" onclick="appUpdate(this)"><span class="ri">${IC.rf}</span><div><b>Mettre à jour l’application</b><small>Version ${APP_VERSION} · toucher pour récupérer la dernière</small></div><span class="ch">›</span></button></div>
 <button class="lout" onclick="out()">Se déconnecter</button>
 <p class="mut" style="text-align:center;font-size:.8rem">Afreasy · version ${APP_VERSION}</p>`}
+
+/* ---- Notifications et préférences (regroupées en une seule ligne du profil) ---- */
+function prefsH(){const np=canNotify()?Notification.permission:'';
+const SW=(ico,l,v,on,sw)=>`<button class="lr" onclick="${on}"><span class="ri">${ico}</span><div><b>${l}</b><small>${v}</small></div><span class="sw${sw?' on':''}"></span></button>`;
+return `${head('Notifications et préférences',"go('profile')")}
+<div class="lst">${canNotify()?SW(IC.bell,'Notifications',np==='granted'?'Activées : paiements, retraits et rappels sur votre écran':np==='denied'?'Bloquées dans les réglages du navigateur':'Recevoir les alertes sur votre écran',np==='default'?'enableNotif()':np==='granted'?"toast('Les notifications sont activées. Pour les couper : réglages du téléphone ou du navigateur.')":"toast('Autorisez les notifications dans les réglages du navigateur.')",np==='granted'):''}
+${SW(IC.sound,'Sons de l’application',sndOn()?'Activés':'Désactivés','togSnd()',sndOn())}
+${SW(IC.eyeoff,'Masquer le solde en quittant',autoHide()?'Le solde se cache quand vous changez d’application':'Désactivé','togAH()',autoHide())}</div>`}
 
 /* ---- Sécurité ---- */
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
@@ -1293,7 +1299,7 @@ document.addEventListener('visibilitychange',()=>{
     else if(S.token&&S.me&&S.v==='main'&&!S.locked&&autoHide())render(true)}});
 const bootH=()=>`<div class="lock"><div class="logo">A</div>${S.err?'<p class="mut">Connexion impossible pour le moment.</p><button class="b" onclick="S.err=false;render();load()">Réessayer</button>':'<div class="sp2"></div><p class="mut">Chargement…</p>'}</div>`;
 
-function render(keep){const V={birthset:birthsetH,auth:authH,login:loginH,register:registerH,forgot:forgotH,forgot2:forgot2H,verify:verifyH,main:mainH,profile:profH,notif:notifH,new:newH,mcredit:mcreditH,card:cardH,pay:payH,wd:wdH,sec:secH,pin:pinH,pinset:pinsetH,pwd:pwdH,totp:totpH,ephone:ephoneH,eemail:eemailH,setv:setvH,groups:()=>groupsH(),gnew:()=>gnewH(),group:()=>groupH(),gpay:()=>gpayH(),gwd:()=>gwdH()};
+function render(keep){const V={birthset:birthsetH,auth:authH,login:loginH,register:registerH,forgot:forgotH,forgot2:forgot2H,verify:verifyH,main:mainH,profile:profH,notif:notifH,new:newH,mcredit:mcreditH,card:cardH,pay:payH,wd:wdH,sec:secH,prefs:prefsH,pin:pinH,pinset:pinsetH,pwd:pwdH,totp:totpH,ephone:ephoneH,eemail:eemailH,setv:setvH,groups:()=>groupsH(),gnew:()=>gnewH(),group:()=>groupH(),gpay:()=>gpayH(),gwd:()=>gwdH()};
   const y=window.scrollY,pub=['auth','login','register','forgot','forgot2','verify','pinset','birthset'].includes(S.v);
   $('#app').innerHTML=(S.token&&S.locked)?lockH():(S.token&&!S.me&&!pub)?bootH():V[S.v]();addEyes();window.scrollTo(0,keep?y:0);if(S.v==='auth'&&!S.token)adsLoad();if(S.v==='register'&&!S.g)gInit()}
 const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchParams(location.search).get('gpaid'),GQ=new URLSearchParams(location.search).get('g');
@@ -1301,7 +1307,7 @@ if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn())S.locked=true;
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
 <script src="xmas.js?v=2.84"></script>
-<script src="gv2.js?v=2.96.8"></script>
+<script src="gv2.js?v=2.96.9"></script>
 <script src="grp.js?v=2.84"></script>
 </body>
 </html>
