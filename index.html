@@ -498,7 +498,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.96.11 · 01/01/2027';
+const APP_VERSION='2.96.12 · 01/01/2027';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -1036,8 +1036,7 @@ const R=(ico,l,v,on)=>`<button class="lr" onclick="${on}"><span class="ri">${ico
 const SW=(ico,l,v,on,sw)=>`<button class="lr" onclick="${on}"><span class="ri">${ico}</span><div><b>${l}</b><small>${v}</small></div><span class="sw${sw?' on':''}"></span></button>`;
 return `${head('Mon profil',"tab('wallet')")}
 <div class="pfh"><div class="avw"><div class="av lg${u.avatar?' avp':''}"${u.avatar?` style="background-image:url('${avUrl(u)}')"`:''} onclick="pickAvatar()" role="button" aria-label="Changer ma photo de profil">${u.avatar?'':esc(ini(u.name))}</div></div><button class="avl" onclick="pickAvatar()">${u.avatar?'Changer la photo':'Ajouter une photo'}</button>${u.avatar?'<button class="avl" style="color:var(--mut);font-weight:600" onclick="rmAvatar()">Retirer</button>':''}<b>${esc(u.name)}</b>${u.verified?'<span class="gvsh" style="margin:4px 0">🛡 Compte vérifié</span>':''}<span>${esc(fmtTel(u.phone))}</span></div>
-<div class="pfs">Informations personnelles</div>
-<div class="lst">${L(IC.user,'Nom complet',esc(u.name),'',1)}${L(IC.phone,'Téléphone',esc(fmtTel(u.phone)),"go('ephone')")}${L(IC.mail,'E-mail',u.email?esc(u.email):'Ajouter mon e-mail',"go('eemail')")}${L(IC.cake,'Date de naissance',esc(fdateL(u.birth)||'Non renseignée'),'',1)}</div>
+<div class="lst" style="margin-top:14px">${R(IC.user,'Informations personnelles','Nom, téléphone, e-mail, date de naissance',"go('info')")}</div>
 <div class="pfs">Sécurité</div>
 <div class="lst">${R(IC.shield,'Sécurité du compte','Code PIN, empreinte, mot de passe',"go('sec')")}</div>
 <div class="pfs">Market et assistance</div>
@@ -1053,6 +1052,12 @@ ${standalone()?'':`<div class="pfs">Application</div><div class="lst"><button cl
 <div class="pfs">Version</div><div class="lst"><button class="lr" onclick="appUpdate(this)"><span class="ri">${IC.rf}</span><div><b>Mettre à jour l’application</b><small>Version ${APP_VERSION} · toucher pour récupérer la dernière</small></div><span class="ch">›</span></button></div>
 <button class="lout" onclick="out()">Se déconnecter</button>
 <p class="mut" style="text-align:center;font-size:.8rem">Afreasy · version ${APP_VERSION}</p>`}
+
+/* ---- Informations personnelles (regroupées en une seule ligne du profil) ---- */
+function infoH(){const u=S.me.user;
+const L=(ico,l,v,on,lk)=>`<button class="lr" ${on?`onclick="${on}"`:'style="cursor:default" tabindex="-1"'}><span class="ri">${ico}</span><div><small>${l}</small><b>${v}</b></div>${on?'<span class="ch">›</span>':lk?`<span class="lk" title="Non modifiable">${IC.lock}</span>`:''}</button>`;
+return `${head('Informations personnelles',"go('profile')")}
+<div class="lst">${L(IC.user,'Nom complet',esc(u.name),'',1)}${L(IC.phone,'Téléphone',esc(fmtTel(u.phone)),"go('ephone')")}${L(IC.mail,'E-mail',u.email?'<span style="font-size:.92rem;overflow-wrap:anywhere">'+esc(u.email)+'</span>':'Ajouter mon e-mail',"go('eemail')")}${L(IC.cake,'Date de naissance',esc(fdateL(u.birth)||'Non renseignée'),'',1)}</div>`}
 
 /* ---- Notifications et préférences (regroupées en une seule ligne du profil) ---- */
 function prefsH(){const np=canNotify()?Notification.permission:'';
@@ -1120,22 +1125,22 @@ async function totpOn(){await api('totpEnable',{code:val('tc')});await load();go
 async function totpOff(){await api('totpDisable',{password:val('tp'),code:val('tc')});await load();go('sec');toast('Google Authenticator désactivé.','ok')}
 
 /* ---- Modifier numéro / e-mail ---- */
-function ephoneH(){const u=S.me.user;return `${head('Modifier mon numéro',"go('profile')")}<div class="box"><div class="mut">Numéro actuel : +${esc(u.phone)}</div>
+function ephoneH(){const u=S.me.user;return `${head('Modifier mon numéro',"go('info')")}<div class="box"><div class="mut">Numéro actuel : +${esc(u.phone)}</div>
 <label class="l" for="sp">Nouveau numéro</label><div class="phone">${coSel(u.country||'Bénin')}<input id="sp" type="tel" inputmode="tel" placeholder="Ex. : 01 97 00 00 00" autocomplete="tel-national"></div>
 <p class="mut">Pour votre sécurité, un code de vérification est envoyé à ${u.email?'votre <b>ancien e-mail</b>':'votre nouvel e-mail (ajoutez-en un d’abord)'}.</p>
 <button class="b" onclick="B(this,()=>setStart('phone'))">Envoyer le code</button></div>`}
-function eemailH(){const u=S.me.user;return `${head(u.email?'Modifier mon e-mail':'Ajouter mon e-mail',"go('profile')")}<div class="box"><div class="mut">E-mail actuel : ${u.email?esc(u.email):'aucun'}</div>
+function eemailH(){const u=S.me.user;return `${head(u.email?'Modifier mon e-mail':'Ajouter mon e-mail',"go('info')")}<div class="box"><div class="mut">E-mail actuel : ${u.email?esc(u.email):'aucun'}</div>
 <input id="se" type="email" placeholder="Nouvel e-mail" autocomplete="email">
 <p class="mut">Pour votre sécurité, un code de vérification est envoyé ${u.email?'à votre <b>ancien e-mail</b>':'au nouvel e-mail'}.</p>
 <button class="b" onclick="B(this,()=>setStart('email'))">Envoyer le code</button></div>`}
 async function setStart(k){const co=val('co');
   const j=await api('settingsStart',k==='phone'?{phone:dial(co)+digits(val('sp')),country:co}:{email:val('se')});
   S.sentTo=j.sentTo;S.setLeft=j.left;S.back=k==='phone'?'ephone':'eemail';go('setv')}
-function setvH(){return `${head('Code de sécurité',`go('${S.back||'profile'}')`)}<div class="box"><p>Saisissez le code à 6 chiffres envoyé à <b>${esc(S.sentTo)}</b>.</p>
+function setvH(){return `${head('Code de sécurité',`go('${S.back||'info'}')`)}<div class="box"><p>Saisissez le code à 6 chiffres envoyé à <b>${esc(S.sentTo)}</b>.</p>
 <input id="sc" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="one-time-code">${PB('sc')}
 ${S.setLeft!=null&&S.setLeft<=2?`<p class="mut">${S.setLeft>0?'Il vous reste '+S.setLeft+' demande'+(S.setLeft>1?'s':'')+' de code. Ensuite, l’envoi est bloqué pendant 24 h.':'C’était votre dernière demande de code. Si ce code ne passe pas, l’envoi sera bloqué pendant 24 h.'}</p>`:''}
 <button class="b" onclick="B(this,setOk)">Confirmer la modification</button></div>`}
-async function setOk(){await api('settingsConfirm',{code:val('sc')});await load();go('profile');toast('Informations modifiées.','ok')}
+async function setOk(){await api('settingsConfirm',{code:val('sc')});await load();go('info');toast('Informations modifiées.','ok')}
 
 /* ---- Nouvelle carte ---- */
 function newH(){return `${head('Nouvelle carte',"tab('cards')")}<div class="box">
@@ -1301,14 +1306,14 @@ document.addEventListener('visibilitychange',()=>{
     else if(S.token&&S.me&&S.v==='main'&&!S.locked&&autoHide())render(true)}});
 const bootH=()=>`<div class="lock"><div class="logo">A</div>${S.err?'<p class="mut">Connexion impossible pour le moment.</p><button class="b" onclick="S.err=false;render();load()">Réessayer</button>':'<div class="sp2"></div><p class="mut">Chargement…</p>'}</div>`;
 
-function render(keep){const V={birthset:birthsetH,auth:authH,login:loginH,register:registerH,forgot:forgotH,forgot2:forgot2H,verify:verifyH,main:mainH,profile:profH,notif:notifH,new:newH,mcredit:mcreditH,card:cardH,pay:payH,wd:wdH,sec:secH,prefs:prefsH,pin:pinH,pinset:pinsetH,pwd:pwdH,totp:totpH,ephone:ephoneH,eemail:eemailH,setv:setvH,groups:()=>groupsH(),gnew:()=>gnewH(),group:()=>groupH(),gpay:()=>gpayH(),gwd:()=>gwdH()};
+function render(keep){const V={birthset:birthsetH,auth:authH,login:loginH,register:registerH,forgot:forgotH,forgot2:forgot2H,verify:verifyH,main:mainH,profile:profH,notif:notifH,new:newH,mcredit:mcreditH,card:cardH,pay:payH,wd:wdH,sec:secH,info:infoH,prefs:prefsH,pin:pinH,pinset:pinsetH,pwd:pwdH,totp:totpH,ephone:ephoneH,eemail:eemailH,setv:setvH,groups:()=>groupsH(),gnew:()=>gnewH(),group:()=>groupH(),gpay:()=>gpayH(),gwd:()=>gwdH()};
   const y=window.scrollY,pub=['auth','login','register','forgot','forgot2','verify','pinset','birthset'].includes(S.v);
   $('#app').innerHTML=(S.token&&S.locked)?lockH():(S.token&&!S.me&&!pub)?bootH():V[S.v]();addEyes();window.scrollTo(0,keep?y:0);if(S.v==='auth'&&!S.token)adsLoad();if(S.v==='register'&&!S.g)gInit()}
 const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchParams(location.search).get('gpaid'),GQ=new URLSearchParams(location.search).get('g');
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn())S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.96.11"></script>
+<script src="xmas.js?v=2.96.12"></script>
 <script src="gv2.js?v=2.96.9"></script>
 <script src="grp.js?v=2.84"></script>
 </body>
