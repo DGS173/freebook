@@ -41,11 +41,11 @@
 
     /* écrit l'année en étincelles dorées, en haut de l'écran, à chaque ouverture */
     function writeYear(txt) {
-      var fs = Math.floor(Math.min(W * .86, 520) / 2.45), oc = document.createElement('canvas');
+      var fs = Math.floor(Math.min(W * .36, 200) / 2.45), oc = document.createElement('canvas');
       oc.width = Math.ceil(fs * 2.5); oc.height = Math.ceil(fs * 1.15);
       var o = oc.getContext('2d'); if (!o) return;
       o.font = '800 ' + fs + 'px Arial,Helvetica,sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#000'; o.fillText(txt, oc.width / 2, oc.height / 2);
-      var d = o.getImageData(0, 0, oc.width, oc.height).data, step = Math.max(3, Math.round(fs / 22)), ox = (W - oc.width) / 2, oy = H * .085;
+      var d = o.getImageData(0, 0, oc.width, oc.height).data, step = Math.max(3, Math.round(fs / 22)), ox = (W - oc.width) / 2, oy = Math.max(10, H * .012);
       for (var y = 0; y < oc.height; y += step) for (var x = 0; x < oc.width; x += step) if (d[(y * oc.width + x) * 4 + 3] > 140)
         YR.push({ sx: W / 2 + (Math.random() - .5) * W * .7, sy: H + 20, tx: ox + x, ty: oy + y, f: -Math.floor(Math.random() * 20), n: 34 + Math.floor(Math.random() * 16), hold: 200, ph: Math.random() * 6.28, fade: 0, x: 0, y: 0 });
     }

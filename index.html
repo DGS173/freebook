@@ -62,6 +62,7 @@ label.l{display:block;margin-top:8px;font-size:.9rem;color:var(--mut)}
 .pwl span::before{content:'○ '}.pwl span.ok{color:var(--ok);font-weight:600}.pwl span.ok::before{content:'✓ '}
 .form label.l{font-weight:600;color:var(--ink);font-size:.88rem}
 .fest{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#06322f,#0d6a5f);color:#fff;border:1px solid var(--gold);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:.9rem;line-height:1.35;box-shadow:var(--shadow)}
+.fest{cursor:pointer;padding:7px 12px;gap:8px;font-size:.8rem;line-height:1.25;border-radius:14px;margin:8px 0}.fest .spark{font-size:1rem}.fest .fd{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;opacity:.92}.fest.open .fd{-webkit-line-clamp:unset}.fest .mo{display:none;margin-top:3px;font-size:.72rem;color:var(--gold);opacity:.9}.fest>div{min-width:0}
 .fest b{color:var(--gold);letter-spacing:.04em}.spark{color:var(--gold);font-size:1.4rem;animation:tw 2.4s ease-in-out infinite}.spark.s2{animation-delay:1.2s}
 @keyframes tw{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.spark{animation:none}}
@@ -497,7 +498,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.96.9 · 31/12/2026';
+const APP_VERSION='2.96.10 · 01/01/2027';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -616,10 +617,11 @@ function season(d){const y=d.getFullYear(),mo=d.getMonth()+1,j=d.getDate(),F0=fe
   if(mo===1)return{t:'Bonne année '+y+' !',b:'Nous sommes déjà dans une nouvelle année : c’est le moment de commencer vos projets. Ouvrez votre carte et cotisez un peu chaque jour.',e:['✨','🎊','🎆','🥂'],fx:j<=5};
   return null}
 function afxH(e,n){n=n||16;let h='';for(let i=0;i<n;i++){const r=(i*7919%97)/97,r2=(i*104729%89)/89;h+=`<i style="left:${Math.round(r*96)}%;font-size:${14+Math.round(r2*16)}px;animation-duration:${9+Math.round(r*8)}s;animation-delay:-${Math.round(r2*14)}s;--dx:${Math.round((r2-.5)*80)}px">${e[i%e.length]}</i>`}return `<div class="afx" aria-hidden="true">${h}</div>`}
-const festH=()=>{const s=season(new Date());return s?`${s.fx?afxH(s.e):''}<div class="fest"><span class="spark">✦</span><div><b>${esc(s.t)}</b><div>${esc(s.b)}</div></div><span class="spark s2">✦</span></div>`:''};
+const festH=()=>{const s=season(new Date());return s?`${s.fx?afxH(s.e):''}<div class="fest" onclick="festTog(this)"><span class="spark">✦</span><div><b>${esc(s.t)}</b><div class="fd">${esc(s.b)}</div>${s.b.length>110?'<span class="mo">Lire la suite</span>':''}</div><span class="spark s2">✦</span></div>`:''};
 const fseen=id=>(localStorage.getItem('tgfs')||'').split(',').includes(id);
 const nBadge=()=>(S.me.notes?S.me.notes.filter(n=>!n.seen).length:unread())+rems().filter(r=>!(r.id&&fseen(r.id))).length;
-const greetBox=()=>greets().map(g=>`<div class="fest"><span class="spark">✦</span><div><b>${esc(g.t)}</b><div>${esc(g.d)}</div></div><span class="spark s2">✦</span></div>`).join('');
+const festTog=e=>{e.classList.toggle('open')};
+const greetBox=()=>greets().map(g=>`<div class="fest" onclick="festTog(this)"><span class="spark">✦</span><div><b>${esc(g.t)}</b><div class="fd">${esc(g.d)}</div>${g.d.length>110?'<span class="mo">Lire la suite</span>':''}</div><span class="spark s2">✦</span></div>`).join('');
 function celebrate(e){const l=e&&e.length?e:['🎉','✨'];for(let i=0;i<10;i++){const sp=document.createElement('span');sp.className='emo';sp.textContent=l[i%l.length];sp.style.left=(4+Math.random()*88)+'%';sp.style.animationDuration=(5+Math.random()*3)+'s';sp.style.animationDelay=(i*.3)+'s';document.body.appendChild(sp);setTimeout(()=>sp.remove(),10500)}}
 function checkGreet(){if(S.locked||!S.me||S.v!=='main'||document.getElementById('fe'))return;const L=greets();if(!L.length)return;const k=L.map(x=>x.id).join('|')+'|r2';if(localStorage.getItem('tgcel')===k)return;localStorage.setItem('tgcel',k);sound('notif');celebrate(L[0].e)}
 
@@ -1306,7 +1308,7 @@ const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchP
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn())S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.84"></script>
+<script src="xmas.js?v=2.96.10"></script>
 <script src="gv2.js?v=2.96.9"></script>
 <script src="grp.js?v=2.84"></script>
 </body>
