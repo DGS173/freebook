@@ -41,6 +41,7 @@ h1{font-size:1.45rem;font-weight:800;margin:.2em 0;letter-spacing:-.02em}h2{font
 input,select{width:100%;padding:13px;margin:5px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
 .b,.g{display:block;width:100%;padding:14px;margin:10px 0;border-radius:12px;border:2px solid var(--pri);font:inherit;font-weight:600;cursor:pointer}
 .b{background:var(--pri);color:var(--on)}.g{background:none;color:var(--pri)}.b:disabled{opacity:.4}
+.upd{padding:16px;display:grid;gap:4px}.upd .uh{display:flex;align-items:center;gap:12px}.upd .uh b{display:block}.upd .us{font-size:.86rem;color:var(--mut);margin-top:2px}.upd .us.ok{color:var(--ok);font-weight:600}.upd .us.nw{color:var(--ink);font-weight:600}.upd .us.er{color:var(--bad)}.upd .b,.upd .g{margin:10px 0 0}.upd .vt{font-size:.78rem;color:var(--mut);margin:8px 2px 0;text-align:center}
 a.b,a.g{text-decoration:none;text-align:center}
 .b.sm{display:inline-block;width:auto;margin:0;padding:9px 16px}
 .row{display:flex;gap:8px}.row>*{flex:1}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -498,7 +499,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.96.12 · 01/01/2027';
+const APP_VERSION='2.96.13 · 01/01/2027';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -1039,17 +1040,15 @@ return `${head('Mon profil',"tab('wallet')")}
 <div class="lst" style="margin-top:14px">${R(IC.user,'Informations personnelles','Nom, téléphone, e-mail, date de naissance',"go('info')")}</div>
 <div class="pfs">Sécurité</div>
 <div class="lst">${R(IC.shield,'Sécurité du compte','Code PIN, empreinte, mot de passe',"go('sec')")}</div>
-<div class="pfs">Market et assistance</div>
-<div class="lst">${R(IC.shield,u.verified?'Compte vérifié':'Vérifier mon identité',u.verified?'Votre identité est confirmée':'Pour retirer vos ventes et booster vos annonces',"GV.id()")}${R(IC.mail,'Mes messages','Vendeurs, clients et livreurs',"GV.inbox()")}${R(IC.help,'Aide et réclamations','Assistant, réclamation, réponses de l’équipe',"GV.help()")}${R(IC.phone,'Espace livreur','Livrez des colis du Market',"GV.rider()")}</div>
+<div class="pfs">Market et outils</div>
+<div class="lst">${R(IC.shield,u.verified?'Compte vérifié':'Vérifier mon identité',u.verified?'Votre identité est confirmée':'Pour retirer vos ventes et booster vos annonces',"GV.id()")}<a class="lr" href="site.html" style="text-decoration:none;color:inherit"><span class="ri">🌐</span><div><b>Mon site web (IA)</b><small>Créez votre site en quelques minutes</small></div><span class="ch">›</span></a>${R(IC.receipt,'Vérifier un reçu','Contrôler qu’un reçu est authentique',"rcVerify()")}${R(IC.phone,'Espace livreur','Livrez des colis du Market',"GV.rider()")}</div>
 <div class="pfs">Préférences</div>
 <div class="lst">${R(IC.bell,'Notifications et préférences','Alertes, sons, masquer le solde',"go('prefs')")}</div>
 <div class="pfs">Aide</div>
-<div class="lst"><a class="lr" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai besoin d’aide avec Afreasy.')}" target="_blank" rel="noopener"><span class="ri">${IC.help}</span><div><b>Assistance WhatsApp</b><small>Une question ? Écrivez-nous</small></div><span class="ch">›</span></a>
-<a class="lr" href="site.html" style="text-decoration:none;color:inherit"><span class="ri">🌐</span><div><b>Mon site web (IA)</b><small>Créez votre site en quelques minutes</small></div><span class="ch">›</span></a>
-<a class="lr" href="faq.html" style="text-decoration:none;color:inherit"><span class="ri">${IC.help}</span><div><b>FAQ</b><small>Cartes, frais, boutiques, paiements</small></div><span class="ch">›</span></a>
-${R(IC.receipt,'Vérifier un reçu','Contrôler qu’un reçu est authentique',"rcVerify()")}</div>
-${standalone()?'':`<div class="pfs">Application</div><div class="lst"><button class="lr" onclick="doInstall()"><span class="ri">${IC.dl}</span><div><b>Installer l’application</b><small>Accès rapide depuis votre écran d’accueil</small></div><span class="ch">›</span></button><a class="lr" href="telecharger.html" style="text-decoration:none;color:inherit"><span class="ri">${IC.dl}</span><div><b>Centre de téléchargement</b><small>Guide d’installation, code QR et partage</small></div><span class="ch">›</span></a></div>`}
-<div class="pfs">Version</div><div class="lst"><button class="lr" onclick="appUpdate(this)"><span class="ri">${IC.rf}</span><div><b>Mettre à jour l’application</b><small>Version ${APP_VERSION} · toucher pour récupérer la dernière</small></div><span class="ch">›</span></button></div>
+<div class="lst">${R(IC.mail,'Mes messages','Vendeurs, clients et livreurs',"GV.inbox()")}${R(IC.help,'Aide et réclamations','Assistant, réclamation, réponses de l’équipe',"GV.help()")}<a class="lr" href="https://wa.me/${WA}?text=${encodeURIComponent('Bonjour, j’ai besoin d’aide avec Afreasy.')}" target="_blank" rel="noopener"><span class="ri">${IC.help}</span><div><b>Assistance WhatsApp</b><small>Une question ? Écrivez-nous</small></div><span class="ch">›</span></a>
+<a class="lr" href="faq.html" style="text-decoration:none;color:inherit"><span class="ri">${IC.help}</span><div><b>FAQ</b><small>Cartes, frais, boutiques, paiements</small></div><span class="ch">›</span></a></div>
+<div class="pfs">Version</div>
+<div class="lst">${updH()}</div>
 <button class="lout" onclick="out()">Se déconnecter</button>
 <p class="mut" style="text-align:center;font-size:.8rem">Afreasy · version ${APP_VERSION}</p>`}
 
@@ -1067,6 +1066,25 @@ return `${head('Notifications et préférences',"go('profile')")}
 ${SW(IC.sound,'Sons de l’application',sndOn()?'Activés':'Désactivés','togSnd()',sndOn())}
 ${SW(IC.eyeoff,'Masquer le solde en quittant',autoHide()?'Le solde se cache quand vous changez d’application':'Désactivé','togAH()',autoHide())}</div>`}
 
+/* ---- Mise à jour de l'application : vérification claire, recharge seulement si une nouvelle version existe ---- */
+const updVer=()=>String(APP_VERSION).split(' ')[0];
+function updLast(){const t=+localStorage.getItem('tgupdt')||0;if(!t)return 'Jamais vérifiée sur cet appareil';
+  const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  return 'Dernière vérification : '+(d.toDateString()===n.toDateString()?'aujourd’hui à '+hm:d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+hm)}
+function updH(){const u=S.upd||{st:'idle'};let st,cls='',btn;
+  if(u.st==='checking'){st='Recherche de la dernière version…';btn='<button class="b spin" disabled aria-busy="true">Vérification en cours</button>'}
+  else if(u.st==='ok'){st='Vous utilisez la dernière version.';cls='ok';btn='<button class="g" onclick="updCheck(this)">Vérifier à nouveau</button>'}
+  else if(u.st==='new'){st='La version '+esc(u.v)+' est disponible.';cls='nw';btn='<button class="b" onclick="updCheck(this)">Mettre à jour maintenant</button>'}
+  else if(u.st==='err'){st='Connexion impossible. Vérifiez votre Internet puis réessayez.';cls='er';btn='<button class="b" onclick="updCheck(this)">Réessayer</button>'}
+  else{st=updLast();btn='<button class="b" onclick="updCheck(this)">Rechercher une mise à jour</button>'}
+  return `<div class="upd"><div class="uh"><span class="ri">${IC.rf}</span><div><b>Afreasy ${esc(updVer())}</b><div class="us ${cls}" role="status" aria-live="polite">${st}</div></div></div>${btn}</div>`}
+async function updCheck(btn){const u=S.upd||{};if(u.st==='checking')return;
+  if(u.st==='new'){S.upd={st:'checking'};render(true);if(typeof appUpdate==='function')await appUpdate();else location.reload();return}
+  S.upd={st:'checking'};render(true);
+  try{const r=await fetch('sw.js?c='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text(),m=t.match(/VERSION\s*=\s*"tg-v([^"]+)"/);if(!m)throw 0;
+    localStorage.setItem('tgupdt',String(Date.now()));S.upd=m[1]!==updVer()?{st:'new',v:m[1]}:{st:'ok'}}
+  catch(e){S.upd={st:'err'}}
+  if(S.v==='profile')render(true)}
 /* ---- Sécurité ---- */
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -1313,7 +1331,7 @@ const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchP
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn())S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.96.12"></script>
+<script src="xmas.js?v=2.96.13"></script>
 <script src="gv2.js?v=2.96.9"></script>
 <script src="grp.js?v=2.84"></script>
 </body>
