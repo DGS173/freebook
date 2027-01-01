@@ -498,7 +498,7 @@ window.addEventListener('online',()=>{if(S.token){S.off=false;load(true)}});
 window.addEventListener('offline',()=>{if(S.token){S.off=true;render(true)}});
 
 /* ---- Notifications (étape 1 : alertes de l'application) ---- */
-const APP_VERSION='2.96.10 · 01/01/2027';
+const APP_VERSION='2.96.11 · 01/01/2027';
 const canNotify=()=>'Notification' in window&&'serviceWorker' in navigator;
 const pushOn=()=>!!localStorage.getItem('tgpush');
 function notify(t,b,tag){if(!canNotify()||Notification.permission!=='granted'||(pushOn()&&tag!=='welcome'))return;
@@ -611,10 +611,10 @@ function greets(d){d=d||new Date();const u=S.me&&S.me.user,L=fetesDe(d,u&&u.coun
   return L}
 /* Page d'accueil : texte et animation selon la date */
 function season(d){const y=d.getFullYear(),mo=d.getMonth()+1,j=d.getDate(),F0=fetesDe(d,'Bénin')[0];
-  if(F0)return{t:F0.t,b:F0.b,e:F0.e,fx:true};
+  if(F0)return{t:F0.t,b:F0.b,e:F0.e,fx:F0.th==='ny'&&mo===1?d.getHours()<10:true};
   if(mo===12&&j<=24)return{t:'Fêtes de fin d’année',b:'Terminez '+y+' en beauté et commencez '+(y+1)+' du bon pied : ouvrez votre carte dès aujourd’hui.',e:['❄️','✦','🎄','⭐'],fx:j>=15};
   if(mo===12)return{t:'Bonne fin d’année',b:'Merci de votre confiance en '+y+'. Préparez vos projets de '+(y+1)+' : ouvrez votre carte dès aujourd’hui.',e:['✨','🎊','🥂','🎆'],fx:true};
-  if(mo===1)return{t:'Bonne année '+y+' !',b:'Nous sommes déjà dans une nouvelle année : c’est le moment de commencer vos projets. Ouvrez votre carte et cotisez un peu chaque jour.',e:['✨','🎊','🎆','🥂'],fx:j<=5};
+  if(mo===1)return{t:'Bonne année '+y+' !',b:'Nous sommes déjà dans une nouvelle année : c’est le moment de commencer vos projets. Ouvrez votre carte et cotisez un peu chaque jour.',e:['✨','🎊','🎆','🥂'],fx:j===1&&d.getHours()<10};
   return null}
 function afxH(e,n){n=n||16;let h='';for(let i=0;i<n;i++){const r=(i*7919%97)/97,r2=(i*104729%89)/89;h+=`<i style="left:${Math.round(r*96)}%;font-size:${14+Math.round(r2*16)}px;animation-duration:${9+Math.round(r*8)}s;animation-delay:-${Math.round(r2*14)}s;--dx:${Math.round((r2-.5)*80)}px">${e[i%e.length]}</i>`}return `<div class="afx" aria-hidden="true">${h}</div>`}
 const festH=()=>{const s=season(new Date());return s?`${s.fx?afxH(s.e):''}<div class="fest" onclick="festTog(this)"><span class="spark">✦</span><div><b>${esc(s.t)}</b><div class="fd">${esc(s.b)}</div>${s.b.length>110?'<span class="mo">Lire la suite</span>':''}</div><span class="spark s2">✦</span></div>`:''};
@@ -1308,7 +1308,7 @@ const PAID=new URLSearchParams(location.search).get('paid'),GPAID=new URLSearchP
 if(S.token){const c=readMe();S.v='main';if(c)S.me=c.me;if(pinOn())S.locked=true;else S.last=Date.now();render();
   if(PAID){history.replaceState(null,'',location.pathname);waitPaid(PAID)}else if(GPAID){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>waitGPaid(GPAID))}else load(!!c);if(S.locked)setTimeout(bioUnlock,500)}else{render();if(localStorage.getItem('tgcr'))toast('Connectez-vous ou créez votre compte pour continuer votre achat à crédit.')}
 </script>
-<script src="xmas.js?v=2.96.10"></script>
+<script src="xmas.js?v=2.96.11"></script>
 <script src="gv2.js?v=2.96.9"></script>
 <script src="grp.js?v=2.84"></script>
 </body>

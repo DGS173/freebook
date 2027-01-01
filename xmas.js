@@ -1,13 +1,13 @@
 /* Ambiance de fêtes Afreasy (Noël, Nouvel An) : feux d'artifice (fusées, pivoines, saules dorés, éventails, anneaux), étoiles et neige.
-   Actif à Noël (24 h) et au Nouvel An (10 jours), heure de l'appareil. Grand spectacle sombre à l'ouverture (une fois toutes les 2 h),
+   Actif à Noël (24 h) et au Nouvel An (jusqu'au 1er janvier 10 h), heure de l'appareil. Grand spectacle sombre à l'ouverture (une fois toutes les 2 h),
    puis feux plus discrets le reste de la journée. Ne gêne jamais les boutons (pointer-events: none). Coupé si l'appareil réduit les animations. */
 (function () {
   var X = null;
-  /* Noël : 25/12 0 h → 26/12 1 h.  Nouvel An : 31/12 dès 18 h → 10/01 (10 jours), avec l'année écrite en haut à chaque ouverture. */
+  /* Noël : 25/12 0 h → 26/12 1 h.  Nouvel An : 31/12 dès 18 h → 01/01 à 10 h, avec l'année écrite en haut à chaque ouverture. */
   function phase() {
     var d = new Date(), m = d.getMonth() + 1, j = d.getDate(), h = d.getHours(), y = d.getFullYear();
     if (m === 12 && (j === 25 || (j === 26 && h < 1))) return { k: 'noel' };
-    if ((m === 12 && j === 31 && h >= 18) || (m === 1 && j <= 10)) return { k: 'ny', y: m === 12 ? y + 1 : y };
+    if ((m === 12 && j === 31 && h >= 18) || (m === 1 && j === 1 && h < 10)) return { k: 'ny', y: m === 12 ? y + 1 : y };
     return null;
   }
   function active() { return !!phase(); }
